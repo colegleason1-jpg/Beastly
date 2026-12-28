@@ -71,6 +71,13 @@ export const spells = [
     'nereid koi fish pond water lilies scales melody gesture musical print picture memory',
   ],
   [
+    'Orpheus',
+    'Let a melody grow the next tree.',
+    'Grow an orchard from a song. Let the tree compose the next season. Show me how changing a note shapes its descendants.',
+    'orpheus',
+    'orpheus saturn orchard melody song musical trees descendants notes cycles inheritance generative forest return',
+  ],
+  [
     'Circuit notebook',
     'Trace a fault through a board.',
     'Create a notebook for recording measurements on an unpowered board. Link each suspect component to its evidence and flag missing readings.',

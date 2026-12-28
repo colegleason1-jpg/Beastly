@@ -1,3 +1,6 @@
+import { mapPng } from './atlas.js'
+import { germinate, groveCopy, lineage, listenTo } from './orpheus.js'
+import { treeRing } from './orpheus-art.js'
 import { pondCopy } from './tide.js'
 import { imprint } from './nereid-art.js'
 import { midi, phrase } from './midi.js'
@@ -181,12 +184,13 @@ function forge() {
      </div>
    </div>
    <div class="tips"></div>
-   <div class="section row"><h2><span>✧</span>Starter spells</h2><div class="shortcuts"><button class="link accent" aria-label="Play Nereid" id="nereid">${icon('play')}Nereid</button><button class="link accent" aria-label="Play Amphion" id="amphion">${icon('play')}Amphion</button><button class="link accent" aria-label="Play Physis" id="physis">${icon('play')}Physis</button><button class="link accent" aria-label="Play Vesper" id="vesper">${icon('play')}Vesper</button><button class="link accent" aria-label="Play Red Thread" id="thread-play">${icon('play')}Red Thread</button><button class="link accent" aria-label="Play Aurelia" id="aurelia">${icon('play')}Aurelia</button><button class="link accent" aria-label="Play Monsoon" id="play">${icon('play')}Monsoon</button><a href="#grimoire" aria-label="View grimoire" class="link"><span>View grimoire</span> ${icon('arrow-right')}</a></div></div>
+   <div class="section row"><h2><span>✧</span>Starter spells</h2><div class="shortcuts"><button class="link accent" aria-label="Play Orpheus" id="orpheus">${icon('play')}Orpheus</button><button class="link accent" aria-label="Play Nereid" id="nereid">${icon('play')}Nereid</button><button class="link accent" aria-label="Play Amphion" id="amphion">${icon('play')}Amphion</button><button class="link accent" aria-label="Play Physis" id="physis">${icon('play')}Physis</button><button class="link accent" aria-label="Play Vesper" id="vesper">${icon('play')}Vesper</button><button class="link accent" aria-label="Play Red Thread" id="thread-play">${icon('play')}Red Thread</button><button class="link accent" aria-label="Play Aurelia" id="aurelia">${icon('play')}Aurelia</button><button class="link accent" aria-label="Play Monsoon" id="play">${icon('play')}Monsoon</button><a href="#grimoire" aria-label="View grimoire" class="link"><span>View grimoire</span> ${icon('arrow-right')}</a></div></div>
    <div class="cards">${spells
      .slice(0, 3)
      .map((s, i) => `<button class="card">${plate(i)}<h3>${s.title}</h3><p>${s.subtitle}</p></button>`)
      .join('')}</div>
   </div>`
+  $('#orpheus').onclick = () => playStarter('orpheus')
   $('#nereid').onclick = () => playStarter('nereid')
   $('#amphion').onclick = () => playStarter('amphion')
   $('#physis').onclick = () => playStarter('physis')
@@ -929,6 +933,12 @@ window.addEventListener('message', (event) => {
   if ($('#stage iframe') && event.source === $('#stage iframe').contentWindow) {
     const error =
       typeof event.data?.fault === 'string' ? 'Script error · ' + event.data.fault.slice(0, 200) : ''
+    if (tab === 'Preview' && event.data?.orpheus && !dialog.open) {
+      const r = byId(location.hash.split('/')[1])
+      const state = lineage(event.data.orpheus)
+      if (!r || !state) return
+      return keepGrove(r, state)
+    }
     if (tab === 'Preview' && event.data?.nereid && !dialog.open) {
       const r = byId(location.hash.split('/')[1])
       const score = readScore(event.data.nereid)
@@ -968,6 +978,7 @@ window.addEventListener('message', (event) => {
         <button id="save-score" class="primary">Save &amp; play fork</button>
         <button id="to-city" class="accent">Build city</button>
         <button class="accent" id="to-pond">Open in Nereid</button>
+    <button class="accent" id="to-grove">Grow in Orpheus</button>
         <p>${detail} · ${duration} s · 90 BPM. MIDI saves the notes and timing for a music editor.</p>
         <button id="save-midi" class="accent">${icon('download')} Download MIDI</button>`,
       )
@@ -984,6 +995,7 @@ window.addEventListener('message', (event) => {
       $('#save-score').onclick = () => playCopy(saveScore())
       translateButton('#to-city', r, saveScore(), score, 'amphion')
       translateButton('#to-pond', r, saveScore(), score, 'nereid')
+      translateButton('#to-grove', r, saveScore(), score, 'orpheus')
       return
     }
     if (tab === 'Preview' && error) {
@@ -1028,6 +1040,7 @@ function keepTree(r, seed) {
     <button class="primary" id="to-vesper">Open in Vesper</button>
     <button class="accent" id="to-city">Build city</button>
     <button class="accent" id="to-pond">Open in Nereid</button>
+    <button class="accent" id="to-grove">Grow in Orpheus</button>
     <p>Take the drawing or its music with you.</p>
     <button class="accent" id="save-print">${icon('download')} Print SVG</button>
     <button class="accent" id="save-midi">${icon('download')} MIDI</button>`,
@@ -1041,6 +1054,7 @@ function keepTree(r, seed) {
   translateButton('#to-vesper', r, copy, song, 'vesper')
   translateButton('#to-city', r, copy, song, 'amphion')
   translateButton('#to-pond', r, copy, song, 'nereid')
+  translateButton('#to-grove', r, copy, song, 'orpheus')
 }
 function playCopy(copy) {
   playOnOpen = copy.id
@@ -1057,6 +1071,12 @@ function translateButton(selector, r, copy, song, target) {
     open.disabled = false
     if (!html || !open.isConnected || !dialog.open || byId(location.hash.split('/')[1]) !== r) return
     const [title, translate, prompt] = {
+      orpheus: [
+        'Orpheus',
+        (html, score) => groveCopy(html, { season: 1, song: listenTo(score) }),
+        'Grow a new tree with the first 48 steps of my song.',
+      ],
+      physis: ['Physis', seededCopy, 'Grow the stroke that my song drew.'],
       amphion: ['Amphion', cityCopy, 'Build an arcade for each thread in my score.'],
       nereid: ['Nereid', pondCopy, 'Write my music into the scales of eight koi.'],
       vesper: ['Vesper', scoredCopy, 'Play the notes and delays of my saved composition.'],
@@ -1088,6 +1108,7 @@ function keepCity(r, score) {
  <button class="primary" id="save-city">Save &amp; play fork</button>
  <button class="accent" id="to-vesper">Open in Vesper</button>
  <button class="accent" id="to-pond">Open in Nereid</button>
+    <button class="accent" id="to-grove">Grow in Orpheus</button>
  <p>The colored rim of the rose stores the city. In Amphion, choose Rose → Read art to play it again.</p>
  <button class="accent" id="save-rose">${icon('download')} Rose SVG</button>
  <button class="accent" id="save-midi">${icon('download')} MIDI</button>
@@ -1097,6 +1118,7 @@ function keepCity(r, score) {
   $('#save-city').onclick = () => playCopy(copy)
   translateButton('#to-vesper', r, copy, score, 'vesper')
   translateButton('#to-pond', r, copy, score, 'nereid')
+  translateButton('#to-grove', r, copy, score, 'orpheus')
   $('#save-rose').onclick = () => download(glassOf(score), 'Rose.svg', 'image/svg+xml')
   $('#save-midi').onclick = () => download(midi(phrase(score)), 'Amphion.mid', 'audio/midi')
   $('#save-js').onclick = () => download(cityProgram(score), 'Amphion.mjs', 'text/javascript')
@@ -1115,11 +1137,13 @@ function keepPond(r, score) {
     <button class="primary" id="save-pond">Save &amp; play fork</button>
     <button class="accent" id="to-city">Build city</button>
     <button class="accent" id="to-vesper">Open in Vesper</button>
+    <button class="accent" id="to-grove">Grow in Orpheus</button>
     <p>Choose Read art in Nereid or Amphion to hear the picture again.</p>
     <button class="accent" id="save-print">${icon('download')} Tide print PNG</button>
     <button class="accent" id="save-midi">${icon('download')} MIDI</button>`,
   )
   $('#save-pond').onclick = () => playCopy(copy)
+  translateButton('#to-grove', r, copy, score, 'orpheus')
   translateButton('#to-city', r, copy, score, 'amphion')
   translateButton('#to-vesper', r, copy, score, 'vesper')
   $('#save-print').onclick = () => {
@@ -1129,4 +1153,59 @@ function keepPond(r, score) {
     canvas.toBlob((blob) => blob && download(blob, 'Nereid.png', 'image/png'))
   }
   $('#save-midi').onclick = () => download(midi(phrase(score)), 'Nereid.mid', 'audio/midi')
+}
+function keepGrove(r, state) {
+  const code = groveCopy(r.code, state)
+  if (!code) return notify('Could not find an Orpheus seed in this draft.')
+  const copy = forkVersion(r)
+  copy.code = code
+  copy.title = 'Orpheus · Season ' + state.season
+  copy.engine = 'Hand-drawn'
+  copy.prompt = 'Grow the tree and let its next song take root.'
+  const season = germinate(state.song),
+    name = 'Orpheus-' + state.season
+  modal(
+    'Keep season ' + state.season + '?',
+    `<p>Keep the current song or explore the tree it grew.</p>
+    <button class="primary" id="save-orchard">Save &amp; play fork</button>
+    <button class="accent" id="to-physis">Tree in Physis</button>
+    <p>Carry its offspring into another instrument.</p>
+    <button class="accent" id="to-pond">Open in Nereid</button>
+    <button class="accent" id="to-city">Build city</button>
+    <button class="accent" id="to-vesper">Open in Vesper</button>
+    <p>This picture contains both generations. Orpheus reads the parent. Nereid and Amphion hear its child.</p>
+    <button class="accent" id="save-print">${icon('download')} Tree ring PNG</button>
+    <button class="accent" id="save-map">${icon('download')} Cycle map PNG</button>
+    <button class="accent" id="save-midi">${icon('download')} This MIDI</button>
+    <button class="accent" id="save-child">${icon('download')} Next MIDI</button>`,
+  )
+  $('#save-orchard').onclick = () => playCopy(copy)
+  translateButton('#to-physis', r, copy, season.tree.seed, 'physis')
+  translateButton('#to-pond', r, copy, season.fruit, 'nereid')
+  translateButton('#to-city', r, copy, season.fruit, 'amphion')
+  translateButton('#to-vesper', r, copy, season.fruit, 'vesper')
+  $('#save-print').onclick = () => {
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 1600
+    treeRing(canvas.getContext('2d'), season, canvas.width)
+    canvas.toBlob((blob) => blob && download(blob, name + '.png', 'image/png'))
+  }
+  $('#save-midi').onclick = () => download(midi({ chords: state.song }), name + '.mid', 'audio/midi')
+  const saveMap = $('#save-map')
+  saveMap.onclick = async () => {
+    saveMap.disabled = true
+    const label = saveMap.innerHTML
+    saveMap.textContent = 'Following the song…'
+    const blob = await mapPng(state)
+    if (!dialog.open || !saveMap.isConnected) return
+    if (!blob) {
+      saveMap.textContent = 'No return in 512 seasons'
+      return
+    }
+    download(blob, name + '-cycle.png', 'image/png')
+    saveMap.innerHTML = label
+    saveMap.disabled = false
+  }
+  $('#save-child').onclick = () =>
+    download(midi({ chords: listenTo(season.fruit) }), name + '-child.mid', 'audio/midi')
 }

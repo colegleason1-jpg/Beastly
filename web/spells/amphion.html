@@ -905,6 +905,8 @@ function circlesIn({ width: w, height: h, data }) {
       candidates.push([x, y, d])
   }
   add(w / 2, h / 2, Math.min(w, h))
+  // Cycle atlases reserve the center half of the page for one readable tree.
+  add(w / 2, h / 2, Math.min(w, h) / 2)
   const mask = new Uint8Array(w * h),
     queue = new Uint32Array(w * h)
   for (let i = 0; i < w * h; i++) {
@@ -961,6 +963,31 @@ function circlesIn({ width: w, height: h, data }) {
 
 const rimPoints = Array.from({ length: 144 }, (_, j) => diamond(j))
 const scalePoints = Array.from({ length: 144 }, (_, j) => keel(Math.floor(j / 18), ...slot(j % 18)))
+// A second, optional band records the 48 chords that grew an Orpheus tree.
+// Each spoke has four two-bit digits and one check digit.
+function spoke(j) {
+  const a = (Math.floor(j / 5) * Math.PI) / 24
+  const r = 370 + 20 * (j % 5)
+  return [r * Math.sin(a), -r * Math.cos(a)]
+}
+const spokes = Array.from({ length: 240 }, (_, i) => spoke(i))
+function innerBand(song) {
+  return song.flatMap((mask, i) => {
+    const row = [0, 2, 4, 6].map((n) => (mask >> n) & 3)
+    row.push(row.reduce((sum, x) => sum + x, i) % 4)
+    return row
+  })
+}
+function readBand(digits) {
+  if (digits.includes(-1)) return
+  const song = []
+  for (let i = 0; i < 240; i += 5) {
+    const [a, b, c, d, e] = digits.slice(i, i + 5)
+    if ((a + b + c + d + i / 5) % 4 !== e) return
+    song.push(a + 4 * b + 16 * c + 64 * d)
+  }
+  return song
+}
 function colorsIn(image, points, x, y, d) {
   const { data, width, height } = image,
     ratio = d / 1000
@@ -972,7 +999,8 @@ function colorsIn(image, points, x, y, d) {
     if (data[sample + 3] < 200) return -1
     let best = -1,
       minError = 78 * 78
-    for (let k = j % 18 === 0 ? 4 : 0; k < (j % 18 === 0 ? 6 : 4); k++) {
+    const head = points !== spokes && j % 18 === 0
+    for (let k = head ? 4 : 0; k < (head ? 6 : 4); k++) {
       const [r, g, blue] = rgbTide[k]
       const error =
         (r - data[sample]) ** 2 + (g - data[sample + 1]) ** 2 + (blue - data[sample + 2]) ** 2
@@ -1019,7 +1047,11 @@ function scanPrint(image) {
       const koi = good >= 6
       if (!koi && rim.includes(-1)) continue
       const recovered = reconcile(rim, koi ? back : [])
-      if (recovered) return { ...recovered, kind: koi ? 'Koi' : 'Rose' }
+      if (recovered) {
+        const song = readBand(colorsIn(image, spokes, x, y, d + offset))
+        if (song) return { ...recovered, kind: 'Orpheus', song }
+        return { ...recovered, kind: koi ? 'Koi' : 'Rose' }
+      }
     }
   }
 }

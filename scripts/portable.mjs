@@ -1,4 +1,6 @@
 // Both builds embed all fonts, illustrations, examples and scripts. Only the Worker can call cloud AI.
+import { orpheus, firstOrchard } from './orpheus.mjs'
+import { germinate, groveCopy, listenTo } from '../web/orpheus.js'
 import { nereid, openingTide } from './nereid.mjs'
 import { pondCopy } from '../web/tide.js'
 import { amphion, opening } from './amphion.mjs'
@@ -16,6 +18,7 @@ const uri = (name, type) => 'data:' + type + ';base64,' + readFileSync(name).toS
 writeFileSync('web/spells/physis.html', documentSource)
 writeFileSync('web/spells/amphion.html', amphion)
 writeFileSync('web/spells/nereid.html', nereid)
+writeFileSync('web/spells/orpheus.html', orpheus)
 const kit = { icons: {}, examples: {} }
 for (const { id } of spells) if (id) kit.examples[id] = read('web/spells/' + id + '.html')
 for (const name of 'arrow-up arrow-right arrow-left book-open history settings flame plus chevron-down code-xml hammer git-branch orbit x zap loader scroll-text play trash-2 download copy'.split(
@@ -85,6 +88,13 @@ writeFileSync('dist/Monsoon.html', kit.examples.monsoon)
 writeFileSync('dist/Physis.html', kit.examples.physis)
 const tree = grow(founder)
 const song = bloomScore(tree)
+writeFileSync('dist/Orpheus.html', orpheus)
+const child = germinate(firstOrchard.song).fruit
+writeFileSync('dist/Orpheus.mid', midi({ chords: firstOrchard.song }))
+writeFileSync('dist/Orpheus-child.mid', midi({ chords: listenTo(child) }))
+writeFileSync('dist/Orpheus-Nereid.html', pondCopy(nereid, child))
+writeFileSync('dist/Orpheus-Amphion.html', cityCopy(amphion, child))
+writeFileSync('dist/Physis-Orpheus.html', groveCopy(orpheus, { season: 1, song: listenTo(song) }))
 writeFileSync('dist/Nereid.html', nereid)
 writeFileSync('dist/Nereid.mid', midi(phrase(openingTide)))
 writeFileSync('dist/Nereid-Amphion.html', cityCopy(amphion, openingTide))

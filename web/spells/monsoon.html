@@ -271,6 +271,8 @@ function plant(x){
  if(world)paint(t)
 }
 function frame(t){
+ // srcdoc can load before its first layout without a later resize event.
+ if(!world)size()
  if(!world||t-last<(still?300:32)){requestAnimationFrame(frame);return}
  if(mature<trees.length)paint(t)
  const dt=min(.1,(t-last)/1000)

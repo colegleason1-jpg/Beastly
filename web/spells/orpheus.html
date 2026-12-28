@@ -1,0 +1,3415 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Orpheus · Saturn’s orchard</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --gold: #ffd383;
+        --cream: #fff2d2;
+        --mist: #b4d9df;
+        --rim: #c4e8f832;
+        --teal: #91f4d9;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 365px;
+        background: #070f28;
+        color: var(--cream);
+        display: flex;
+        flex-direction: column;
+        font:
+          14px/1.45 system-ui,
+          sans-serif;
+      }
+      header,
+      nav,
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      header,
+      footer {
+        padding: 12px max(14px, 3vw);
+        background: linear-gradient(110deg, #09172c, #14263e 55%, #0f182f);
+      }
+      header {
+        border-bottom: 1px solid var(--rim);
+        padding-top: max(12px, env(safe-area-inset-top));
+      }
+      footer {
+        text-align: center;
+        border-top: 1px solid var(--rim);
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        font:
+          normal 34px/1.07 Georgia,
+          serif;
+        letter-spacing: -1px;
+      }
+      h2 {
+        font-size: 27px;
+      }
+      #name,
+      h2 {
+        margin-right: auto;
+      }
+      #era {
+        color: var(--gold);
+        font-size: 11px;
+        padding: 0;
+        height: 19px;
+        border: 0;
+        background: none;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      button,
+      a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font: inherit;
+        font-weight: 550;
+        text-decoration: none;
+        white-space: nowrap;
+        height: 42px;
+        padding: 0 15px;
+        color: var(--cream);
+        background: #142d46;
+        border: 1px solid var(--rim);
+        border-radius: 24px;
+        cursor: pointer;
+        gap: 7px;
+      }
+      a:hover,
+      button:hover:enabled {
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+      button[aria-pressed='true'] {
+        border-color: var(--teal);
+        color: var(--teal);
+        background: #144253;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 2px;
+      }
+      button.gold,
+      button.gold:hover:enabled,
+      a.gold,
+      a.gold:hover {
+        background: var(--gold);
+        color: #1b1c2c;
+      }
+      svg {
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.8;
+        fill: none;
+        width: 20px;
+        height: 20px;
+      }
+      .round {
+        width: 42px;
+        padding: 0;
+      }
+      #close,
+      #help {
+        font: italic 20px Georgia;
+      }
+      main {
+        flex: 1;
+        min-height: 120px;
+        position: relative;
+        overflow: hidden;
+      }
+      #sky {
+        width: 100%;
+        height: 100%;
+        display: block;
+        position: absolute;
+        inset: 0;
+        touch-action: none;
+        cursor: crosshair;
+      }
+      #hint {
+        margin: 0 auto 7px;
+        text-wrap: balance;
+        font-size: 13px;
+        color: var(--mist);
+      }
+      nav,
+      .row {
+        justify-content: center;
+      }
+      #music {
+        display: block;
+        padding: 0;
+        border-radius: 6px;
+        background: #050f26;
+        border: 1px solid var(--rim);
+        height: 44px;
+        width: min(100%, 620px);
+        margin: 0 auto 10px;
+      }
+      #strip {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 6px;
+      }
+      dialog {
+        background: #0d2036;
+        color: var(--cream);
+        padding: 19px;
+        border: 1px solid #806e58;
+        border-radius: 20px;
+        width: min(94vw, 536px);
+        max-height: 94dvh;
+      }
+      dialog::backdrop {
+        background: #020c1bd9;
+      }
+      dialog p {
+        margin: 14px auto;
+        color: var(--mist);
+        line-height: 1.52;
+      }
+      dialog strong {
+        color: var(--gold);
+      }
+      #files a {
+        display: flex;
+        margin-top: 10px;
+      }
+      #test {
+        margin: 10px 0 4px;
+      }
+      #pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin: 10px 0 6px;
+      }
+      figure {
+        margin: 0;
+        text-align: center;
+        font-size: 12px;
+        color: var(--mist);
+      }
+      figure canvas {
+        display: block;
+        border-radius: 10px;
+        width: 100%;
+        height: clamp(85px, 18dvh, 170px);
+        margin-bottom: 4px;
+      }
+      #finding {
+        font-size: 13px;
+        margin: 8px auto;
+        min-height: 2.9em;
+        text-align: center;
+        text-wrap: balance;
+      }
+      #editor .row {
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      #editor button {
+        height: 35px;
+        font-size: 13px;
+        padding: 0 12px;
+      }
+      #editor #page {
+        min-width: 96px;
+        text-align: center;
+        font-size: 13px;
+      }
+      #editor #grid {
+        display: grid;
+        grid-template-columns: 28px repeat(12, 1fr);
+        gap: 2px;
+        align-items: center;
+        margin: 8px 0;
+      }
+      #grid span {
+        color: var(--mist);
+        font-size: 11px;
+        text-align: center;
+      }
+      #editor #grid button {
+        border-radius: 4px;
+        height: clamp(20px, 3.2dvh, 33px);
+        padding: 0;
+        min-width: 0;
+        border-color: #cedeeb15;
+      }
+      #editor #grid button:nth-of-type(4n + 1) {
+        border-left: 1px solid #90effa6b;
+      }
+      #editor #grid button[aria-pressed='true'] {
+        background: var(--key);
+      }
+      #editor #grid button.changed {
+        box-shadow: inset 0 0 0 2px #fff7d5;
+      }
+      #editor #grid button.now {
+        border-bottom: 3px solid var(--gold);
+      }
+      #editor #grow {
+        height: 42px;
+      }
+      #actions {
+        margin-top: 12px;
+      }
+      @media (max-width: 540px), (max-height: 610px) {
+        header,
+        footer {
+          padding: 8px 10px;
+        }
+        h1 {
+          font-size: 29px;
+        }
+        button,
+        a {
+          font-size: 13px;
+          padding: 0 12px;
+        }
+        #hint {
+          font-size: 12px;
+          min-height: 17px;
+          margin-bottom: 5px;
+        }
+        header,
+        nav {
+          gap: 6px;
+        }
+        #music {
+          margin-bottom: 7px;
+          height: 38px;
+        }
+        dialog {
+          padding: 12px;
+        }
+        h2 {
+          font-size: 24px;
+        }
+        #editor button {
+          font-size: 12px;
+          padding: 0 9px;
+        }
+      }
+      @media (max-width: 370px) {
+        #wave {
+          display: none;
+        }
+        button {
+          padding: 0 9px;
+        }
+        nav {
+          gap: 4px;
+        }
+        #editor button {
+          font-size: 11px;
+          padding: 0 7px;
+        }
+      }
+      @media (max-height: 470px) {
+        #hint {
+          display: none;
+        }
+        header,
+        footer {
+          padding: 5px 10px;
+        }
+        #music {
+          height: 25px;
+        }
+        h1 {
+          font-size: 23px;
+        }
+      }
+      #chart {
+        width: 100%;
+        cursor: pointer;
+        display: block;
+        margin-top: 10px;
+      }
+      #files button {
+        width: 100%;
+        margin-top: 10px;
+      }
+      #legend {
+        margin: 8px auto;
+        text-align: center;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div id="name">
+        <h1>Orpheus</h1>
+        <button id="era" title="Explore Saturn’s return"></button>
+      </div>
+      <button class="round" id="help" aria-label="How to play">?</button>
+      <button id="sound" aria-pressed="false">
+        <svg viewBox="0 0 24 24" id="wave"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4" /></svg
+        ><span id="audio">Sound</span>
+      </button>
+      <button class="gold" id="keep">Keep</button>
+    </header>
+    <main>
+      <canvas
+        id="sky"
+        aria-label="A tree sprouts from 48 chords. Draw a new seed, or use Notes to edit its music."
+      ></canvas>
+    </main>
+    <footer>
+      <p role="status" id="hint">Draw a stroke, or change one note to alter the future.</p>
+      <button id="music" aria-label="Edit the 48 steps of this season">
+        <canvas id="strip"></canvas>
+      </button>
+      <nav aria-label="Growth">
+        <button class="round" id="play"></button>
+        <button class="round" id="undo" aria-label="Undo">
+          <svg viewBox="0 0 24 24"><path d="M3 9h11a6 6 0 0 1 0 12h-3M8 4 3 9l5 5" /></svg>
+        </button>
+        <button id="next">Next</button>
+        <button id="edit">Notes</button>
+        <button id="read">Read art</button>
+        <input id="art" type="file" accept=".png,.jpg,.jpeg,.svg,.mp4,.mov,.webm" hidden />
+      </nav>
+    </footer>
+    <dialog id="guide" aria-labelledby="heading">
+      <div class="row">
+        <h2 id="heading">Saturn’s return</h2>
+        <button class="round" id="close" aria-label="Close">×</button>
+      </div>
+      <section id="about">
+        <p>
+          <strong>Every sixteen seconds</strong>, the song grows a new tree. High bells bend the shoot to
+          the right, low bells to the left. In the rests it springs back. The bends, light and water set
+          the rhythm of the next song.
+        </p>
+        <p>
+          Turn on <strong>Sound</strong> to listen from the beginning. Drag a line across the sky to
+          plant a score from a gesture. Tap the tree to hear its nearest blossom. Pause holds the current
+          season.
+        </p>
+        <p>
+          <strong>Notes</strong> opens two futures. Tap a square to change a pitch. Try adding D5 on step
+          3 of the opening song, then try step 6 instead. The chart checks up to 512 seasons for exact
+          returns.
+        </p>
+        <p>
+          <strong>Keep</strong> saves two generations in a tree ring. Orpheus reads the inner beads to
+          bring this tree back. Nereid and Amphion read the outer diamonds to play its child. Choose
+          <strong>Read art</strong> for a clear, upright print, screenshot or clip.
+        </p>
+        <div class="row">
+          <button id="reset">Restore opening</button><button id="inspect">Explore notes</button>
+        </div>
+      </section>
+      <section id="editor" hidden>
+        <div id="pair">
+          <figure>
+            <canvas id="before"></canvas>
+            <figcaption id="old"></figcaption>
+          </figure>
+          <figure>
+            <canvas id="after"></canvas>
+            <figcaption id="new"></figcaption>
+          </figure>
+        </div>
+        <p id="finding" role="status"></p>
+        <div class="row">
+          <button id="prev" aria-label="Earlier steps">←</button><span id="page"></span
+          ><button id="more" aria-label="Later steps">→</button><button id="hear">Listen</button>
+        </div>
+        <div id="grid" aria-label="Choose notes"></div>
+        <div class="row">
+          <button id="third">Try D5 at 3</button><button id="sixth">Try D5 at 6</button
+          ><button id="revert">Revert</button>
+        </div>
+        <div class="row" id="actions">
+          <button id="atlas">Map</button><button id="jump">Jump to cycle</button
+          ><button class="gold" id="grow">Plant this song</button>
+        </div>
+      </section>
+      <section id="orbit" hidden>
+        <canvas
+          id="chart"
+          width="1200"
+          height="1200"
+          aria-label="Portraits in chronological order around the first tree in the cycle"
+        ></canvas>
+        <p id="legend"></p>
+        <div class="row">
+          <button id="back">Back to notes</button><button class="gold" id="visit">Plant season</button>
+        </div>
+      </section>
+      <section id="files" hidden>
+        <p>
+          The tree ring carries both songs. Open the PNG in Orpheus to regrow this tree, or in Nereid to
+          hear its offspring.
+        </p>
+        <a class="gold" id="picture">Tree ring · PNG</a>
+        <a id="html">Living orchard · HTML</a>
+        <button id="render-map">Make cycle map</button><a hidden id="poster">Cycle map · PNG</a>
+        <a id="heard">This season · MIDI</a>
+        <a id="child">Next season · MIDI</a>
+      </section>
+    </dialog>
+    <script type="application/json" id="orpheus-seed">{"season":1,"song":[1,0,0,130,0,64,0,0,4,0,0,8,16,0,128,0,64,0,0,32,0,0,8,0,2,128,0,64,0,4,0,0,0,24,0,0,128,0,64,0,32,0,0,0,8,2,0,128]}</script>
+    <script>
+      // Treat a sandbox's message exclusively as musical data. Only replace the score
+// of a known Vesper source, and never run code supplied by a message.
+const marker = '<script type="application/json" id="vesper-score">'
+const index = (n) => Number.isInteger(n) && n >= 0 && n < 8
+const coordinate = (x) => Number.isFinite(x) && x >= -1 && x <= 2
+
+function scoredCopy(html, data) {
+  const score = readScore(data)
+  const begin = html.indexOf(marker)
+  if (!score || begin < 0) return
+  const end = html.indexOf('<\/script>', begin + marker.length)
+  if (end < 0) return
+  return html.slice(0, begin + marker.length) + JSON.stringify(score) + html.slice(end)
+}
+
+function readScore(data) {
+  if (!index(data?.start) || !Array.isArray(data.edges) || data.edges.length > 64) return
+  const used = new Set(),
+    edges = []
+  for (const edge of data.edges) {
+    if (!Array.isArray(edge) || edge.length !== 4) return
+    const [from, to, ticks, points] = edge
+    if (!index(from) || !index(to) || !Number.isInteger(ticks) || ticks < 1 || ticks > 12) return
+    const key = 8 * from + to
+    if (used.has(key) || !Array.isArray(points) || points.length > 48) return
+    used.add(key)
+    const path = []
+    for (const p of points) {
+      if (!Array.isArray(p) || p.length !== 2 || !coordinate(p[0]) || !coordinate(p[1])) return
+      path.push([p[0], p[1]])
+    }
+    edges.push([from, to, ticks, path])
+  }
+  return { start: data.start, edges }
+}
+
+
+
+const roomNames = ['D3', 'A3', 'D4', 'A4', 'D5', 'B4', 'F♯4', 'B3']
+
+// A tone travels one bay per step. A simultaneous arrival rings a bell once.
+// Keep this function closed over its arguments. It also runs in the exported module.
+function bells(entrance, bridges) {
+  const due = Array(12).fill(0)
+  const fire = (room) => {
+    due[0] |= 1 << room
+  }
+  fire(entrance)
+  function step() {
+    const chord = due.shift()
+    due.push(0)
+    for (const [from, to, bays] of bridges) {
+      if (chord & (1 << from)) due[bays - 1] |= 1 << to
+    }
+    return chord
+  }
+  return { step, fire }
+}
+
+// Eight sectors of eighteen diamonds. A white keystone marks the start.
+// Between the keystone and check stone, each pair is a length in base four.
+// These are visible fills in the print. Reading never loads an SVG into the DOM.
+function rimColors(start, bridges) {
+  const lengths = Array(64).fill(0)
+  for (const [a, b, n] of bridges) lengths[8 * a + b] = n
+  const palette = ['#26335f', '#36c9c0', '#ff7050', '#ffe166']
+  const stones = []
+  for (let a = 0; a < 8; a++) {
+    stones.push(a === start ? '#ffffed' : '#96568a')
+    let check = a === start ? 1 : 0
+    for (let b = 0; b < 8; b++) {
+      const n = lengths[8 * a + b]
+      for (const v of [n >> 2, n & 3]) {
+        stones.push(palette[v])
+        check += v
+      }
+    }
+    stones.push(palette[check % 4])
+  }
+  return stones
+}
+
+function readRose(text) {
+  if (typeof text !== 'string' || text.length > 1000000) return
+  const stones = Array.from(
+    text.matchAll(/<path d="M0 -10L9 0 0 10 -9 0Z" [^<>]*?fill="(#[0-9a-f]{6})"/g),
+    (m) => m[1],
+  )
+  return scoreFromStones(stones)
+}
+
+function scoreFromStones(stones) {
+  if (stones.length !== 144) return
+  const start = stones.indexOf('#ffffed') / 18,
+    edges = []
+  const palette = ['#26335f', '#36c9c0', '#ff7050', '#ffe166']
+  for (let i = 0; i < 64; i++) {
+    const j = 18 * Math.floor(i / 8) + 2 * (i % 8) + 1
+    const n = 4 * palette.indexOf(stones[j]) + palette.indexOf(stones[j + 1])
+    if (n) edges.push([Math.floor(i / 8), i % 8, n, []])
+  }
+  const city = readScore({ start, edges })
+  if (city && rimColors(start, edges).every((s, i) => s === stones[i])) return city
+}
+
+function glassOf(city) {
+  const q = bells(city.start, city.edges)
+  return rose(
+    Array.from({ length: 48 }, () => q.step()),
+    rimColors(city.start, city.edges),
+  )
+}
+
+// Each pair of facing rose petals receives eight successive chords.
+// Every lit pane has a time (row) and a pitch (column) in the running program.
+function rose(chords, stones) {
+  const colors = ['#ff7748', '#f8c15b', '#66d5bc', '#36d8ff', '#b2abff', '#ff709c', '#fc9950', '#fff2af']
+  const deep = ['#3a2242', '#2c2843', '#083b4a', '#10365e', '#252962', '#411e44', '#54243d', '#19414b']
+  const ink = '#100f24',
+    gold = '#f8c668',
+    ivory = '#fff5bc',
+    mint = '#48bdb5'
+  const group = (d, t) => '<g transform="' + t + '">' + d + '</g>'
+  const turn = (d, a) => group(d, 'rotate(' + a + ')')
+  const move = (d, x, y) => group(d, 'translate(' + x + ' ' + y + ')')
+  const many = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('')
+  const path = (d, fill, stroke = ink, w = 2) =>
+    '<path d="' + d + '" stroke="' + stroke + '" stroke-width="' + w + '" fill="' + fill + '"/>'
+  const circle = (r, f = 'none', s = ink, w = 2) =>
+    '<circle r="' + r + '" fill="' + f + '" stroke="' + s + '" stroke-width="' + w + '"/>'
+  const radial = (id, a, b) =>
+    '<radialGradient id="' +
+    id +
+    '"><stop stop-color="' +
+    a +
+    '"/><stop offset="1" stop-color="' +
+    b +
+    '"/></radialGradient>'
+  const glass = (i, on) => (on ? 'url(#gem' + i + ')' : deep[i])
+  const star = (r, light) =>
+    circle(r, light, gold, 1) +
+    many(8, (j) => turn(path('M0 0L-2 -4 0 -' + r + ' 2 -4Z', j % 2 ? gold : ivory, 'none'), 45 * j))
+  let svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -500 1000 1000" width="1000" height="1000" stroke-linejoin="round"><title>Amphion · Forty-eight chords in glass</title><defs>'
+  svg +=
+    many(8, (i) => radial('gem' + i, ivory, colors[i])) +
+    radial('frame', '#255f71', ink) +
+    radial('heart', ivory, '#fd733b') +
+    '</defs>'
+  svg +=
+    circle(495, 'url(#frame)', gold, 3) +
+    circle(487, 'none', '#a36c46', 2) +
+    circle(463, 'none', gold, 2)
+  svg += many(144, (i) => {
+    return turn(move(path('M0 -10L9 0 0 10 -9 0Z', stones[i], gold, 0.9), 0, -475), i * 2.5)
+  })
+  svg += many(12, (i) => {
+    const first = (i % 6) * 8
+    const pitches = chords.slice(first, first + 8).reduce((a, n) => a | n, 0)
+    const accent = pitches ? Math.floor(Math.log2(pitches)) : 3
+    let petal = path('M0 -100 Q-110 -204 0 -283 Q110 -204 0 -100Z', '#111c37', gold, 5)
+    petal += path('M0 -113 Q-94 -205 0 -272 Q94 -205 0 -113Z', '#206681', '#bb7649', 2)
+    petal += many(8, (n) => {
+      const v = chords[first + n] || 0
+      const w = Math.round(38 * Math.sin((Math.PI * (n + 0.5)) / 8)) + 4
+      return move(
+        path(
+          'M0 -16 L' + w + ' 0 0 16 -' + w + ' 0Z',
+          v ? glass(Math.floor(Math.log2(v)), true) : '#232151',
+          ink,
+          2.4,
+        ),
+        0,
+        -133 - n * 16,
+      )
+    })
+    let eye = circle(87, '#182943', gold, 4) + circle(80, ink, '#bd8c52', 1.5)
+    eye += many(8, (n) => {
+      const c = chords[first + n] || 0
+      let wing = path('M0 -13Q-50 -53 0 -79Q50 -53 0 -13Z', '#185574', gold, 1.7)
+      for (let k = 0; k < 8; k++) {
+        const y = 27 + Math.floor(k / 2) * 12
+        const side = k % 2 ? 1 : -1
+        const w = [10, 17, 18, 13][Math.floor(k / 2)] * side
+        wing += path(
+          'M0 -' + (y - 7) + ' l' + w + ' -4 v9 L0 -' + (y + 7) + 'Z',
+          glass(k, c & (1 << k)),
+          ink,
+          1.25,
+        )
+      }
+      wing += move(circle(3.4, c ? ivory : mint, ink, 1), 0, -71)
+      return '<g data-step="' + (first + n) + '">' + turn(wing, 45 * n) + '</g>'
+    })
+    eye += star(14, colors[accent])
+    petal += move(eye, 0, -367)
+    let spine = path('M0 -98Q-38 -188 0 -366 Q38 -188 0 -98Z', '#16365d', gold, 2.4)
+    spine += many(9, (k) =>
+      move(
+        path('M0 -13L9 0 0 13 -9 0Z', k % 2 ? mint : glass(accent, pitches), ink, 1.7),
+        0,
+        -158 - k * 20,
+      ),
+    )
+    spine += move(star(11, colors[accent]), 0, -321)
+    spine += path('M0 -386L24 -454 0 -436 -24 -454Z', glass(accent, pitches), gold, 1.8)
+    spine += move(circle(6, ivory, gold, 2), 0, -448)
+    return turn(petal + turn(spine, 15), i * 30)
+  })
+  svg += circle(120, 'url(#frame)', gold, 4) + circle(111, 'none', mint, 2)
+  svg += many(16, (j) =>
+    turn(
+      path('M0 -18 Q-34 -65 0 -109Q34 -65 0 -18Z', j % 2 ? 'url(#heart)' : '#2aa6b0', gold, 2) +
+        path('M0 -35 L-6 -70 0 -98 6 -70Z', ivory, ink, 1.4),
+      j * 22.5,
+    ),
+  )
+  svg += star(30, 'url(#heart)') + circle(7, ivory, gold, 2)
+  return svg + '</svg>'
+}
+
+function cityCopy(source, data) {
+  const score = readScore(data)
+  const marker = '<script type="application/json" id="amphion-score">'
+  const start = source.indexOf(marker)
+  if (!score || start < 0) return
+  const end = source.indexOf('<\/script>', start + marker.length)
+  if (end < 0) return
+  return source.slice(0, start + marker.length) + JSON.stringify(score) + source.slice(end)
+}
+
+function cityProgram(data) {
+  const score = readScore(data)
+  if (!score) return
+  const lines = score.edges.map(
+    ([a, b, n]) =>
+      '  [' +
+      a +
+      ', ' +
+      b +
+      ', ' +
+      n +
+      '],  // ' +
+      roomNames[a] +
+      ' → ' +
+      roomNames[b] +
+      ' · ' +
+      n +
+      (n === 1 ? ' bay' : ' bays'),
+  )
+  return [
+    '// Amphion · a city for eight bells',
+    '// Run with Node 24: node Amphion.mjs > Rose.svg',
+    '// Edit a bridge length from 1 to 12, then run again.',
+    'export const notes = ' + JSON.stringify(roomNames),
+    'export const entrance = ' + score.start + '  // ' + roomNames[score.start],
+    '// [from, to, bays]',
+    'export const bridges = [',
+    ...lines,
+    ']',
+    '',
+    'export function play(){ return clock(entrance, bridges) }',
+    'export function windowSVG(){',
+    '  const city = play()',
+    '  return draw(Array.from({length:48}, () => city.step()), rim(entrance, bridges))',
+    '}',
+    '',
+    'const clock = ' + bells.toString(),
+    'const rim = ' + rimColors.toString(),
+    'const draw = ' + rose.toString(),
+    'if (import.meta.main) process.stdout.write(windowSVG())',
+    '',
+  ].join('\n')
+}
+
+
+
+
+const pigmentsOfTide = ['#26335f', '#36c9c0', '#ff7050', '#ffe166', '#96568a', '#ffffed']
+const rgbTide = pigmentsOfTide.map((hex) => [1, 3, 5].map((j) => parseInt(hex.slice(j, j + 2), 16)))
+
+// Coordinates on a 1000-unit square, measured clockwise from the top.
+// Each fish swims opposite the sector containing the same eighteen colors.
+function slot(j) {
+  return [46 + Math.floor(j / 2) * 12, (j % 2 ? 1 : -1) * 8.1]
+}
+function keel(row, s, y = 0) {
+  const theta = Math.PI + (row * Math.PI) / 4 + 0.29 - s / 324
+  const r = 324 + y + 11 * Math.sin(s / 36 - 0.4)
+  return [r * Math.sin(theta), -r * Math.cos(theta)]
+}
+function diamond(i) {
+  return [475 * Math.sin((i * Math.PI) / 72), -475 * Math.cos((i * Math.PI) / 72)]
+}
+function pondCopy(source, data) {
+  const score = readScore(data),
+    marker = '<script type="application/json" id="nereid-score">'
+  const i = source.indexOf(marker)
+  if (i < 0 || !score) return
+  const end = source.indexOf('<\/script>', i + marker.length)
+  if (end < 0) return
+  return source.slice(0, i + marker.length) + JSON.stringify(score) + source.slice(end)
+}
+
+// A one-way path lights a fish after a delay. Trace several fish to make
+// a closed canon without copying the previous performance history.
+function cast(hits) {
+  if (hits.length < 2) return
+  const edges = []
+  for (let j = 0; j < hits.length; j++) {
+    const [a, t] = hits[j],
+      [b, u] = hits[(j + 1) % hits.length]
+    const steps =
+      j === hits.length - 1
+        ? Math.round((t - hits[0][1]) / 333 / (hits.length - 1))
+        : Math.round((u - t) / 333)
+    edges.push([a, b, Math.min(12, Math.max(1, steps)), []])
+  }
+  return readScore({ start: hits[0][0], edges })
+}
+
+// Find the circles in a page or an uncropped screenshot using the outer
+// gold contour. No system OCR, server, image metadata or embedded source.
+function circlesIn({ width: w, height: h, data }) {
+  const candidates = []
+  function add(x, y, d) {
+    if (d < 275 || d > Math.min(w, h) * 1.045) return
+    if (!candidates.some(([a, b, c]) => Math.abs(x - a) + Math.abs(y - b) + Math.abs(c - d) < 1))
+      candidates.push([x, y, d])
+  }
+  add(w / 2, h / 2, Math.min(w, h))
+  // Cycle atlases reserve the center half of the page for one readable tree.
+  add(w / 2, h / 2, Math.min(w, h) / 2)
+  const mask = new Uint8Array(w * h),
+    queue = new Uint32Array(w * h)
+  for (let i = 0; i < w * h; i++) {
+    const j = 4 * i,
+      a = data[j],
+      b = data[j + 1],
+      c = data[j + 2]
+    if (a > 109 && a > b && b > c * 1.18 && b > a * 0.58 && a - c > 45 && data[j + 3] > 80) mask[i] = 1
+  }
+  for (let i = 0; i < mask.length; i++) {
+    if (!mask[i]) continue
+    queue[0] = i
+    mask[i] = 0
+    let left = w,
+      right = 0,
+      top = h,
+      base = 0,
+      last = 1
+    for (let j = 0; j < last; j++) {
+      const k = queue[j],
+        x = k % w,
+        y = Math.floor(k / w)
+      if (x < left) left = x
+      if (x > right) right = x
+      if (y < top) top = y
+      if (y > base) base = y
+      for (let v = Math.max(0, y - 1); v <= Math.min(h - 1, y + 1); v++)
+        for (let u = Math.max(0, x - 1); u <= Math.min(w - 1, x + 1); u++) {
+          const n = v * w + u
+          if (mask[n]) {
+            mask[n] = 0
+            queue[last++] = n
+          }
+        }
+    }
+    const size = right - left + 1,
+      height = base - top + 1
+    if (size < 260 || Math.abs(size - height) > size * 0.18) continue
+    const cx = (left + right + 1) / 2,
+      cy = (top + base + 1) / 2
+    // An uncovered diameter and either tangent fix the whole circle,
+    // even if one side of the print has been overpainted.
+    const ratio = 0.993
+    add(cx, cy, (size + height) / (2 * ratio))
+    if (Math.abs(size - height) > 1) {
+      add(cx, base + 1 - size / 2, size / ratio)
+      add(cx, top + size / 2, size / ratio)
+      add(left + height / 2, cy, height / ratio)
+      add(right + 1 - height / 2, cy, height / ratio)
+    }
+  }
+  return candidates.slice(0, 12)
+}
+
+const rimPoints = Array.from({ length: 144 }, (_, j) => diamond(j))
+const scalePoints = Array.from({ length: 144 }, (_, j) => keel(Math.floor(j / 18), ...slot(j % 18)))
+// A second, optional band records the 48 chords that grew an Orpheus tree.
+// Each spoke has four two-bit digits and one check digit.
+function spoke(j) {
+  const a = (Math.floor(j / 5) * Math.PI) / 24
+  const r = 370 + 20 * (j % 5)
+  return [r * Math.sin(a), -r * Math.cos(a)]
+}
+const spokes = Array.from({ length: 240 }, (_, i) => spoke(i))
+function innerBand(song) {
+  return song.flatMap((mask, i) => {
+    const row = [0, 2, 4, 6].map((n) => (mask >> n) & 3)
+    row.push(row.reduce((sum, x) => sum + x, i) % 4)
+    return row
+  })
+}
+function readBand(digits) {
+  if (digits.includes(-1)) return
+  const song = []
+  for (let i = 0; i < 240; i += 5) {
+    const [a, b, c, d, e] = digits.slice(i, i + 5)
+    if ((a + b + c + d + i / 5) % 4 !== e) return
+    song.push(a + 4 * b + 16 * c + 64 * d)
+  }
+  return song
+}
+function colorsIn(image, points, x, y, d) {
+  const { data, width, height } = image,
+    ratio = d / 1000
+  return points.map(([u, v], j) => {
+    const a = x + u * ratio,
+      b = y + v * ratio
+    if (a < 1 || b < 1 || a >= width - 1 || b >= height - 1) return -1
+    const sample = (Math.floor(b) * width + Math.floor(a)) * 4
+    if (data[sample + 3] < 200) return -1
+    let best = -1,
+      minError = 78 * 78
+    const head = points !== spokes && j % 18 === 0
+    for (let k = head ? 4 : 0; k < (head ? 6 : 4); k++) {
+      const [r, g, blue] = rgbTide[k]
+      const error =
+        (r - data[sample]) ** 2 + (g - data[sample + 1]) ** 2 + (blue - data[sample + 2]) ** 2
+      if (error < minError) {
+        best = k
+        minError = error
+      }
+    }
+    return best
+  })
+}
+function validBand(row) {
+  if (row.includes(-1) || row.length !== 18 || row[0] < 4) return false
+  let check = row[0] - 4
+  for (let j = 1; j < 17; j++) check += row[j]
+  for (let j = 1; j < 17; j += 2) if (row[j] * 4 + row[j + 1] > 12) return false
+  return check % 4 === row[17]
+}
+function reconcile(rim, scales) {
+  const stones = []
+  let repaired = 0
+  for (let i = 0; i < 144; i += 18) {
+    const a = rim.slice(i, i + 18),
+      b = scales.slice(i, i + 18)
+    const front = validBand(a),
+      back = validBand(b)
+    if (front && back && a.some((v, j) => v !== b[j])) return
+    const row = front ? a : back ? b : a.map((v, j) => (v === -1 ? b[j] : v))
+    if (!validBand(row)) return
+    repaired += row.filter((v, j) => v !== a[j]).length
+    stones.push(...row.map((v) => pigmentsOfTide[v]))
+  }
+  const score = scoreFromStones(stones)
+  if (score) return { score, repaired }
+}
+function scanPrint(image) {
+  const { width: w, height: h, data } = image
+  if (!w || !h || w * h > 4400000 || data.length !== w * h * 4) return
+  for (const [x, y, d] of circlesIn(image)) {
+    for (const offset of [0, -0.65, 0.65, -1.4, 1.4, -2.2, 2.2]) {
+      const rim = colorsIn(image, rimPoints, x, y, d + offset)
+      const back = colorsIn(image, scalePoints, x, y, d + offset)
+      const good = back.filter((n, i) => i % 18 === 0 && n >= 4).length
+      const koi = good >= 6
+      if (!koi && rim.includes(-1)) continue
+      const recovered = reconcile(rim, koi ? back : [])
+      if (recovered) {
+        const song = readBand(colorsIn(image, spokes, x, y, d + offset))
+        if (song) return { ...recovered, kind: 'Orpheus', song }
+        return { ...recovered, kind: koi ? 'Koi' : 'Rose' }
+      }
+    }
+  }
+}
+
+function sampleArtwork(source, w, h) {
+  const shrink = Math.min(1, 2048 / Math.max(w, h))
+  const cv = document.createElement('canvas')
+  cv.width = Math.round(w * shrink)
+  cv.height = Math.round(h * shrink)
+  if (Math.min(cv.width, cv.height) < 270) return
+  const c = cv.getContext('2d', { willReadFrequently: true })
+  c.imageSmoothingQuality = 'high'
+  c.drawImage(source, 0, 0, cv.width, cv.height)
+  return scanPrint(c.getImageData(0, 0, cv.width, cv.height))
+}
+
+// Sample a bounded number of stills. Neither playback nor the audio track
+// participates in decoding. Release decoder resources even on unsupported codecs.
+async function readFilm(file) {
+  const video = document.createElement('video')
+  video.muted = video.playsInline = true
+  video.preload = 'auto'
+  const url = URL.createObjectURL(file)
+  const stop = Date.now() + 12000
+  function waitFor(event, act) {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(fail, Math.max(0, stop - Date.now()))
+      function cleanup() {
+        clearTimeout(timer)
+        video.removeEventListener(event, done)
+        video.removeEventListener('error', fail)
+      }
+      function done() {
+        cleanup()
+        resolve()
+      }
+      function fail() {
+        cleanup()
+        reject(new Error('Unreadable film'))
+      }
+      video.addEventListener(event, done)
+      video.addEventListener('error', fail)
+      act()
+    })
+  }
+  try {
+    await waitFor('loadedmetadata', () => {
+      video.src = url
+    })
+    if (!Number.isFinite(video.duration) || video.duration <= 0) return
+    for (const share of [0.5, 0.25, 0.75, 0.125, 0.375, 0.625, 0.875, 0.01, 0.99]) {
+      if (Date.now() > stop) return
+      await waitFor('seeked', () => {
+        video.currentTime = video.duration * share
+      })
+      const image = sampleArtwork(video, video.videoWidth, video.videoHeight)
+      if (image) return { ...image, second: video.currentTime }
+    }
+  } finally {
+    video.removeAttribute('src')
+    video.load()
+    URL.revokeObjectURL(url)
+  }
+}
+
+// Read bytes locally. SVG stays text and is never mounted in the document.
+async function readArtwork(file) {
+  if (!file || file.size > 64000000) return
+  if (file.type === 'image/svg+xml' || /\.svg$/i.test(file.name)) {
+    if (file.size > 1000000) return
+    const score = readRose(await file.text())
+    return score && { score, kind: 'SVG', repaired: 0 }
+  }
+  const head = new Uint8Array(await file.slice(0, 12).arrayBuffer())
+  const movie =
+    String.fromCharCode(...head.slice(4, 8)) === 'ftyp' || head.slice(0, 4).join(',') === '26,69,223,163'
+  if (movie) return readFilm(file)
+  if (file.size > 16000000) return
+  const png = head[0] === 137 && head[1] === 80 && head[2] === 78 && head[3] === 71
+  const jpeg = head[0] === 255 && head[1] === 216 && head[2] === 255
+  if (!png && !jpeg) return
+  const bitmap = await createImageBitmap(file)
+  try {
+    return sampleArtwork(bitmap, bitmap.width, bitmap.height)
+  } finally {
+    bitmap.close()
+  }
+}
+
+// Compile a saved Vesper graph into one playable phrase. Each of the twelve
+// slots holds a bit for every flower due to ring on that future tick.
+function phrase({ start, edges }) {
+  const queue = Array(12).fill(0)
+  const seen = new Map(),
+    chords = []
+  queue[0] = 1 << start
+  for (let tick = 0; tick < 4096; tick++) {
+    if (!queue.some(Boolean)) return { chords }
+    const key = queue.join(',')
+    if (seen.has(key)) return { chords, loop: seen.get(key) }
+    seen.set(key, tick)
+    const hits = queue.shift()
+    chords.push(hits)
+    queue.push(0)
+    for (const [from, to, delay] of edges) {
+      if (hits & (1 << from)) queue[delay - 1] |= 1 << to
+    }
+  }
+  return { chords, limited: true }
+}
+
+// Standard MIDI file type 0. A third of a second is an eighth note at 90 BPM.
+function midi({ chords, loop }) {
+  const notes = [50, 57, 62, 69, 74, 71, 66, 59]
+  const ascii = (s) => Array.from(s, (c) => c.charCodeAt(0))
+  const track = []
+  let previous = 0
+  function emit(time, ...bytes) {
+    let gap = time - previous
+    const delta = [gap & 127]
+    while ((gap >>= 7)) delta.unshift((gap & 127) | 128)
+    previous = time
+    track.push(...delta, ...bytes)
+  }
+  function label(time, kind, text) {
+    emit(time, 255, kind, text.length, ...ascii(text))
+  }
+  label(0, 3, 'Vesper')
+  emit(0, 255, 81, 3, 10, 44, 43)
+  emit(0, 192, 8) // Celesta
+  chords.forEach((hits, i) => {
+    const time = i * 48
+    if (loop === i) label(time, 6, 'Loop start')
+    const keys = notes.filter((_, n) => hits & (1 << n))
+    const velocity = Math.round(92 / Math.sqrt(keys.length || 1))
+    for (const key of keys) emit(time, 144, key, velocity)
+    for (const key of keys) emit(time + 40, 128, key, 0)
+  })
+  const end = chords.length * 48
+  if (loop !== undefined) label(end, 6, 'Loop end')
+  emit(end, 255, 47, 0)
+  const length = track.length
+  return Uint8Array.from([
+    ...ascii('MThd'),
+    0,
+    0,
+    0,
+    6,
+    0,
+    0,
+    0,
+    1,
+    0,
+    96,
+    ...ascii('MTrk'),
+    length >>> 24,
+    length >>> 16,
+    length >>> 8,
+    length,
+    ...track,
+  ])
+}
+
+// Shared by the editor, the standalone instrument and the vector press.
+// Screen coordinates are positive downwards. The soil line is y = 0.
+const { sin, cos, PI, atan2, hypot, min, max, abs, round, exp } = Math
+const clamp = (x, lo, hi) => max(lo, min(x, hi))
+function generator(seed) {
+  let n = seed % 2147483647 || 1
+  return () => (n = (n * 16807) % 2147483647) / 2147483647
+}
+
+function seedFrom(points) {
+  // Sample by distance. A pause, a fast display or a coalesced pointer event
+  // should not by itself change the weight given to a section of the stroke.
+  const clean = [],
+    distances = []
+  let length = 0
+  for (const [x, y] of points) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return
+    const last = clean.at(-1)
+    if (last) {
+      const d = hypot(x - last[0], y - last[1])
+      if (!d) continue
+      length += d
+    }
+    clean.push([x, y])
+    distances.push(length)
+  }
+  if (!length) return
+  const samples = []
+  for (let j = 0, i = 1; j <= 24; j++) {
+    const d = (j * length) / 24
+    while (i < clean.length - 1 && d > distances[i]) i++
+    const f = (d - distances[i - 1]) / (distances[i] - distances[i - 1])
+    samples.push(clean[i - 1].map((v, k) => v + (clean[i][k] - v) * f))
+  }
+  const x = samples.map((p) => p[0]),
+    y = samples.map((p) => p[1])
+  const X = (max(...x) + min(...x)) / 2,
+    Y = (max(...y) + min(...y)) / 2
+  const scale = max(max(...x) - min(...x), max(...y) - min(...y))
+  if (!scale) return
+  return {
+    mark: samples.map(([a, b]) => [round((1000 * (a - X)) / scale), round((1000 * (b - Y)) / scale)]),
+    age: 0,
+    bias: 0,
+  }
+}
+const founder = seedFrom([
+  [10, 600],
+  [56, 519],
+  [57, 460],
+  [23, 407],
+  [-54, 335],
+  [-65, 302],
+  [-49, 249],
+  [48, 153],
+  [62, 111],
+  [58, 61],
+  [31, 0],
+])
+
+function readSeed(data) {
+  if (
+    !Array.isArray(data?.mark) ||
+    data.mark.length !== 25 ||
+    !Number.isSafeInteger(data.age) ||
+    data.age < 0 ||
+    data.age > 1e12 ||
+    !Number.isFinite(data.bias) ||
+    abs(data.bias) > 1
+  )
+    return
+  const mark = []
+  for (const p of data.mark) {
+    if (
+      !Array.isArray(p) ||
+      p.length !== 2 ||
+      !Number.isInteger(p[0]) ||
+      !Number.isInteger(p[1]) ||
+      abs(p[0]) > 500 ||
+      abs(p[1]) > 500
+    )
+      return
+    mark.push([p[0], p[1]])
+  }
+  if (!mark.some(([x, y]) => x !== mark[0][0] || y !== mark[0][1])) return
+  return { mark, age: data.age, bias: data.bias }
+}
+function seededCopy(html, data) {
+  const marker = '<script type="application/json" id="physis-seed">'
+  const seed = readSeed(data),
+    at = html.indexOf(marker)
+  if (!seed || at < 0) return
+  const end = html.indexOf('<\/script>', at + marker.length)
+  if (end < 0) return
+  return html.slice(0, at + marker.length) + JSON.stringify(seed) + html.slice(end)
+}
+
+function signature(mark) {
+  const [x, y] = mark[0],
+    [u, v] = mark.at(-1)
+  let [dx, dy] = [u - x, v - y]
+  // Closed shapes borrow a direction from the point farthest from the start.
+  if (hypot(dx, dy) < 140)
+    for (const [a, b] of mark) {
+      if (hypot(a - x, b - y) > hypot(dx, dy)) {
+        dx = a - x
+        dy = b - y
+      }
+    }
+  const length = hypot(dx, dy)
+  const wave = mark.map(
+    ([a, b], i) => ((b - y - ((v - y) * i) / 24) * dx - (a - x - ((u - x) * i) / 24) * dy) / length,
+  )
+  const extent = max(270, ...wave.map(abs))
+  const bend = wave.map((x) => x / extent)
+  const variation = bend.slice(1).reduce((s, n, i) => s + abs(n - bend[i]), 0)
+  const key = mark.flat().reduce((n, v) => (n * 997 + v + 501) % 2147483647, 7)
+  return { key, bend, spread: clamp(variation * 0.052, 0, 0.32), lean: atan2(u - x, y - v) }
+}
+
+function grow(seed) {
+  const { key, bend, spread, lean } = signature(seed.mark)
+  const { age, bias } = seed
+  // The environment changes more slowly than the new shoots. A deficit
+  // measured this season is still useful information next season.
+  const light = sin(age * 0.165 + 0.95) * 306,
+    water = sin(age * 0.233 - 0.67) * 332
+  const phase = age * 2.39996323 + key * 0.0001
+  function half(root) {
+    const rand = generator(key)
+    const sign = root ? -1 : 1
+    const target = root ? water : light
+    const branches = []
+    let total = 0,
+      tips = 0
+    function growBranch(x, y, angle, len, depth) {
+      const id = branches.length
+      // Every twig carries the same signed offsets, reduced at finer scales.
+      const nx = cos(angle),
+        ny = sin(angle)
+      const points = []
+      for (let j = 0; j <= 24; j++) {
+        const along = (len * j) / 24
+        const off = sign * len * bend[j] * (depth === 0 ? 0.32 : 0.14)
+        points.push([x + sign * ny * along + nx * off, y - sign * nx * along + ny * off])
+      }
+      const [X, Y] = points[24]
+      const branch = { points, angle, depth, len, id }
+      branches.push(branch)
+      if (depth === 4) {
+        const resource = exp(-(((X - target) / 378) ** 2)) * clamp(abs(Y) / 471, 0.14, 1)
+        branch.resource = resource
+        total += resource
+        tips++
+        return
+      }
+      const fan = [1.08, 0.85, 0.67, 0.62][depth] + spread * 0.42 + (root ? 0.095 : 0)
+      const offsets = depth === 3 ? [-0.73, 0.73] : [-1, 0, 1]
+      for (const offset of offsets) {
+        const j = offset === 0 ? 24 : depth === 3 ? 24 : round(13 + rand() * 10)
+        const [a, b] = points[j]
+        const heading =
+          angle * 0.74 +
+          offset * fan +
+          sign * (target - a) * 0.00031 +
+          (rand() - 0.5) * 0.37 +
+          0.195 * sin(phase + id * 8.32 + j) +
+          0.18 * bend[j]
+        const length =
+          len * (depth === 0 ? 0.858 : 0.74) * (0.89 + rand() * 0.2) * (offset === 0 ? 0.88 : 1)
+        growBranch(a, b, clamp(heading, -1.9, 1.9), length, depth + 1)
+      }
+    }
+    growBranch(
+      0,
+      0,
+      sign * (0.097 * sin(lean) + 0.052 * sin(phase)) + sign * target * 0.00018,
+      (root ? 218 : 224) * (1 + sign * bias * 0.24),
+      0,
+    )
+    return { branches, resource: total / tips }
+  }
+  const crown = half(false),
+    roots = half(true)
+  return { seed, key, phase, bend, light, water, crown, roots }
+}
+function successor(tree) {
+  // A deficit directs more of the next season's growth to that side.
+  const { mark, age, bias } = tree.seed
+  const allocation = clamp(0.5 * bias + 1.15 * (tree.roots.resource - tree.crown.resource), -1, 1)
+  return { mark, age: age + 1, bias: round(allocation * 10000) / 10000 }
+}
+
+// Three voices leave the seed. Curvature sets the delays, while the
+// balance between light and water changes the timing of the return paths.
+function bloomScore(tree) {
+  const { bend, seed, roots, crown } = tree
+  const paths = [
+    [0, 1],
+    [0, 4],
+    [0, 6],
+    [1, 2],
+    [2, 1],
+    [4, 3],
+    [3, 4],
+    [6, 5],
+    [5, 7],
+    [7, 6],
+  ]
+  const stars = [
+    [0.07, 0.58],
+    [0.145, 0.235],
+    [0.35, 0.09],
+    [0.594, 0.095],
+    [0.84, 0.235],
+    [0.93, 0.57],
+    [0.731, 0.835],
+    [0.277, 0.87],
+  ]
+  const edges = paths.map(([a, b], i) => {
+    const [x, y] = stars[a],
+      [u, v] = stars[b],
+      shade = i % 2 ? roots.resource : crown.resource
+    const duration = clamp(
+      round(3.2 + 2.8 * bend[(i * 5 + 3) % 25] + 3 * (1 - shade) + (i % 2 ? -2 : 2) * seed.bias),
+      1,
+      11,
+    )
+    const points = []
+    for (let j = 2; j < 24; j += 2) {
+      const f = j / 24,
+        h = 0.236 * sin(f * PI) + 0.25 * bend[j]
+      points.push(
+        [x + (u - x) * f + (v - y) * h, y + (v - y) * f - (u - x) * h].map(
+          (n) => round(clamp(n, 0.025, 0.975) * 1000) / 1000,
+        ),
+      )
+    }
+    return [a, b, duration, points]
+  })
+  return { start: 0, edges }
+}
+
+// The same vector drawing is used for screen, print and film. It has no
+// external assets, foreign markup, text supplied by the page or scripts.
+const q = (x) => round(10 * x) / 10
+const seq = (n, make) => Array.from({ length: n }, (_, i) => make(i)).join('')
+const pt = ([x, y]) => q(x) + ' ' + q(y)
+const disk = (x, y, r, color, o = 1) =>
+  '<circle cx="' +
+  q(x) +
+  '" cy="' +
+  q(y) +
+  '" r="' +
+  q(r) +
+  '" fill="' +
+  color +
+  '" opacity="' +
+  o +
+  '"/>'
+const path = (d, color, width = 1, fill = 'none', attrs = '') =>
+  '<path d="' +
+  d +
+  '" fill="' +
+  fill +
+  '" stroke="' +
+  color +
+  '" stroke-width="' +
+  width +
+  '" ' +
+  attrs +
+  '/>'
+const ring = (x, y, r, col, width = 1, attrs = '') =>
+  '<circle cx="' +
+  q(x) +
+  '" cy="' +
+  q(y) +
+  '" r="' +
+  q(r) +
+  '" fill="none" stroke="' +
+  col +
+  '" stroke-width="' +
+  width +
+  '" ' +
+  attrs +
+  '/>'
+const use = (name, x, y, a = 0, s = 1, sy = s) =>
+  '<use href="#' +
+  name +
+  '" transform="translate(' +
+  pt([x, y]) +
+  ') rotate(' +
+  q(a) +
+  ') scale(' +
+  s.toFixed(3) +
+  ' ' +
+  sy.toFixed(3) +
+  ')"/>'
+const group = (s, attrs) => '<g ' + attrs + '>' + s + '</g>'
+const stroke = (points) => 'M' + points.map(pt).join('L')
+const radial = (id, a, b) =>
+  '<radialGradient id="' +
+  id +
+  '"><stop stop-color="' +
+  a +
+  '"/><stop offset="1" stop-color="' +
+  b +
+  '" stop-opacity="0"/></radialGradient>'
+const linear = (id, a, b) =>
+  '<linearGradient id="' +
+  id +
+  '" x2="0%" y2="100%"><stop stop-color="' +
+  a +
+  '"/><stop offset="100%" stop-color="' +
+  b +
+  '"/></linearGradient>'
+function engraving() {
+  const rand = generator(7783)
+  let defs =
+    linear('sky', '#efe2c4', '#fff4d6') +
+    linear('deep', '#102f38', '#041321') +
+    radial('halo', '#ffd67c', '#ffd67c') +
+    radial('aqua', '#65fbde', '#65fbde') +
+    radial('shine', '#ffce62', '#ffba64') +
+    radial('wash', '#c6e3d0', '#ebd3b2')
+  defs +=
+    '<pattern id="grain" width="120" height="111" patternUnits="userSpaceOnUse">' +
+    seq(490, () =>
+      disk(rand() * 120, rand() * 111, rand() * 0.8 + 0.09, rand() > 0.45 ? '#613719' : '#ffe8c4', 0.25),
+    ) +
+    '</pattern>'
+  defs +=
+    '<g id="star"><path d="M0 -8Q.8 -.5 6 0Q.5 1 0 8Q-.3 1 -6 0Q-.5 -.5 0 -8" fill="currentColor"/></g>'
+  const leaves = [
+    ['#203f3c', '#406351', '#b2b46b'],
+    ['#12484b', '#31766b', '#c8bb68'],
+    ['#43684e', '#708653', '#cfce76'],
+    ['#304f45', '#586847', '#daa153'],
+    ['#075057', '#2c675e', '#b0c878'],
+    ['#9c4e2d', '#c77832', '#f3c365'],
+  ]
+  leaves.forEach(([shade, lit, vein], j) => {
+    const bend = j % 3 === 0 ? 23 : -7
+    const edge = 'M0 0 Q-28 -36 ' + bend + ' -100 Q39 -51 0 0'
+    let ink = path(edge, '#243f32', 0.8, shade)
+    ink += path('M0 0 Q2 -58 ' + bend + ' -100 Q39 -51 0 0', lit, 0.3, lit)
+    ink += path('M0 5 Q2 -58 ' + bend + ' -100', vein, 1.35)
+    for (let k = 1; k < 13; k++) {
+      const t = k / 15
+      const x = t * t * bend + 4 * t * (1 - t)
+      ink += path(
+        'M' +
+          pt([x, -t * 100]) +
+          'q-6 -5 ' +
+          pt([-12 * sin(PI * t), -17 + 7 * t]) +
+          ' M' +
+          pt([x, -t * 100]) +
+          'q7 -4 ' +
+          pt([16 * sin(PI * t), -10]),
+        vein,
+        0.62,
+        'none',
+        'opacity=".84"',
+      )
+    }
+    defs += group(ink, 'id="leaf' + j + '"')
+  })
+  // Individual petals have a shaded fold, a bright rim and fine radial veins.
+  const flowers = [
+    ['#821e22', '#db4024', '#ff8c40', '#ffc375'],
+    ['#a4372e', '#f08866', '#ffa88b', '#ffdda5'],
+    ['#a24915', '#e89a1a', '#ffcb3f', '#fff1aa'],
+    ['#87273f', '#bc3351', '#ea6c70', '#ffcaab'],
+    ['#ae642a', '#ffca8d', '#ffebc5', '#fff7da'],
+  ]
+  flowers.forEach(([dark, base, light, rim], j) => {
+    defs += linear('fold' + j, light, dark)
+    let petal = path(
+      'M0 0C-10 -11 -24 -41 -12 -49Q-8 -52 -3 -48Q2 -54 7 -51Q23 -51 14 -27Q9 -9 0 0',
+      dark,
+      0.62,
+      'url(#fold' + j + ')',
+    )
+    petal += path('M0 -4Q-11 -36 -5 -46Q-11 -48 -14 -43Q-16 -30 0 -4', base, 0.45, base)
+    petal += path('M-13 -47 Q-8 -52 -3 -48 Q2 -54 7 -51 Q12 -51 15 -45', rim, 1.4)
+    petal += seq(6, (i) =>
+      path(
+        'M0 -6 Q' + pt([i * 5 - 13, -34]) + ' ' + pt([i * 5 - 12, -43 + sin(i) * 3]),
+        rim,
+        0.55,
+        'none',
+        'opacity=".58"',
+      ),
+    )
+    defs += group(petal, 'id="petal' + j + '"')
+    let flower = disk(0, 0, 38, dark)
+    for (let tier = 0; tier < 2; tier++) {
+      const n = (tier ? 9 : 13) + (j % 3)
+      flower += seq(n, (i) =>
+        use(
+          'petal' + j,
+          0,
+          0,
+          (360 * i) / n + 22 * tier + 4 * rand(),
+          tier ? 0.76 : 1,
+          (tier ? 0.73 : 1) * (0.91 + 0.19 * rand()),
+        ),
+      )
+    }
+    flower += disk(0, 0, 15, '#5a2822') + ring(0, 0, 16, '#af5626', 1.1)
+    flower += seq(35, (i) => {
+      const a = i * 2.39996,
+        r = Math.sqrt(i / 35) * 16
+      return disk(cos(a) * r, sin(a) * r, 1 + rand() * 1.45, i % 3 ? '#ffbd33' : '#ffef94')
+    })
+    defs += group(flower, 'id="bloom' + j + '"')
+  })
+  const bee =
+    path(
+      'M0 2 C-32 -3 -38 -40 -15 -27 Q1 -17 0 2 M0 2 C33 -8 32 -39 14 -26 Q1 -14 0 2',
+      '#604529',
+      1.3,
+      '#fffaeb',
+      'fill-opacity=".83"',
+    ) +
+    path('M-2 -1 Q-8 -13 -22 -24 M3 0L20 -24 M-6 -8l-4 -15M6 -9l4 -13', '#ac895d', 1) +
+    '<ellipse rx="7" ry="13" fill="#d38b18" stroke="#332e22" stroke-width="2"/>' +
+    path('M-6 0h12M-6 6h12', '#332e22', 3.6) +
+    disk(0, -9, 6, '#332e22') +
+    path('M-2 -9q1 -10 -9 -11 M3 -9q-1 -10 8 -11', '#443824', 1.1)
+  defs += group(bee, 'id="bee"')
+  return '<defs>' + defs + '</defs>'
+}
+function firmament(width, light, water) {
+  const r = generator(18541),
+    edge = width / 2
+  let paper =
+    '<path d="M-' +
+    edge +
+    ' -660h' +
+    width +
+    'v660H-' +
+    edge +
+    'z" fill="url(#sky)"/>' +
+    '<path d="M-' +
+    edge +
+    ' 0h' +
+    width +
+    'v340H-' +
+    edge +
+    'z" fill="url(#deep)"/>'
+  paper += disk(0, -304, 628, 'url(#wash)', 0.71)
+  paper += disk(light, -421, 235, 'url(#halo)', 0.53)
+  paper +=
+    disk(light, -421, 98, '#edb03e', 0.76) +
+    ring(light, -421, 104, '#c17c1e', 1.2) +
+    ring(light, -421, 111, '#b68737', 0.9, 'stroke-dasharray="1 4"')
+  paper += group(
+    seq(128, (i) => {
+      const a = (PI * i) / 64,
+        n = i % 8 === 0 ? 161 : i % 2 ? 128 : 138
+      return path(
+        'M' +
+          pt([light + 113 * cos(a), -421 + 113 * sin(a)]) +
+          'L' +
+          pt([light + n * cos(a), -421 + n * sin(a)]),
+        '#c3882d',
+        i % 2 ? 0.55 : 1.3,
+      )
+    }),
+    'opacity=".68"',
+  )
+  // The astrolabe and its reflection have a common pivot at the seed.
+  let chart = ''
+  for (const n of [169, 344, 540, 552, 609]) {
+    chart += ring(0, 0, n, '#a98042', 0.9, n === 344 || n === 609 ? 'stroke-dasharray="3 7"' : '')
+  }
+  for (let i = 0; i < 121; i++) {
+    const a = (i * PI) / 120,
+      n = i % 10 ? (i % 5 ? 546 : 561) : 578
+    chart += path(
+      'M' + pt([540 * cos(a), -540 * sin(a)]) + 'L' + pt([n * cos(a), -n * sin(a)]),
+      '#9f7429',
+      1,
+    )
+    if (!(i % 10)) chart += use('star', 582 * cos(a), -582 * sin(a), 0, 1.45)
+  }
+  chart += path(
+    'M0 0L-485 -300L485 -300Z M0 -630V0 M-410 -416L-270 0L450 -317 M440 -400L185 0L-420 -292',
+    '#997339',
+    0.85,
+  )
+  paper += group(chart, 'color="#926731" opacity=".42"')
+  // Distant, overlapping contours on the horizon.
+  for (let k = 0; k < 6; k++) {
+    const ridge = []
+    let noise = 0
+    for (let x = -edge; x < edge + 6; x += 6) {
+      noise = noise * 0.93 + (r() - 0.5) * 8
+      const y =
+        -(0.16 + 0.84 * min(1, abs(x / edge) * 1.3)) *
+        (150 - k * 24 + sin(x * 0.011 + 1.51 * k) * 36 + sin(x * 0.025 + k) * 21 + noise)
+      ridge.push([x, min(-1, y)])
+    }
+    paper += path(
+      stroke(ridge) + 'V0H-' + edge + 'Z',
+      'none',
+      0,
+      ['#dcc692', '#e3ac65', '#adaa7b', '#6e9683', '#35726a', '#15414b'][k],
+      'opacity=".66"',
+    )
+  }
+  for (const side of [-1, 1]) {
+    let forest = ''
+    for (let i = 0; i < 180; i++) {
+      const x = edge * (0.24 + r() * 0.76),
+        y = r() ** 3 * 82 * (x / edge) ** 2 + 4
+      forest += path(
+        'M' + pt([x, 0]) + 'l' + pt([0.105 * y, -y]) + 'l' + pt([y * 0.07, y]) + 'Z',
+        'none',
+        0,
+        i % 3 ? '#143c3c' : '#2f5e52',
+      )
+    }
+    paper += group(forest, 'transform="scale(' + side + ' 1)" opacity=".84"')
+    for (let j = 0; j < 5; j++) {
+      const x = (0.47 + r() * 0.36) * edge * side,
+        y = -230 - r() * 130
+      paper += path('M' + pt([x, y]) + 'q10 -3 16 6q6 -12 22 -10q-15 3 -21 15Z', 'none', 0, '#34504b')
+    }
+  }
+  paper +=
+    disk(water, 167, 176, 'url(#aqua)', 0.21) +
+    ring(water, 167, 60, '#eed196', 1) +
+    ring(water, 167, 68, '#ca9c5f', 0.7, 'stroke-dasharray="1 5"')
+  paper += path(
+    'M' + pt([water - 10, 115]) + 'a53 53 0 1 0 54 81a48 48 0 0 1 -54 -81',
+    '#fff5c9',
+    1.1,
+    '#f2ce82',
+  )
+  for (let n = 0; n < 10; n++) {
+    paper +=
+      '<ellipse rx="' +
+      (216 + n * 48) +
+      '" ry="' +
+      (36 + n * 25) +
+      '" fill="none" stroke="#80bcb3" stroke-width=".6" stroke-opacity=".29"/>'
+  }
+  paper += seq(550, () =>
+    disk(
+      (r() - 0.5) * width,
+      r() * 340,
+      r() ** 3 * 1.9 + 0.24,
+      r() < 0.65 ? '#ffda90' : '#8bdfda',
+      0.72,
+    ),
+  )
+  paper += group(
+    seq(37, () => use('star', (r() - 0.5) * width, r() * 320, 0, 0.17 + r() * 0.67)),
+    'color="#fbda91"',
+  )
+  paper += path('M-' + edge + ' 0H' + edge, '#dab165', 3)
+  return paper
+}
+
+// Paint larger stems first. The screen animates these same growth stages.
+// Seed coordinates are the only user-originated values, all numeric.
+function plate(tree, width = 1420) {
+  const { crown, roots, seed, phase } = tree
+  width = clamp(round(width), 250, 4200)
+  const mobile = width < 860
+  // Fit outlying shapes at the edge of the page without changing the simulation.
+  let radius = 0,
+    tall = 0,
+    deep = 0
+  for (const half of [crown, roots])
+    for (const branch of half.branches)
+      for (const [x, y] of branch.points) {
+        radius = max(radius, abs(x))
+        tall = max(tall, -y)
+        deep = max(deep, y)
+      }
+  const X = min(clamp((width - 35) / 1115, 0.14, 1.21), (width * 0.424) / max(1, radius))
+  const Y = min(mobile ? 0.765 : 0.92, (mobile ? 480 : 565) / max(1, tall))
+  const Z = min(0.425, (mobile ? 207 : 245) / max(1, deep))
+  const rnd = generator(tree.key)
+  const A = clamp((X * Y) ** 0.5, 0.3, 1.08)
+  const blossoms = []
+  let drawing = group(firmament(width, tree.light * X, tree.water * X), 'class="world"')
+  for (const under of [true, false]) {
+    const layers = Array.from({ length: 5 }, () => ({ stems: '', leaves: '', ends: '' }))
+    for (const { points, depth, id, resource } of (under ? roots : crown).branches) {
+      const layer = layers[depth]
+      const d = points.map(([x, y]) => [x * X, y * (under ? Z : Y)])
+      const size = [21, 12, 6, 3.4, 1.6][depth] * A * (under ? 0.46 : 1)
+      const line = stroke(d)
+      const wood = under
+        ? ['#b76d36', '#e69946', '#db9853', '#f8c368', '#c89061']
+        : ['#382c20', '#4c3b25', '#374933', '#445738', '#4e633c']
+      layer.stems += path(line, wood[depth], q(size), 'none', 'stroke-linejoin="round"')
+      if (depth < 3 || under) {
+        layer.stems += path(
+          line,
+          under ? '#ffe7a1' : '#c08b44',
+          max(0.45, q(size * 0.31)),
+          'none',
+          'opacity=".88"',
+        )
+      }
+      if (!under && depth < 2) {
+        layer.stems += seq(4, (i) =>
+          path(
+            stroke(
+              d.map(([x, y], k) => [
+                x + size * (0.19 * sin(i * 29) + 0.09 * cos(0.5 * k + i)),
+                y + 2 * sin(i),
+              ]),
+            ),
+            '#ffe492',
+            0.62,
+            'none',
+            'opacity=".6"',
+          ),
+        )
+      }
+      const [x, y] = d[24]
+      if (under) {
+        if (depth === 4) {
+          const v = 1 + 5 * resource
+          layer.ends +=
+            disk(x, y, 4 * v, 'url(#aqua)', 0.6) +
+            disk(x, y, v * 0.68, '#fff3bb') +
+            ring(x, y, v, '#9bcfbc', 0.55)
+        }
+        for (let j = 4; j <= 22; j += 6) {
+          const [a, b] = d[j],
+            dir = id % 2 ? -1 : 1
+          layer.leaves += path(
+            'M' +
+              pt([a, b]) +
+              'q' +
+              pt([dir * (7 + 3 * cos(j)) * A, 6]) +
+              ' ' +
+              pt([dir * 17 * A, 4 + (j % 4) * 3]),
+            '#d8a86a',
+            0.68,
+          )
+        }
+        continue
+      }
+      const n = [3, 6, 6, 5, 4][depth]
+      for (let j = 0; j < n; j++) {
+        const k = round(4 + (20 * (j + 0.32)) / n),
+          [a, b] = d[k],
+          [u, v] = d[k - 3]
+        const a0 = (atan2(a - u, v - b) * 180) / PI
+        const lean = (j % 2 === 0 ? -1 : 1) * (27 + rnd() * 43)
+        const variant = rnd() > 0.91 ? 5 : floor5(rnd())
+        const s = A * (0.36 + 0.48 * rnd()) * (depth === 4 ? 0.71 : 1)
+        layer.leaves += use(
+          'leaf' + variant,
+          a,
+          b,
+          a0 + lean,
+          s * (lean < 0 ? -1 : 1) * (0.61 + rnd() * 0.58),
+          s,
+        )
+      }
+      if (depth === 3 || depth === 2) {
+        const spin = rnd() * 2 * PI
+        for (let j = 0; j < 7; j++) {
+          const a = spin + j * 2.4,
+            r = (11 + 21 * rnd()) * A
+          const p = x + r * cos(a),
+            t = y + r * sin(a)
+          layer.leaves +=
+            path('M' + pt([x, y]) + 'L' + pt([p, t]), '#916839', 1.1) +
+            disk(p, t, 5 * A, '#76311c') +
+            disk(p - 1, t - 1, 4 * A, '#ec7a23') +
+            disk(p - 2, t - 2, 1.9 * A, '#ffcf53')
+        }
+      }
+      if (depth === 4) {
+        const spin = rnd() * 360
+        const favorite = (seed.age + round(tree.bend[8] * 5) + 10) % 5
+        const shade = rnd() < 0.36 ? favorite : floor5(rnd())
+        const s = A * (0.36 + 0.48 * resource + 0.43 * rnd())
+        blossoms.push({ x, y, s, shade, spin, resource })
+      }
+    }
+    const side = under ? 'below' : 'above'
+    drawing += group(
+      layers
+        .map(({ stems, leaves }, j) => group(stems + leaves, 'class="stem step' + j + '"'))
+        .join('') + group(layers.map((l) => l.ends).join(''), 'class="fruit"'),
+      'class="' + side + '"',
+    )
+  }
+  // Prioritize flowers with the best access to sunlight. Keep their centers distinct.
+  const visible = []
+  for (const bud of blossoms.sort((a, b) => b.s - a.s)) {
+    const { x, y, s } = bud
+    if (visible.every((p) => hypot(x - p.x, y - p.y) > 35 * (p.s + s))) visible.push(bud)
+  }
+  drawing += group(
+    visible
+      .reverse()
+      .map(({ x, y, shade, s, spin }) => use('bloom' + shade, x, y, spin, s))
+      .join(''),
+    'class="fruit"',
+  )
+  drawing += group(
+    seq(4, (j) =>
+      use(
+        'bee',
+        X * [378, -308, 179, -451][j],
+        Y * [-384, -482, -562, -279][j] + 12 * sin(phase + j),
+        sin(phase * 4 + j) * 33,
+        A * [1, 0.75, 0.63, 1.03][j],
+      ),
+    ),
+    'class="bees"',
+  )
+  const scale = mobile ? 0.74 : 1
+  drawing += group(
+    disk(0, 0, 54, '#102b2d') +
+      ring(0, 0, 54, '#ffc760', 3) +
+      ring(0, 0, 43, '#e4ba70', 1.1) +
+      seq(40, (i) =>
+        disk(48 * cos((i * PI) / 20), 48 * sin((i * PI) / 20), i % 5 === 0 ? 2 : 1, '#f8cb7f'),
+      ) +
+      path(
+        stroke(seed.mark.map(([x, y]) => [x * 0.052, y * 0.052])),
+        '#ffdc92',
+        3.9,
+        'none',
+        'stroke-linejoin="round" stroke-linecap="round"',
+      ),
+    'class="seal" transform="scale(' + scale + ')"',
+  )
+  drawing +=
+    '<rect x="-' +
+    width / 2 +
+    '" y="-660" width="' +
+    width +
+    '" height="1000" fill="url(#grain)" pointer-events="none" opacity=".64"/>'
+  return (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-' +
+    width / 2 +
+    ' -660 ' +
+    width +
+    ' 1000" width="' +
+    width +
+    '" height="1000" role="img">' +
+    '<title>Physis · Generation ' +
+    (seed.age + 1) +
+    '</title>' +
+    engraving() +
+    drawing +
+    '</svg>'
+  )
+}
+function floor5(n) {
+  return Math.floor(5 * n)
+}
+
+
+
+
+// A season is the first 16 seconds heard from the starting bell.
+// Only sounding pitches and their timing enter the new tree.
+const seasonLength = 48
+const heights = [-12, -5, 0, 7, 12, 9, 4, -3]
+function listenTo(score) {
+  const clock = bells(score.start, score.edges)
+  return Array.from({ length: seasonLength }, () => clock.step())
+}
+
+// Each attack pushes the tip of a flexible shoot. The two registers
+// bend it in opposite directions. Rests let the shoot spring back.
+// Two ticks leave one permanent section of wood in the Physis stroke.
+function germinate(song) {
+  const mark = [[0, 500]],
+    voices = Array(8).fill(0)
+  let left = 0,
+    right = 0,
+    dx = 0,
+    x = 0,
+    attacks = 0
+  for (let t = 0; t < seasonLength; t++) {
+    let force = 0,
+      n = 0
+    for (let i = 0; i < 8; i++)
+      if (song[t] & (1 << i)) {
+        const pull = heights[i]
+        if (pull > 0) right += pull
+        else left -= pull
+        force += pull
+        n++
+        voices[i]++
+      }
+    attacks += n
+    dx = 0.68 * dx - 0.17 * x + (force * 10) / Math.max(1, Math.sqrt(n))
+    x += dx
+    if (t % 2)
+      mark.push([
+        Math.round(450 * Math.tanh(x / 450)),
+        Math.round(500 - (1000 * (t + 1)) / seasonLength),
+      ])
+  }
+  const bias = Math.round((8200 * (right - left)) / (right + left + 16)) / 10000
+  const tree = grow({ mark, age: 0, bias })
+  return { tree, song, voices, attacks, fruit: bloomScore(tree) }
+}
+
+function orchard(score) {
+  return germinate(listenTo(score))
+}
+
+function lineage(data) {
+  const song = data?.song
+  const season = data?.season
+  if (
+    !Array.isArray(song) ||
+    song.length !== seasonLength ||
+    !Number.isSafeInteger(season) ||
+    season < 1 ||
+    season > 1e12
+  )
+    return
+  const copy = []
+  for (const mask of song) {
+    if (!Number.isInteger(mask) || mask < 0 || mask > 255) return
+    copy.push(mask)
+  }
+  return { season, song: copy }
+}
+function groveCopy(source, data) {
+  const state = lineage(data)
+  const tag = '<script type="application/json" id="orpheus-seed">'
+  const a = source.indexOf(tag)
+  if (!state || a < 0) return
+  const b = source.indexOf('<\/script>', a + tag.length)
+  if (b < 0) return
+  return source.slice(0, a + tag.length) + JSON.stringify(state) + source.slice(b)
+}
+
+// Keep only the heard chord masks. No geometry, age or clock state is
+// inherited, so equality of two windows implies equality of every future.
+function* generations(song, limit = 512) {
+  const seen = new Map(),
+    songs = []
+  for (let i = 0; i <= limit; i++) {
+    const id = String.fromCharCode(...song)
+    if (seen.has(id)) {
+      const entry = seen.get(id)
+      return { songs, entry, period: i - entry }
+    }
+    if (i === limit) break
+    seen.set(id, i)
+    songs.push(song)
+    yield i
+    song = listenTo(germinate(song).fruit)
+  }
+  return { songs, entry: null, period: null }
+}
+
+function confluence(a, b) {
+  const names = new Map(a.songs.map((s, i) => [String.fromCharCode(...s), i]))
+  for (const [j, s] of b.songs.entries()) {
+    const i = names.get(String.fromCharCode(...s))
+    if (i !== undefined) return [i, j]
+  }
+}
+
+
+
+
+// The origin is the center of the circular print. The scene can extend
+// beyond it in either direction for a wide screen or a tall phone.
+const tauO = Math.PI * 2
+const linen = '#fff4bf',
+  leafGold = '#ffcf78',
+  indigo = '#080e26'
+const flowerDyes = [
+  '#ff9157',
+  '#ffd565',
+  '#fff2ad',
+  '#ffb6cb',
+  '#fff5d6',
+  '#f87552',
+  '#74eff0',
+  '#ff6992',
+]
+function diceO(seed) {
+  let x = seed % 2147483647 || 1
+  return () => (x = (x * 16807) % 2147483647) / 2147483647
+}
+function brushO(c) {
+  function ink(inside, outline, weight) {
+    if (inside) {
+      c.fillStyle = inside
+      c.fill()
+    }
+    if (outline) {
+      c.strokeStyle = outline
+      c.lineWidth = weight
+      c.stroke()
+    }
+  }
+  function line(points, f, s, w = 1) {
+    c.beginPath()
+    c.moveTo(...points[0])
+    for (let i = 1; i < points.length; i++) {
+      const p = points[i]
+      if (p.length === 2) c.lineTo(...p)
+      else if (p.length === 4) c.quadraticCurveTo(...p)
+      else c.bezierCurveTo(...p)
+    }
+    ink(f, s, w)
+  }
+  function dot(x, y, r, f, s, w = 1) {
+    c.beginPath()
+    c.arc(x, y, r, 0, tauO)
+    ink(f, s, w)
+  }
+  function grad(g, a) {
+    a.forEach((v, i) => g.addColorStop(i / (a.length - 1), v))
+    return g
+  }
+  const wash = (x, y, a, b, ...stops) => grad(c.createLinearGradient(x, y, a, b), stops)
+  const aura = (x, y, r, ...stops) => grad(c.createRadialGradient(x, y, 0, x, y, r), stops)
+  const light = (x, y, r, h) => dot(x, y, r, aura(x, y, r, h, h.slice(0, 7) + '00'))
+  function star(x, y, r, f = linen) {
+    line(
+      [
+        [x - r * 0.73, y],
+        [x, y, x, y - r],
+        [x, y, x + r * 0.73, y],
+        [x, y, x, y + r],
+        [x, y, x - r * 0.73, y],
+      ],
+      f,
+    )
+  }
+  return { line, dot, wash, aura, light, star }
+}
+function planet(c) {
+  const { line, dot, wash, light, star } = brushO(c)
+  c.save()
+  c.translate(0, -310)
+  light(0, 0, 235, '#ef873680')
+  const r = 91
+  for (const a of [111, 116, 157, 163]) dot(0, 0, a, null, '#f2c57596', 1)
+  for (let i = 0; i < 96; i++) {
+    c.rotate(tauO / 96)
+    line(
+      [
+        [0, -116],
+        [0, i % 4 ? -121 : -140],
+      ],
+      null,
+      '#ffde98ac',
+      i % 4 ? 0.7 : 1.5,
+    )
+    if (i % 4 === 0) star(0, -147, i % 8 ? 5 : 10)
+    if (i % 8 === 0) dot(0, -163, 3, leafGold)
+  }
+  c.rotate(-0.24)
+  function orbit(begin) {
+    for (let j = 0; j < 27; j++) {
+      const size = 127 + j * 3
+      c.beginPath()
+      c.ellipse(0, 0, size, size * 0.17, 0, begin, begin + Math.PI)
+      c.strokeStyle = j % 6 === 0 ? linen : j % 3 === 1 ? '#d58442ab' : '#fbc95f8f'
+      c.lineWidth = j % 6 === 0 ? 2.1 : 1.45
+      c.stroke()
+    }
+  }
+  orbit(Math.PI)
+  dot(0, 0, r, wash(0, -r, 0, r, '#fffbd6', '#ffe387', '#ec803b', '#9b3240', '#582553'))
+  c.save()
+  c.clip()
+  const random = diceO(240)
+  for (let j = 0; j < 100; j++) {
+    const y = random() * r * 2 - r
+    line(
+      [
+        [-95, y],
+        [0, y + 26, 95, y],
+      ],
+      null,
+      j % 2 ? '#8f393a45' : '#fffdd350',
+      0.55 + random() * 2,
+    )
+  }
+  c.restore()
+  dot(0, 0, r, null, linen, 2)
+  orbit(0)
+  star(-181, 11, 16)
+  light(-181, 11, 32, '#ffe18abe')
+  c.restore()
+}
+
+function blade(c, x, y, a, len, r, deep, light, spine) {
+  c.save()
+  c.translate(x, y)
+  c.rotate(a)
+  c.beginPath()
+  c.moveTo(0, 0)
+  c.bezierCurveTo(-r * 0.22, -len * 0.33, -r * 1.9, -len * 0.45, 0, -len)
+  c.bezierCurveTo(r * 0.5, -len * 0.7, r * 1.4, -len * 0.18, 0, 0)
+  c.fillStyle = deep
+  c.fill()
+  c.strokeStyle = spine
+  c.lineWidth = 0.68
+  c.stroke()
+  c.beginPath()
+  c.moveTo(0, 0)
+  c.quadraticCurveTo(-r * 0.31, -len * 0.54, 0, -len)
+  c.bezierCurveTo(r * 0.5, -len * 0.7, r * 1.4, -len * 0.18, 0, 0)
+  c.fillStyle = light
+  c.fill()
+  c.beginPath()
+  c.moveTo(0, 0)
+  c.quadraticCurveTo(-r * 0.31, -len * 0.54, 0, -len)
+  c.strokeStyle = spine
+  c.lineWidth = 0.74
+  c.stroke()
+  c.restore()
+}
+
+function frond(c, x, y, a, r, size) {
+  const { line } = brushO(c)
+  c.save()
+  c.translate(x, y)
+  c.rotate(a)
+  c.scale(size, size)
+  const shade = r < 0.6 ? ['#064343', '#087575', '#f6b258'] : ['#072f40', '#13576a', '#3eaca5']
+  for (let j = 0; j < 22; j++) {
+    const t = j / 22,
+      s = j % 2 ? 1 : -1
+    blade(c, 77 * t * t, -158 * t, t * 0.72 + s * (1 - t * 0.58), 64 - 40 * t, 7.5 - t * 4, ...shade)
+  }
+  line(
+    [
+      [0, 0],
+      [0, -79, 77, -158],
+    ],
+    null,
+    leafGold,
+    1.4,
+  )
+  c.restore()
+}
+function horizon(c, w, h) {
+  const { dot, line, wash, light, star } = brushO(c)
+  const rng = diceO(80),
+    side = w / 2,
+    top = -h / 2
+  c.save()
+  c.fillStyle = wash(
+    0,
+    Math.min(-490, top),
+    0,
+    180,
+    '#070f29',
+    '#0a2149',
+    '#163e5c',
+    '#884465',
+    '#f59b55',
+    '#fff39f',
+  )
+  c.fillRect(-side, top, w, h)
+  for (let j = 0; j < w * 0.13; j++) {
+    const x = (rng() - 0.5) * w,
+      y = top + rng() * (160 - top)
+    light(x, y, 180 * rng() + 6, j % 3 ? '#ba7ee319' : '#88effa28')
+  }
+  for (let j = 0; j < w * 1.3; j++) {
+    const x = (rng() - 0.5) * w,
+      y = top + rng() * (130 - top)
+    dot(x, y, rng() * 1.4 + 0.28, j % 3 ? '#f9f9c497' : '#febf79cb')
+    if (j % 24 === 0) {
+      light(x, y, 21, '#ff9e49ce')
+      star(x, y, 3 + rng() * 7)
+    }
+  }
+  for (let j = 0; j < 60; j++) {
+    const x = (rng() - 0.5) * w,
+      y = -290 + rng() * 400,
+      L = 25 + rng() * 210
+    line(
+      [
+        [x - L, y],
+        [x, y - 6 - rng() * 25, x + L, y - 2],
+        [x + L * 0.34, y + 2, x - L, y],
+      ],
+      j % 3 ? '#ffac7a22' : '#ffeeba48',
+    )
+  }
+  planet(c)
+  // Sand ridges recede into the pink horizon.
+  for (let j = 0; j < 7; j++) {
+    const y = 60 + j * 19
+    const path = [[-side, 190]]
+    for (let x = -side; x < side + 10; x += 7) {
+      const f = Math.sin(0.008 * x + j * 2.1) + 0.4 * Math.cos(0.023 * x + j * 0.79)
+      path.push([x, y - (20 - j) * f - Math.abs(x) * 0.05 + (rng() - 0.5) * (7 - j)])
+    }
+    path.push([side + 10, 210], [-side, 210])
+    line(
+      path,
+      ['#b4575f', '#8f4855', '#c97049', '#8b4146', '#6e3944', '#3c2a3d', '#151c31'][j],
+      '#ffe59685',
+      1.3,
+    )
+  }
+  c.fillStyle = wash(
+    0,
+    180,
+    0,
+    Math.max(500, h / 2),
+    '#441e2c',
+    '#291c39',
+    '#0d3441',
+    '#031c31',
+    '#081126',
+  )
+  c.fillRect(-side, 180, w, h / 2 - 180)
+  for (let j = 0; j < 80; j++) {
+    const y = 180 + (j / 80) ** 1.25 * (h / 2 - 170)
+    const p = []
+    for (let x = -side; x <= side + 18; x += 17)
+      p.push([x, y + Math.sin(x * 0.026 + y * 0.07) * 6 + 5 * Math.cos(y * 0.09 + x * 0.008)])
+    line(p, null, j % 3 ? '#ffac4b34' : '#36c2c244', j % 8 ? 1 : 2)
+  }
+  for (let j = 0; j < w * 0.55; j++) {
+    const x = (rng() - 0.5) * w,
+      y = 180 + rng() * (h / 2 - 180)
+    dot(x, y, rng() * 1.8, j % 3 ? '#ffd4749a' : '#39e1e6e0')
+    if (!(j % 17)) light(x, y, 40, '#1aeded42')
+  }
+  for (const y of [175, 181])
+    line(
+      [
+        [-side, y],
+        [side, y],
+      ],
+      null,
+      leafGold,
+      2,
+    )
+  c.restore()
+}
+
+function gardenPlan(tree) {
+  const { crown, roots, key } = tree
+  const rng = diceO(key)
+  const both = [...crown.branches, ...roots.branches]
+  const radius = Math.max(...both.map((b) => Math.max(...b.points.map((p) => Math.abs(p[0])))))
+  const ratio = Math.min(0.97, 407 / radius)
+  const sprigs = [],
+    buds = []
+  for (const under of [true, false]) {
+    const branches = (under ? roots : crown).branches
+    const limit = Math.max(...branches.map((b) => Math.max(...b.points.map((p) => Math.abs(p[1])))))
+    const v = (under ? 236 : 426) / limit
+    for (const { points, id, depth, resource } of branches) {
+      const path = points.map(([x, y]) => [x * ratio, 177 + y * v])
+      const leaves = []
+      const wide = [33, 18, 10, 5, 2.5][depth] * (under ? 0.52 : 1)
+      if (!under) {
+        for (let j = 0; j < 6; j++) {
+          const k = 8 + j * 3,
+            [x, y] = path[k],
+            [u, b] = path[k - 4]
+          const angle = Math.atan2(x - u, b - y) + (j % 2 ? -1 : 1) * (0.5 + rng() * 0.93)
+          leaves.push({
+            x,
+            y,
+            angle,
+            r: 23 + rng() * 33,
+            size: 7 + rng() * 11,
+            shade: Math.floor(rng() * 5),
+            k,
+          })
+        }
+      }
+      const branch = { path, depth, wide, under, leaves, delay: rng() * 0.071 }
+      sprigs.push(branch)
+      if (depth === 4) {
+        const [x, y] = path.at(-1)
+        const pitch = (Math.floor(((x + 440) * 7) / 880) + id) % 8
+        buds.push({
+          x,
+          y,
+          under,
+          pitch,
+          r: (14 + rng() * 14 + resource * 7) * (under ? 0.36 : 1),
+          rotation: rng() * tauO,
+          delay: rng() * 0.35,
+        })
+      }
+    }
+  }
+  return { sprigs, buds, key }
+}
+function bloomO(c, x, y, r, a, pitch) {
+  const { dot, line, star } = brushO(c)
+  const petal = flowerDyes[pitch]
+  c.save()
+  c.translate(x, y)
+  c.rotate(a)
+  c.scale(r / 25, r / 25)
+  for (let j = 0; j < 10; j++) {
+    c.rotate(tauO / 10)
+    const h = j % 2 ? 24 : 31
+    line(
+      [
+        [0, 0],
+        [-11, -8, -8, -h * 0.64, 0, -h],
+        [10, -h * 0.55, 9, -7, 0, 0],
+      ],
+      petal,
+      '#ffe8a5',
+      0.88,
+    )
+    line(
+      [
+        [0, 0],
+        [-4, -10, 0, -h * 0.8],
+        [3, -9, 0, 0],
+      ],
+      pitch % 3 ? '#f34c35c9' : '#bd3751c2',
+    )
+  }
+  dot(0, 0, 10, '#8f3134', leafGold, 1.5)
+  for (let j = 0; j < 9; j++) {
+    c.rotate(tauO / 9)
+    dot(0, -7, 1.7, '#ffea75')
+  }
+  star(0, 0, 6, linen)
+  c.restore()
+}
+const oFoliage = [
+  ['#134b49', '#278965', '#bed47b'],
+  ['#084448', '#12847b', '#91d29a'],
+  ['#125863', '#0ba8a3', '#96ffe3'],
+  ['#13394b', '#3b6e67', '#d6ad55'],
+  ['#314d35', '#82aa56', '#ffd46f'],
+]
+function boundO(n) {
+  return Math.min(1, Math.max(0, n))
+}
+function wood(c, points, width, under) {
+  const { line } = brushO(c)
+  const path = points.filter((_, i) => i % 3 === 0)
+  if (path.at(-1) !== points.at(-1)) path.push(points.at(-1))
+  const [x, y] = path.at(-1)
+  const p = [path[0]]
+  for (let j = 1; j < path.length - 1; j++) {
+    const [a, b] = path[j],
+      [u, v] = path[j + 1]
+    p.push([a, b, (a + u) / 2, (b + v) / 2])
+  }
+  p.push([x, y])
+  line(p, null, under ? '#c06b34' : '#271627', width + 2)
+  line(p, null, under ? '#ffcb72' : '#7c3c2f', width)
+  line(p, null, under ? '#fffdbb' : '#f5ac4a', width * 0.36)
+  if (width > 8) {
+    for (const side of [-1, 1]) {
+      const q = p.map((pt) => pt.map((x, i) => (i % 2 ? x : x + width * 0.32 * side)))
+      line(q, null, side === 1 ? '#451a33' : '#ffe295', width * 0.072)
+    }
+  }
+}
+function canopy(c, plan, stage = 1) {
+  const { line, dot, light, star } = brushO(c)
+  const rng = diceO(70)
+  c.save()
+  c.lineCap = c.lineJoin = 'round'
+  for (const sign of [-1, 1]) {
+    for (let j = 0; j < 7; j++) {
+      const f = boundO((stage - 0.26 - j * 0.056) * 3.1)
+      const x = sign * (460 - j * 57),
+        y = 181 + rng() * 14,
+        a = sign * (rng() - 0.28) * 1.2,
+        l = 0.36 + rng() * 0.66
+      const dye = rng()
+      if (f) frond(c, x, y, a, dye, l * f)
+    }
+  }
+  for (const { under, depth, path, wide, leaves, delay } of plan.sprigs) {
+    const f = boundO((stage + 0.08 - depth * 0.133 - delay) * 5.8)
+    if (f === 0) continue
+    const stop = Math.min(25, 1 + Math.ceil(24 * f))
+    wood(c, path.slice(0, stop), wide, under)
+    for (const { x, y, angle, r, size, shade, k } of leaves)
+      if (k < stop && f > 0.3) blade(c, x, y, angle, r * f, size * f, ...oFoliage[shade])
+  }
+  for (const { x, y, r, pitch, under, rotation, delay } of plan.buds) {
+    const f = boundO((stage - 0.51 - delay) * 7.4)
+    if (f <= 0) continue
+    if (under) {
+      light(x, y, 43 * f, '#20f7deb8')
+      dot(x, y, r * f, '#10bbc8', linen, 1.6)
+      star(x, y, r * f * 1.45)
+    } else {
+      if (pitch % 3 === 0) {
+        const l = (48 + rotation * 5) * f
+        line(
+          [
+            [x, y],
+            [x, y + l],
+          ],
+          null,
+          leafGold,
+          1.5,
+        )
+        dot(x, y + l, 6 * f, '#ec6e34', linen, 1)
+        star(x, y + l, 7 * f)
+      }
+      bloomO(c, x, y, r * f, rotation, pitch)
+    }
+  }
+  light(0, 177, 100, '#ff8926dc')
+  dot(0, 177, 28, '#77283e', leafGold, 3)
+  dot(0, 177, 22, '#e35f2f', linen, 1.3)
+  star(0, 177, 24)
+  c.restore()
+}
+
+function treeRing(c, season, size) {
+  const { fruit, song, tree } = season
+  const band = innerBand(song),
+    rim = rimColors(fruit.start, fruit.edges)
+  const { dot, line, star, light, wash } = brushO(c)
+  c.save()
+  c.scale(size / 1000, size / 1000)
+  c.translate(500, 500)
+  c.fillStyle = wash(0, -500, 0, 500, '#122444', '#082438', '#031329')
+  c.fillRect(-500, -500, 1000, 1000)
+  const rng = diceO(319)
+  for (let i = 0; i < 4; i++) {
+    c.save()
+    c.rotate((i * tauO) / 4)
+    c.translate(-495, -495)
+    for (let j = 0; j < 9; j++) {
+      frond(c, 0, 0, 1.12 + j * 0.246, rng(), 0.42 + rng() * 0.75)
+    }
+    bloomO(c, 72, 72, 48, 0.08, 2)
+    bloomO(c, 24, 26, 24, 0.5, 3)
+    c.restore()
+  }
+  c.save()
+  c.beginPath()
+  c.arc(0, 0, 355, 0, tauO)
+  c.clip()
+  c.scale(0.73, 0.73)
+  horizon(c, 1000, 1000)
+  canopy(c, gardenPlan(tree))
+  c.restore()
+  for (const r of [355, 359, 461, 486, 495])
+    dot(0, 0, r, null, leafGold, r === 495 ? 3 : r === 355 ? 2.4 : 1.15)
+  for (let i = 0; i < 144; i++) {
+    c.save()
+    c.rotate((i * tauO) / 144)
+    line(
+      [
+        [0, -485],
+        [9.4, -475],
+        [0, -465],
+        [-9.4, -475],
+        [0, -485],
+      ],
+      rim[i],
+      leafGold,
+      1.1,
+    )
+    c.restore()
+  }
+  for (let i = 0; i < 48; i++) {
+    c.save()
+    c.rotate((i * tauO) / 48)
+    line(
+      [
+        [0, -358],
+        [0, -460],
+      ],
+      null,
+      '#eda94c',
+      0.9,
+    )
+    for (const side of [-1, 1]) {
+      line(
+        [
+          [0, -359],
+          [side * 29, -388, side * 29, -432, 0, -460],
+        ],
+        null,
+        i % 4 ? '#55999e' : '#d4a458',
+        1,
+      )
+      star(18 * side, -410, i % 4 ? 3 : 6, leafGold)
+    }
+    for (let j = 0; j < 5; j++) {
+      const color = band[i * 5 + j],
+        y = -370 - j * 20
+      if (color > 0) light(0, y, 16, pigmentsOfTide[color] + 'a2')
+      dot(
+        0,
+        y,
+        j === 4 ? 7 : 8.25,
+        pigmentsOfTide[color],
+        j === 4 ? '#c79356' : color ? linen : '#669ba4',
+        1,
+      )
+    }
+    c.restore()
+  }
+  c.restore()
+}
+
+
+
+
+// One central, readable tree stores the complete orbit. The portraits are
+// a clockwise index. Space out the examples if the orbit is very long.
+function cycleAtlas(c, size, route, first) {
+  const { songs, entry, period } = route
+  if (period == null) return
+  const count = Math.min(32, period),
+    r = Math.min(79, 1460 / count)
+  const gold = '#ffca69',
+    white = '#fff2c6',
+    ink = '#061428'
+  const turn = Math.PI * 2
+  c.save()
+  c.scale(size / 1200, size / 1200)
+  c.translate(600, 600)
+  const sky = c.createRadialGradient(0, 0, 120, 0, 0, 830)
+  sky.addColorStop(0, '#563249')
+  sky.addColorStop(0.4, '#143455')
+  sky.addColorStop(0.83, '#071631')
+  sky.addColorStop(1, '#031524')
+  c.fillStyle = sky
+  c.fillRect(-600, -600, 1200, 1200)
+  function circle(x, y, R, f, s, w = 1) {
+    c.beginPath()
+    c.arc(x, y, R, 0, turn)
+    if (f) {
+      c.fillStyle = f
+      c.fill()
+    }
+    if (s) {
+      c.strokeStyle = s
+      c.lineWidth = w
+      c.stroke()
+    }
+  }
+  function star(x, y, R) {
+    c.fillStyle = white
+    c.beginPath()
+    c.moveTo(x - R * 0.8, y)
+    c.quadraticCurveTo(x, y, x, y - R)
+    c.quadraticCurveTo(x, y, x + R * 0.8, y)
+    c.quadraticCurveTo(x, y, x, y + R)
+    c.quadraticCurveTo(x, y, x - R * 0.8, y)
+    c.fill()
+  }
+  function label(s, x, y, font, hue = white) {
+    c.fillStyle = hue
+    c.font = font
+    c.textAlign = 'center'
+    c.textBaseline = 'middle'
+    c.fillText(s, x, y)
+  }
+  for (let j = 0; j < 1450; j++) {
+    const x = 589 * Math.sin(13.62 * j),
+      y = 589 * Math.cos(831.8 * j)
+    circle(x, y, 1 + 0.66 * Math.sin(j), j % 4 ? '#75bad07d' : '#fdd98896')
+    if (j % 19 === 0) star(x, y, 4)
+  }
+  c.strokeStyle = '#f8bd6999'
+  c.lineWidth = 1.4
+  for (const v of [9, 16]) c.strokeRect(v - 600, v - 600, 1200 - 2 * v, 1200 - 2 * v)
+  for (const a of [302, 308, 318, 385, 393, 488, 490, 580])
+    circle(0, 0, a, null, a === 302 ? white : gold, a === 302 ? 2 : 0.85)
+  for (let j = 0; j < 144; j++) {
+    c.rotate(turn / 144)
+    c.beginPath()
+    c.moveTo(0, -318)
+    c.quadraticCurveTo(67, -367, 0, -385)
+    c.quadraticCurveTo(-33, -342, 0, -318)
+    c.lineWidth = 0.84
+    c.strokeStyle = j % 3 ? '#ffd6799c' : '#f9b25c'
+    c.stroke()
+    if (j % 3 === 0) star(0, -312, 6)
+    if (j % 6 === 0) star(0, -389, 8)
+  }
+  // Keep an ink gap on both sides of the gold contour for registration.
+  circle(0, 0, 300, ink)
+  c.save()
+  c.beginPath()
+  c.arc(0, 0, 298, 0, turn)
+  c.clip()
+  c.translate(-300, -300)
+  treeRing(c, germinate(songs[entry]), 600)
+  c.restore()
+  const portraits = []
+  for (let j = 0; j < count; j++) {
+    const a = (turn * j) / count,
+      offset = Math.floor((period * j) / count)
+    const x = 490 * Math.sin(a),
+      y = -490 * Math.cos(a)
+    portraits.push({ x, y, r, offset })
+    c.save()
+    c.translate(x, y)
+    circle(0, 0, r + 5, '#171830', j ? gold : white, j ? 1.3 : 3)
+    circle(0, 0, r, null, white, 2.7)
+    c.clip()
+    c.scale(r / 545, r / 545)
+    horizon(c, 1120, 1120)
+    canopy(c, gardenPlan(germinate(songs[entry + offset]).tree))
+    c.restore()
+    const u = 405 * Math.sin(a),
+      v = -405 * Math.cos(a)
+    circle(u, v, 15, ink, gold, 1)
+    label(String(first + entry + offset), u, v, '15px Georgia,serif')
+  }
+  label('Orpheus', 129 - 600, -530, 'italic 48px Georgia,serif')
+  label('S A T U R N ’ S   R E T U R N', 129 - 600, -485, '12px system-ui', gold)
+  label(String(period), 487, 493, 'italic 55px Georgia,serif', gold)
+  label(period === 1 ? 'S E A S O N' : 'S E A S O N S', 487, 545, '14px system-ui')
+  for (const s of [-1, 1]) {
+    c.save()
+    c.translate(514 * s, -514 * s)
+    c.rotate(-0.31)
+    for (let j = 0; j < 4; j++) circle(0, 0, 43 + j * 4, null, gold, 0.8)
+    circle(0, 0, 34, '#faad4e', white, 2)
+    for (let j = 0; j < 4; j++) {
+      c.beginPath()
+      c.ellipse(0, 0, 65 + j * 4, 9 + j, 0, 0, turn)
+      c.strokeStyle = white
+      c.lineWidth = 1.4
+      c.stroke()
+    }
+    c.restore()
+  }
+  c.restore()
+  return portraits
+}
+
+async function mapPng(state) {
+  const route = generations(state.song)
+  let step
+  do {
+    const end = performance.now() + 12
+    do {
+      step = route.next()
+    } while (!step.done && performance.now() < end)
+    if (!step.done) await new Promise((resolve) => setTimeout(resolve, 0))
+  } while (!step.done)
+  if (!step.value.period) return
+  const cv = document.createElement('canvas')
+  cv.width = cv.height = 2400
+  cycleAtlas(cv.getContext('2d'), cv.width, step.value, state.season)
+  return new Promise((resolve) => cv.toBlob(resolve))
+}
+
+      function sequencer() {
+        let tick = 0
+        const flying = [],
+          next = new Set()
+        function fire(index) {
+          next.add(index)
+        }
+        function step(edges) {
+          tick++
+          for (let i = flying.length - 1; i >= 0; i--) {
+            if (flying[i].arrival === tick) {
+              next.add(flying[i].edge[1])
+              flying.splice(i, 1)
+            }
+          }
+          const hits = [...next]
+          for (const edge of edges) if (next.has(edge[0])) flying.push({ edge, arrival: tick + edge[2] })
+          next.clear()
+          return hits
+        }
+        return {
+          fire,
+          step,
+          flying,
+          get tick() {
+            return tick
+          },
+        }
+      }
+      const notes = [146.83, 220, 293.66, 440, 587.33, 493.88, 369.99, 246.94]
+function voice(ac, out, n, when, strength) {
+        const freq = notes[n]
+        for (const [ratio, volume, decay] of [
+          [1, 0.134, 3.8],
+          [2.006, 0.052, 1.73],
+          [3.004, 0.03, 1.45],
+          [5.012, 0.013, 0.61],
+          [0.5, 0.045, 3.1],
+        ]) {
+          const tone = ac.createOscillator(),
+            gain = ac.createGain()
+          tone.frequency.value = freq * ratio
+          gain.gain.setValueAtTime(0, when)
+          gain.gain.linearRampToValueAtTime(volume * strength, when + 0.012)
+          gain.gain.exponentialRampToValueAtTime(0.00003, when + decay)
+          tone.connect(gain).connect(out)
+          tone.start(when)
+          tone.stop(when + decay + 0.02)
+        }
+      }
+      function instrument(ac) {
+        const input = ac.createGain(),
+          echo = ac.createDelay(1),
+          wet = ac.createGain()
+        const filter = ac.createBiquadFilter(),
+          compress = ac.createDynamicsCompressor()
+        filter.frequency.value = 2800
+        wet.gain.value = 0.31
+        echo.delayTime.value = 0.5
+        input.connect(echo).connect(filter).connect(wet).connect(echo)
+        wet.connect(compress)
+        input.connect(compress)
+        compress.connect(ac.destination)
+        return input
+      }
+      const $ = (id) => document.getElementById(id)
+const canvas = $('sky'),
+  ctx = canvas.getContext('2d')
+const dialog = $('guide'),
+  reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const initial = lineage(JSON.parse($('orpheus-seed').textContent))
+const memory = [],
+  urls = []
+const sky = document.createElement('canvas'),
+  woodcut = document.createElement('canvas')
+const promptO = 'Draw a stroke, or change one note to alter the future.'
+let state = initial,
+  season,
+  plan,
+  previous,
+  request,
+  drawing
+let scaleO,
+  W,
+  H,
+  time = 0,
+  elapsed = 0,
+  standing = true,
+  playing = !reduced.matches
+let sound = false,
+  ac,
+  bus,
+  reading = false
+const lastNotes = Array(8).fill(-10)
+function hint(s) {
+  $('hint').textContent = s
+}
+function trigger(mask, hear = sound) {
+  const n = roomNames.filter((_, i) => mask & (1 << i)).length
+  if (!n) return
+  for (let i = 0; i < 8; i++)
+    if (mask & (1 << i)) {
+      lastNotes[i] = time
+      if (hear) voice(ac, bus, i, ac.currentTime, 1 / Math.sqrt(n))
+    }
+}
+async function audioOn() {
+  if (!ac) {
+    ac = new AudioContext()
+    bus = instrument(ac)
+  }
+  await ac.resume()
+}
+function controls() {
+  $('era').textContent = 'Season ' + state.season + '  ›'
+  $('play').setAttribute('aria-label', playing ? 'Pause' : 'Play')
+  $('play').innerHTML =
+    '<svg viewBox="0 0 24 24"><path d="' +
+    (playing ? 'M8 5v14 M16 5v14' : 'M6 4l13 8-13 8Z') +
+    '" stroke-width="3"/></svg>'
+  $('undo').disabled = !memory.length
+  $('sound').setAttribute('aria-pressed', String(sound))
+  $('audio').textContent = sound ? 'Sound on' : 'Sound'
+  $('read').disabled = reading
+}
+function recut() {
+  if (!scaleO) return
+  const c = woodcut.getContext('2d')
+  c.setTransform(scaleO, 0, 0, scaleO, canvas.width / 2, canvas.height / 2)
+  c.clearRect(-W / 2, -H / 2, W, H)
+  canopy(c, plan, standing ? 1 : Math.min(1, 0.04 + Math.floor(elapsed) / 36))
+}
+function measure() {
+  const w = canvas.clientWidth,
+    h = canvas.clientHeight
+  if (!w || !h) return
+  const dpr = Math.min(2, devicePixelRatio, 2100 / Math.max(w, h))
+  canvas.width = sky.width = woodcut.width = Math.round(w * dpr)
+  canvas.height = sky.height = woodcut.height = Math.round(h * dpr)
+  scaleO = Math.min(canvas.width / 954, canvas.height / 940)
+  W = canvas.width / scaleO
+  H = canvas.height / scaleO
+  const c = sky.getContext('2d')
+  c.scale(scaleO, scaleO)
+  c.translate(W / 2, H / 2)
+  horizon(c, W, H)
+  recut()
+  paint()
+}
+function scoreBar() {
+  const el = $('strip'),
+    c = el.getContext('2d')
+  const w = Math.round(el.clientWidth * 2),
+    h = Math.round(el.clientHeight * 2)
+  if (!w || !h) return
+  if (el.width !== w || el.height !== h) {
+    el.width = w
+    el.height = h
+  }
+  c.clearRect(0, 0, w, h)
+  const cell = w / 48
+  c.fillStyle = '#ffffff0b'
+  for (let j = 0; j < 48; j += 8) c.fillRect(cell * j, 0, cell * 4, h)
+  c.fillStyle = '#ffcc6e33'
+  c.fillRect(Math.floor(elapsed) * cell, 0, cell, h)
+  for (const [j, chord] of state.song.entries()) {
+    for (let k = 0; k < 8; k++) {
+      const i = pitchOrder[k]
+      if (chord & (1 << i)) {
+        c.fillStyle = flowerDyes[i]
+        c.fillRect(cell * j + 1.25, (h / 8) * (7 - k) + 0.6, cell - 2.5, h / 8 - 1.2)
+      }
+    }
+  }
+  c.fillStyle = linen
+  c.fillRect(cell * elapsed, 0, 2.4, h)
+}
+const pitchOrder = [0, 1, 7, 2, 6, 3, 5, 4]
+function paint() {
+  if (!scaleO) return
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.drawImage(sky, 0, 0)
+  ctx.drawImage(woodcut, 0, 0)
+  ctx.setTransform(scaleO, 0, 0, scaleO, canvas.width / 2, canvas.height / 2)
+  const { light, star, line, dot } = brushO(ctx)
+  const fire = standing ? 1 : boundO(elapsed / 38)
+  for (let j = 0; j < 78; j++) {
+    const x = W * 0.49 * Math.sin(782 * j + time * 0.031),
+      y = H * 0.48 * Math.cos(43.8 * j + time * 0.052)
+    const v = 0.5 + 0.48 * Math.sin(time * 1.13 + j * 4.5)
+    light(x, y, 19 * v, '#ffb3429c')
+    star(x, y, 6 * v)
+  }
+  for (const { x, y, pitch, under } of plan.buds) {
+    const age = time - lastNotes[pitch]
+    if (age > 1.25) continue
+    const l = 1 - age / 1.25
+    const f = fire < 0.92 ? (0.14 + 0.86 * fire) * (0.75 + 0.25 * (1 - l)) : 1
+    const a = x * f,
+      b = 177 + (y - 177) * f
+    ctx.globalAlpha = l
+    light(a, b, 63, under ? '#20efebb8' : flowerDyes[pitch] + 'da')
+    star(a, b, 17 * l)
+    dot(a, b, 9 + 43 * (1 - l), null, linen, 1.6)
+    ctx.globalAlpha = 1
+  }
+  const hand = (elapsed * tauO) / 48
+  const u = 163 * Math.sin(hand),
+    v = -310 - 163 * Math.cos(hand)
+  light(u, v, 30, '#ffcf54ef')
+  star(u, v, 13)
+  if (drawing?.points.length) {
+    const p = drawing.points
+    line(p, null, '#f5832866', 16)
+    line(p, null, linen, 3.5)
+    star(...p.at(-1), 18)
+  }
+  scoreBar()
+}
+function install(data, remember = true, mature = false) {
+  if (remember) {
+    memory.push(state)
+    if (memory.length > 32) memory.shift()
+  }
+  state = data
+  season = germinate(state.song)
+  plan = gardenPlan(season.tree)
+  elapsed = 0
+  standing = mature || !playing
+  lastNotes.fill(-10)
+  if (playing) trigger(state.song[0])
+  recut()
+  controls()
+}
+function plant(data, message, mature = false) {
+  install(data, true, mature)
+  previous = undefined
+  hint(message)
+  paint()
+  redraw()
+}
+function nextTree() {
+  install({ season: state.season + 1, song: listenTo(season.fruit) })
+  hint('The last tree wrote this song · ' + season.attacks + ' notes')
+}
+function advance(dt) {
+  time += dt
+  const before = Math.floor(elapsed)
+  elapsed += dt * 3
+  if (elapsed >= 48) {
+    const excess = elapsed - 48
+    nextTree()
+    elapsed = excess
+  } else if (Math.floor(elapsed) !== before) {
+    trigger(state.song[Math.floor(elapsed)])
+    if (!standing && before < 36) recut()
+  }
+}
+function redraw() {
+  if (!request && !dialog.open && !document.hidden) request = requestAnimationFrame(frame)
+}
+function frame(now) {
+  request = undefined
+  if (dialog.open || document.hidden) return
+  const run = playing && !drawing && !reading
+  if (run && previous !== undefined) advance(Math.min(0.32, (now - previous) / 1000))
+  previous = run ? now : undefined
+  paint()
+  if (run) redraw()
+}
+$('play').onclick = () => {
+  playing = !playing
+  previous = undefined
+  if (playing && !elapsed) trigger(state.song[0])
+  controls()
+  redraw()
+}
+$('undo').onclick = () => {
+  if (!memory.length) return
+  playing = false
+  install(memory.pop(), false, true)
+  hint('Restored season ' + state.season + '.')
+  paint()
+}
+$('next').onclick = () => {
+  nextTree()
+  previous = undefined
+  paint()
+  redraw()
+}
+$('sound').onclick = async () => {
+  if (sound) {
+    sound = false
+    ac.suspend().catch(() => {})
+  } else {
+    try {
+      await audioOn()
+      sound = true
+      playing = true
+      install(state, false)
+      previous = undefined
+      hint('One song grows one tree every 16 seconds.')
+      redraw()
+    } catch {
+      hint('This browser could not start audio.')
+    }
+  }
+  controls()
+}
+function pos(e) {
+  const r = canvas.getBoundingClientRect()
+  return [W * ((e.clientX - r.left) / r.width - 0.5), H * ((e.clientY - r.top) / r.height - 0.5)]
+}
+canvas.onpointerdown = (e) => {
+  if (!e.isPrimary || e.button !== 0 || !scaleO) return
+  drawing = { id: e.pointerId, points: [pos(e)] }
+  canvas.setPointerCapture(e.pointerId)
+  previous = undefined
+  redraw()
+}
+function traceO(e) {
+  if (e.pointerId !== drawing?.id) return
+  const point = pos(e),
+    last = drawing.points.at(-1)
+  if (Math.hypot(last[0] - point[0], last[1] - point[1]) < 3) return
+  if (drawing.points.length < 1024) drawing.points.push(point)
+  redraw()
+}
+canvas.onpointermove = traceO
+canvas.onpointerup = (e) => {
+  if (e.pointerId !== drawing?.id) return
+  traceO(e)
+  const points = drawing.points
+  drawing = null
+  const seed = seedFrom(points)
+  if (seed && points.some(([x, y]) => Math.hypot(x - points[0][0], y - points[0][1]) > 38)) {
+    const song = listenTo(bloomScore(grow(seed)))
+    plant({ season: 1, song }, 'Your stroke became the first song.')
+  } else {
+    const [x, y] = points[0]
+    const dist = (b) => Math.hypot(x - b.x, y - b.y)
+    const { pitch } = plan.buds.reduce((a, b) => (dist(a) < dist(b) ? a : b))
+    trigger(1 << pitch)
+    hint(
+      roomNames[pitch] +
+        (sound ? ' · Tap Notes to plant a change.' : ' · Turn on Sound to hear the blossoms.'),
+    )
+    redraw()
+  }
+}
+canvas.onlostpointercapture = () => {
+  drawing = null
+  previous = undefined
+  redraw()
+}
+$('read').onclick = () => $('art').click()
+$('art').onchange = async (e) => {
+  const file = e.target.files[0]
+  if (!file) return
+  e.target.value = ''
+  const before = state
+  reading = true
+  previous = undefined
+  controls()
+  hint('Looking for the rings…')
+  const art = await readArtwork(file).catch(() => undefined)
+  reading = false
+  previous = undefined
+  controls()
+  redraw()
+  if (state !== before) return
+  if (!art) {
+    hint('No song found. Try a clear, upright print.')
+    return
+  }
+  const inner =
+    art.song &&
+    String(rimColors(0, germinate(art.song).fruit.edges)) ===
+      String(rimColors(art.score.start, art.score.edges))
+  plant(
+    { season: 1, song: inner ? art.song : listenTo(art.score) },
+    inner
+      ? 'Both rings agree · the tree and its child are back.'
+      : 'Planted the music from the outer ring.',
+    true,
+  )
+}
+
+// Inspect two possible futures. Keep the live season unchanged until Plant.
+let draft,
+  page = 0,
+  forecast,
+  search = 0,
+  base,
+  playingDraft
+function thumbnail(id, song) {
+  const el = $(id),
+    c = el.getContext('2d')
+  el.width = 460
+  el.height = 340
+  c.scale(0.36, 0.36)
+  c.translate(230 / 0.36, 170 / 0.36)
+  horizon(c, 460 / 0.36, 340 / 0.36)
+  canopy(c, gardenPlan(germinate(song).tree))
+}
+function stopDraft() {
+  clearInterval(playingDraft)
+  playingDraft = undefined
+  $('hear').textContent = 'Listen'
+  for (const cell of $('grid').querySelectorAll('.now')) cell.classList.remove('now')
+}
+function editScore() {
+  $('prev').disabled = page === 0
+  $('more').disabled = page === 3
+  $('page').textContent = 'Steps ' + (page * 12 + 1) + '–' + (page * 12 + 12)
+  const grid = $('grid')
+  grid.replaceChildren(document.createElement('span'))
+  for (let j = 1; j <= 12; j++) {
+    const n = document.createElement('span')
+    n.textContent = page * 12 + j
+    grid.append(n)
+  }
+  for (const i of pitchOrder.slice().reverse()) {
+    const label = document.createElement('span')
+    label.textContent = roomNames[i]
+    grid.append(label)
+    for (let j = page * 12; j < page * 12 + 12; j++) {
+      const p = document.createElement('button')
+      p.dataset.step = j
+      p.style.setProperty('--key', flowerDyes[i])
+      p.setAttribute('aria-label', roomNames[i] + ' step ' + (j + 1))
+      function mark() {
+        p.setAttribute('aria-pressed', String(Boolean(draft[j] & (1 << i))))
+        p.classList.toggle('changed', Boolean((state.song[j] ^ draft[j]) & (1 << i)))
+      }
+      mark()
+      p.onclick = () => {
+        stopDraft()
+        draft[j] ^= 1 << i
+        mark()
+        if (sound) trigger(1 << i)
+        compare()
+      }
+      grid.append(p)
+    }
+  }
+}
+function labelCycle(data) {
+  return data.period ? data.period + ' seasons per cycle' : 'No return yet'
+}
+function compare() {
+  const key = ++search
+  forecast = undefined
+  $('jump').disabled = $('atlas').disabled = true
+  $('finding').textContent = 'Following both songs…'
+  $('new').textContent = 'Listening…'
+  thumbnail('after', draft)
+  const same = String(draft) === String(state.song)
+  const work = generations(base ? draft : state.song)
+  let route = work
+  function run() {
+    if (search !== key || !dialog.open) return
+    const until = performance.now() + 9
+    do {
+      const { done, value } = route.next()
+      if (done) {
+        if (!base) {
+          base = value
+          $('old').textContent = 'Original · ' + labelCycle(base)
+          if (!same) {
+            route = generations(draft)
+            continue
+          }
+        }
+        forecast = value
+        $('new').textContent = (same ? 'Copy' : 'Edited') + ' · ' + labelCycle(value)
+        $('jump').disabled = $('atlas').disabled = value.entry === null
+        const meet = confluence(base, value),
+          n = state.season
+        $('finding').textContent = same
+          ? value.period
+            ? 'Season ' +
+              (n + value.entry) +
+              ' comes back at ' +
+              (n + value.songs.length) +
+              '. Tap a square to change a note.'
+            : 'No repeat in 512 seasons. Tap a square to change a note.'
+          : meet
+            ? meet[0] === meet[1]
+              ? 'Both songs agree from season ' + (n + meet[0]) + ' onward.'
+              : 'The edited song at season ' +
+                (n + meet[1]) +
+                ' meets the original at ' +
+                (n + meet[0]) +
+                '.'
+            : base.period && value.period
+              ? 'The paths stay separate. Each repeats its own cycle.'
+              : 'No meeting found in 512 seasons.'
+        return
+      }
+    } while (performance.now() < until)
+    requestAnimationFrame(run)
+  }
+  requestAnimationFrame(run)
+}
+function openNotes(start) {
+  show('editor', 'Saturn’s return')
+  page = start
+  base = undefined
+  draft = state.song.slice()
+  $('old').textContent = 'Original'
+  editScore()
+  thumbnail('before', state.song)
+  compare()
+}
+$('music').onclick = (e) => {
+  const r = $('music').getBoundingClientRect()
+  openNotes(e.detail ? Math.min(3, Math.max(0, Math.floor((4 * (e.clientX - r.left)) / r.width))) : 0)
+}
+$('era').onclick = $('edit').onclick = () => openNotes(0)
+$('prev').onclick = () => {
+  stopDraft()
+  page--
+  editScore()
+}
+$('more').onclick = () => {
+  stopDraft()
+  page++
+  editScore()
+}
+function variation(step) {
+  stopDraft()
+  page = 0
+  draft = state.song.slice()
+  if (step >= 0) draft[step] ^= 16
+  editScore()
+  compare()
+}
+$('third').onclick = () => variation(2)
+$('sixth').onclick = () => variation(5)
+$('revert').onclick = () => variation(-1)
+$('hear').onclick = async () => {
+  if (playingDraft) {
+    stopDraft()
+    return
+  }
+  try {
+    await audioOn()
+  } catch {
+    $('finding').textContent = 'Audio is unavailable.'
+    return
+  }
+  if (!dialog.open) return
+  let j = page * 12
+  $('hear').textContent = 'Stop'
+  function step() {
+    if (j === (page + 1) * 12) {
+      stopDraft()
+      return
+    }
+    for (const cell of $('grid').querySelectorAll('button'))
+      cell.classList.toggle('now', Number(cell.dataset.step) === j)
+    trigger(draft[j++], true)
+  }
+  playingDraft = setInterval(step, 1000 / 3)
+  step()
+}
+let portraits,
+  focusTree = 0
+function selectTree(offset) {
+  focusTree = offset
+  $('visit').textContent = 'Plant season ' + (state.season + offset)
+  $('legend').textContent =
+    forecast.period +
+    ' seasons · ' +
+    (forecast.period > 32 ? '32 portraits sampled clockwise. ' : '') +
+    'Choose a tree on the rim. The center holds the start of the cycle.'
+}
+$('atlas').onclick = () => {
+  if (forecast?.entry == null) return
+  stopDraft()
+  show('orbit', 'The returning grove')
+  const cv = $('chart')
+  portraits = cycleAtlas(cv.getContext('2d'), cv.width, forecast, state.season)
+  selectTree(forecast.entry)
+}
+$('chart').onclick = (e) => {
+  const r = $('chart').getBoundingClientRect()
+  const x = (1200 * (e.clientX - r.left)) / r.width - 600,
+    y = (1200 * (e.clientY - r.top)) / r.height - 600
+  const hit = portraits.find((p) => Math.hypot(p.x - x, p.y - y) < p.r + 6)
+  if (hit || Math.hypot(x, y) < 300) selectTree(forecast.entry + (hit?.offset || 0))
+}
+$('visit').onclick = () => {
+  dialog.close()
+  playing = false
+  plant(
+    { season: state.season + focusTree, song: forecast.songs[focusTree] },
+    'Planted a tree from the cycle.',
+    true,
+  )
+}
+$('back').onclick = () => show('editor', 'Saturn’s return')
+$('jump').onclick = () => {
+  if (forecast?.entry == null) return
+  const i = forecast.entry
+  dialog.close()
+  playing = false
+  plant(
+    { season: state.season + i, song: forecast.songs[i] },
+    'First return in ' + forecast.period + ' seasons.',
+    true,
+  )
+}
+$('grow').onclick = () => {
+  dialog.close()
+  plant(
+    { season: state.season, song: draft.slice() },
+    'Planted your variation. Undo keeps the original.',
+  )
+}
+function show(id, heading) {
+  for (const tab of ['files', 'about', 'editor', 'orbit']) $(tab).hidden = tab !== id
+  $('heading').textContent = heading
+  if (!dialog.open) dialog.showModal()
+  dialog.scrollTop = 0
+  previous = undefined
+}
+$('close').onclick = () => dialog.close()
+$('help').onclick = () => show('about', 'Saturn’s orchard')
+$('inspect').onclick = () => openNotes(0)
+$('reset').onclick = () => {
+  dialog.close()
+  playing = false
+  plant(initial, promptO, true)
+}
+dialog.onclose = () => {
+  search++
+  stopDraft()
+  if (ac && !sound) ac.suspend().catch(() => {})
+  previous = undefined
+  for (const url of urls.splice(0)) URL.revokeObjectURL(url)
+  for (const link of dialog.querySelectorAll('a')) link.removeAttribute('href')
+  redraw()
+}
+function link(id, data, type, ext) {
+  const url = URL.createObjectURL(new Blob([data], { type }))
+  urls.push(url)
+  $(id).href = url
+  $(id).download = 'Orpheus-' + state.season + ext
+}
+$('keep').onclick = () => {
+  playing = false
+  controls()
+  if (parent !== window) {
+    parent.postMessage({ orpheus: state }, '*')
+    return
+  }
+  const doc = document.documentElement.cloneNode(true)
+  doc.querySelector('#orpheus-seed').textContent = JSON.stringify(state)
+  doc.querySelector('#grid').replaceChildren()
+  doc.querySelector('#hint').textContent = promptO
+  link('html', '<!doctype html>' + doc.outerHTML, 'text/html', '.html')
+  link('heard', midi({ chords: state.song }), 'audio/midi', '.mid')
+  link('child', midi({ chords: listenTo(season.fruit) }), 'audio/midi', '-child.mid')
+  $('poster').hidden = true
+  const make = $('render-map')
+  make.hidden = false
+  make.disabled = false
+  make.textContent = 'Make cycle map'
+  make.onclick = async () => {
+    make.disabled = true
+    make.textContent = 'Following the song…'
+    const data = state
+    const blob = await mapPng(data)
+    if (!dialog.open || state !== data || $('files').hidden) return
+    if (!blob) {
+      make.textContent = 'No return in 512 seasons'
+      return
+    }
+    link('poster', blob, 'image/png', '-cycle.png')
+    $('poster').hidden = false
+    make.hidden = true
+  }
+  show('files', 'Keep this season')
+  const cv = document.createElement('canvas')
+  cv.width = cv.height = 1600
+  treeRing(cv.getContext('2d'), season, 1600)
+  cv.toBlob((blob) => {
+    if (blob && dialog.open && !$('files').hidden) link('picture', blob, 'image/png', '.png')
+  })
+}
+document.addEventListener('visibilitychange', () => {
+  previous = undefined
+  if (document.hidden) stopDraft()
+  redraw()
+})
+reduced.addEventListener('change', () => {
+  if (reduced.matches) {
+    playing = false
+    controls()
+  }
+})
+install(state, false, true)
+new ResizeObserver(measure).observe(canvas)
+measure()
+redraw()
+
+    </script>
+  </body>
+</html>

@@ -66,6 +66,7 @@ test('retrieval regression examples and abstention below suggestion threshold', 
     ['pink noise instrument', 'Aurelia'],
     ['compose a loop of musical flowers', 'Vesper'],
     ['teach koi a melody', 'Nereid'],
+    ['grow an orchard from a song', 'Orpheus'],
     ['coffee', undefined],
   ]) {
     const hits = spells

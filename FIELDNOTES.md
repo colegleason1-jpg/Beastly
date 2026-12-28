@@ -35,7 +35,7 @@ The raw workbook, its embedded prompt, third-party research claims, and private 
 
 The attached Fruscupper.io-Frumblog revision 909e33e, in src/theta0/pinn.ts, specifies 5 inputs and 12 hidden units. Its parameterCount expression gives 5×12 + 12 + 12 + 1 = **85** for that network. The workbook describes additional 89- and 289-parameter configurations. That is separate evidence. The review and apply sequence in its model card informed this project's draft and accept stages. No THETA weights or source were imported.
 
-Athanor uses a scratch **16 → 16 → 1** network with biases, **289** learned scalars. It scores query and entry pairs in the browser. Title, tags, subtitle and prompt each contribute four overlap features. A tanh layer and sigmoid head are trained by seeded online gradient descent on 10,260 synthetic pairs derived from 18 catalog entries. The trainer is plain JavaScript. The 0.36 suggestion cutoff is a heuristic. The values are uncalibrated. The retrieval tests are regression examples, not a held-out benchmark. The training set favors the English catalog vocabulary. A useful next comparison is against simple lexical ranking on unseen user queries, including irrelevant ones. Remove the net if it loses.
+Athanor uses a scratch **16 → 16 → 1** network with biases, **289** learned scalars. It scores query and entry pairs in the browser. Title, tags, subtitle and prompt each contribute four overlap features. A tanh layer and sigmoid head are trained by seeded online gradient descent on 11,685 synthetic pairs derived from 19 catalog entries. The trainer is plain JavaScript. The 0.36 suggestion cutoff is a heuristic. The values are uncalibrated. The retrieval tests are regression examples, not a held-out benchmark. The training set favors the English catalog vocabulary. A useful next comparison is against simple lexical ranking on unseen user queries, including irrelevant ones. Remove the net if it loses.
 
 Qwen2.5-Coder-1.5B-Instruct Q4_K_M handles generation only. The smaller network has no authority to start inference, change state or accept work. For a future model trial, keep the same browser contracts and log time to first passing artifact, number of human edits, and memory per run. Treat a timeout or missing feature as a failed attempt.
 
@@ -135,3 +135,23 @@ The reader looks for connected gold contours. A diameter and an opposing tangent
 In the gallery print, nine rim samples are recovered from the scales. In a separate browser test an opaque strip across the top covers at least twenty. The test compares MIDI bytes after reading the altered canvas. It also tries an ordinary screenshot of swimming fish and checks that a failed import leaves the current composition intact.
 
 The opening D3 sends two pulses. A3 → D4 → D5 → B4 → A3 takes 5 + 4 + 7 + 5 = 21 ticks. B3 → F♯4 → A4 → B3 takes 2 + 6 + 3 = 11. Their first joint return takes 231 ticks, or 77 seconds. The WAV omits the opening strike and renders the repeating part. The voices travel three revolutions in stereo during one lap. Fifteen seconds of preceding music let the bells and echo ring across the join. The renderer checks the first second against the next lap before writing 48 kHz stereo PCM.
+
+## Orpheus · What happens when the music grows the next tree?
+
+A season is a word of 48 chords. Each chord is an eight-bit mask. The order of edges, the starting geometry and any events beyond those 16 seconds drop out once the word is made. A note moves a spring by its signed semitone distance from D4. That center pitch exerts zero horizontal force. Concurrent pitches sum, divided by the square root of their count. Rests let the spring relax. Every other tick fixes a point of the stroke. Two dozen points and the origin make a Physis mark. The relative weight of high and low notes shifts the growth budget toward crown or roots.
+
+Each tree begins at Physis age zero. Its bends, light and water set the delays of its outgoing musical graph. Run the shared bell clock on that graph for 48 steps to get the next word. The visible season number never enters this calculation. The same heard word recreates the same tree and descendants under these rules. The renderer consults that tree as it reveals the branches. This is a deterministic musical simulation.
+
+The editor compares full words for equality. A repeated word establishes a cycle because the transition has no other state. When two complete orbits share no word, they cannot meet even after the search ends. When either search exhausts its budget, the editor reports only what it observed. Season and step numbers below count from one.
+
+| Seed | First season on cycle | First repeated season | Period |
+| --- | ---: | ---: | ---: |
+| Opening Nereid music | 77 | 98 | 21 |
+| Add D5 at step 3 | 13 | 31 | 18 |
+| Add D5 at step 6 | 77 | 98 | 21 |
+
+The step 3 orbit and the original are disjoint. The step 6 change vanishes in the very next song. Those are observations about this seed. Other scores can meet out of phase or enter other cycles.
+
+Each tree ring has two readings. The outside is Amphion's 144-diamond graph of the child's song. Inside are 48 spokes. The first four beads of each spoke, read outward, are the two-bit digits of one chord, least significant pair first. The fifth checks the sum of those digits and the zero-based spoke number modulo four. Orpheus grows the candidate parent again and compares its entire output rim before accepting it. A weak color check can miss coordinated changes. Keep original files when exact recovery matters. The reader samples static frames and never transcribes arbitrary audio.
+
+The film runs two consecutive seasons. Its midpoint is a playable picture. The cycle map carries season 77 in its center. One trip around the outer portraits lasts 21 × 16 seconds. The recording renders the eight dry bells once, mixes each attack at a whole-sample offset, then runs the stereo field through the same echo and compressor as the live instrument. It includes 15 seconds of preceding music before the cut. The renderer compares a second of audio on both laps. The FLAC preserves the resulting PCM samples for looping. The M4A is a smaller listening copy.
