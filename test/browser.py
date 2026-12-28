@@ -1,0 +1,81 @@
+"""Run against npm start with Python Playwright and system Chromium."""
+import os
+from playwright.sync_api import sync_playwright, expect
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM","/usr/bin/chromium"))
+    page = browser.new_page(accept_downloads=True)
+    errors = []
+    page.on('pageerror', lambda error: errors.append(error))
+    page.on('response',lambda r: errors.append(r.url) if r.status>=400 else None)
+    page.goto(os.getenv('TEST_URL','http://127.0.0.1:3000/'))
+    page.set_default_timeout(7000)
+    get = page.locator
+    click = page.click
+    def button(name):
+        page.get_by_role('button',name=name,exact=True).click()
+
+    for i in range(3):
+        click('nav a[href="#forge"]')
+        get('.card').nth(i).click()
+        expect(get('#engine')).to_contain_text('Built-in')
+        click('.send')
+        button('Checks')
+        button('Run checks')
+        expect(get('#result')).to_contain_text('Passed')
+        print(i,get('#result').inner_text(),flush=True)
+    button('Code')
+    original=get('#source').input_value()
+    button('Accept')
+    button('Accept version')
+    expect(get('#source')).not_to_be_editable()
+    button('Fork')
+    button('Copy to editor')
+    get('#source').fill(original.replace('branches','leaves'))
+    button('Changes')
+    expect(get('.add')).to_contain_text('leaves')
+    button('Checks')
+    button('Run checks')
+    expect(get('#result')).to_contain_text('Failed')
+    print('Fork failed the inherited check as expected')
+    button('Preview')
+    button('Run preview')
+    expect(page.frame_locator('iframe').locator('output')).to_contain_text('leaves')
+    with page.expect_download() as info:
+        button('Download')
+    assert 'leaves' in info.value.path().read_text()
+    page.reload()
+    click('summary')
+    click('details a')
+    expect(get('#source')).to_have_value(original)
+    click('nav a[href="#grimoire"]')
+    button('Save prompt')
+    get('#name').fill('Personal idea')
+    get('#brief').fill('A tiny calendar')
+    button('Save to Grimoire')
+    get('#query').fill('personal')
+    get('.entry').first.click()
+    expect(get('#prompt')).to_have_value('A tiny calendar')
+    get('#prompt').fill('battery')
+    expect(get('.tips')).to_contain_text('Solar planner')
+    click('#engine')
+    click('text=Manual editor')
+    click('#attach')
+    with page.expect_file_chooser() as picker:
+        page.get_by_text('Attach a file').click()
+    picker.value.set_files({'name':'demo.html','mimeType':'text/html','buffer':b'<h1>Small demo</h1>'})
+    expect(get('#context')).to_contain_text('demo.html')
+    click('.send')
+    expect(get('#source')).to_have_value('<h1>Small demo</h1>')
+    click('nav a[href="#forge"]')
+    for w,h in [(1366,768),(320,700),(390,844),(820,1080)]:
+        page.set_viewport_size({'width':w,'height':h})
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    click('#settings')
+    click('#suggest')
+    click('#close')
+    get('#prompt').fill('battery')
+    expect(get('.tips')).to_be_empty()
+    assert not errors,errors
+    print('Export, history, prompts, search, upload, responsive layout and settings passed')
+    browser.close()

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fractal garden</title>
+<style>
+body{font:15px system-ui;text-align:center;background:#081b19;color:#c1f2cf;margin:0;padding:20px}
+h1{font:32px Georgia;margin-bottom:8px}
+canvas{display:block;max-width:100%;width:min(62vh,640px);margin:auto}
+input{accent-color:#88ceac;vertical-align:middle;width:110px}
+label{display:inline-block;padding:6px}
+output{color:#9fc7aa}
+</style>
+<h1>Fractal garden</h1>
+<output></output>
+<canvas width="1000" height="820" aria-label="A fractal tree"></canvas>
+<label>Angle <input type="range" min="8" max="68" value="24"></label>
+<label>Scale <input type="range" min=".5" max=".81" step=".01" value=".74"></label>
+<label>Depth <input type="range" min="3" max="12" value="10"></label>
+<p>Save the drawing with your browser’s image menu.</p>
+<script>
+const ctx=document.querySelector('canvas').getContext('2d')
+const inputs=[...document.querySelectorAll('input')]
+function grow(){
+  const [degrees,k,depth]=inputs.map(i=>+i.value)
+  const angle=degrees*Math.PI/180
+  function branch(length,d){
+    ctx.save()
+    ctx.lineWidth=.8+d*d*.09
+    ctx.strokeStyle='hsl('+(86+d*8)+' 46% '+(80-d*4)+'%)'
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-length);ctx.stroke()
+    ctx.translate(0,-length)
+    if(d>1){
+      ctx.rotate(-angle);branch(length*k,d-1)
+      ctx.rotate(2*angle);branch(length*k,d-1)
+    }
+    ctx.restore()
+  }
+  ctx.fillStyle='#081b19';ctx.fillRect(0,0,1000,820)
+  ctx.save();ctx.translate(500,780)
+  branch(740*(1-k)/(1-k**depth),depth);ctx.restore()
+  document.querySelector('output').textContent=(2**depth-1)+' branches · '+degrees+'° · '+k+' scale'
+}
+inputs.forEach(i=>i.oninput=grow)
+grow()
+</script>
+</html>

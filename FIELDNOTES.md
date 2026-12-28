@@ -1,0 +1,114 @@
+# What should survive a model change?
+
+A human can often recognize a missing behavior much faster than they can describe an entire implementation. Record the behavior once. Let different drafts compete against the same example. Keep a record of what each draft actually did. This is the central experiment in Athanor.
+
+## Evidence from the first runs
+
+| Trial | Observation | Implication |
+| --- | --- | --- |
+| A short request for a click counter with Reset | The first Qwen document included a reset function and no increment path. It streamed to completion in 82 seconds on this instance. | A closed HTML document says very little about task completion. |
+| Describe both transitions and the IDs of the controls | The browser observed 0 → 1 → 2 → 0 across seven actions and assertions. | A tiny generator can satisfy a narrow interface. |
+| Include the test DSL in the model context as well | The model omitted the button IDs. A selector check failed even though handlers were present. | Keep the executable oracle separate. State any interface requirements in natural language. |
+| Change “branches” to “leaves” in a fork | The garden check failed. Reloading the accepted parent restored the original. | Branches can expose regressions, including intentional wording changes. Choose stable assertions. |
+
+These are individual observations on one CPU environment. Repeated, blinded comparisons across tasks would be needed to claim a better prompting strategy.
+
+## Reading the workbook
+
+The eight tabs contain three views of the product list, a master prompt, and four architecture and research sheets. The three views overlap. The IDs are 1 and 3–10. The useful design pattern is the move from a rough product to an explicit state, a transition, an invariant, and an observable test. Here are small experiments derived from those nine concepts. Only the solar experiment has a shipped implementation in this table. The others are editable prompts.
+
+| Concept | Experiment | First check to ask for |
+| --- | --- | --- |
+| Hardware diagnostic twin | Circuit notebook | An unmeasured component cannot be marked verified. |
+| Bioactive vivarium | Glass habitat | Replaying the same mist events yields the same curve. |
+| Market shocks | Shock atlas | Holding the seed fixed reproduces a percentile. |
+| Soil regeneration | Soil journal | An impossible pH reading leaves the series unchanged. |
+| Solar and battery | Solar planner | With no sun, beginning charge plus unmet energy equals demand once storage empties. |
+| Missed-call recovery | Follow-up queue | An opted-out contact stays excluded after reimport. |
+| Founder video | Cut room | A cut preserves the transcript's source timestamps. |
+| Plant diagnostics | Leaf atlas | Revising a hypothesis preserves the recorded symptoms. |
+| Patent translation | Claim map | A missing parent stays explicitly unresolved. |
+
+The raw workbook, its embedded prompt, third-party research claims, and private project references are outside this repository. The catalog is independently written.
+
+## Two small models with different jobs
+
+The attached Fruscupper.io-Frumblog revision 909e33e, in src/theta0/pinn.ts, specifies 5 inputs and 12 hidden units. Its parameterCount expression gives 5×12 + 12 + 12 + 1 = **85** for that network. The workbook describes additional 89- and 289-parameter configurations. That is separate evidence. The review and apply sequence in its model card informed this project's draft and accept stages. No THETA weights or source were imported.
+
+Athanor uses a scratch **16 → 16 → 1** network with biases, **289** learned scalars. It scores query and entry pairs in the browser. Title, tags, subtitle and prompt each contribute four overlap features. A tanh layer and sigmoid head are trained by seeded online gradient descent on 7,728 synthetic pairs derived from 16 catalog entries. The trainer is plain JavaScript. The 0.36 suggestion cutoff is a heuristic. The values are uncalibrated. The retrieval tests are regression examples, not a held-out benchmark. The training set favors the English catalog vocabulary. A useful next comparison is against simple lexical ranking on unseen user queries, including irrelevant ones. Remove the net if it loses.
+
+Qwen2.5-Coder-1.5B-Instruct Q4_K_M handles generation only. The smaller network has no authority to start inference, change state or accept work. For a future model trial, keep the same browser contracts and log time to first passing artifact, number of human edits, and memory per run. Treat a timeout or missing feature as a failed attempt.
+
+## Open-source design references
+
+These links pin the upstream documentation inspected for this experiment. Only the llama runtime and Node binding from this list are runtime dependencies. The dependency lock and the model download script identify the actual installed versions.
+
+| Reference | Design decision |
+| --- | --- |
+| [llama.cpp](https://github.com/ggml-org/llama.cpp/tree/5f73971935fcf0c8a5fbd422d6423b9213c26948) and [node-llama-cpp](https://github.com/withcatai/node-llama-cpp/tree/1549d8babbd5d0b0c5effde72b9e9358640b6a09) | Keep local inference behind one streaming boundary. A candidate for the next experiment is schema-constrained generation of a small set of edits. |
+| [OpenCode](https://github.com/sst/opencode/tree/71b3473cb3078abb020afa0f247e008ea9ad3034) | Expose planning and building as separate choices. Both work on supplied text here. |
+| [Aider](https://github.com/Aider-AI/aider/tree/5dc9490bb35f9729ef2c95d00a19ccd30c26339c) | Preserve a baseline and review a diff. Use browser snapshots so experiments leave Git alone. |
+| [Cline](https://github.com/cline/cline/tree/9989d14323e87ca176c90916100e9437751b9129) | Separate proposals from permission to act. Running a preview and accepting a version are independent actions. |
+| [Pi](https://github.com/badlogic/pi-mono/tree/d5c6ac060b2949b62a0ff274da7e27fb10ed0cbb) | The permission boundary of a tool runner matters. Keep execution of host commands out of the first build. |
+| [Agent Client Protocol](https://github.com/agentclientprotocol/agent-client-protocol/tree/507bb6e52d209f2e923ac27493478d4661b2fb1b) | Before adding a second agent, test an adapter for session events and cancellation. Keep review records independent of the provider. |
+| [LangGraph](https://github.com/langchain-ai/langgraph/tree/b792412387b682fae4e5468f39e197d6bafccd52) | Durable execution is the next infrastructure question. Treat a closed tab as a failure case and test recovery before adding concurrency. |
+
+## A next experiment worth building
+
+Fork one accepted artifact into two versions. Generate a full replacement in one and a structured edit in the other. Hide model names until the same checks have run on both. Measure how much human time elapsed between the expression of intent and the first result the author chose to keep. A fast draft that consumes ten minutes of repair should lose to a slower generation that needs none.
+
+## Decision after the counter trial
+
+With the checks held in the browser, the same explicit counter brief produced another passing seven-step run, this time using exact text equality. The plus menu exposes that experiment directly. A failed check remains visible on the run until its source or test changes. Acceptance does not turn a failed result into a pass.
+
+## Monsoon field trial
+
+The live harness received a request for three glowing trees, one new tree when it rains, and a reset that restores the original three. The first text appeared after 6.84 seconds. The generator finished after 149.43 seconds on this instance. The draft initialized a count of three, drew no starting trees, and installed a listener for a reset button it had omitted. The five-step check caught the missing selector. The failure motivated two changes.
+
+1. The harness now listens for uncaught errors and unhandled rejections in the preview. A visible count alone could have been misleading. Script errors during checks fail the run.
+2. I authored a separate implementation against the same contract. It renders seeded ridges and branching crowns, reuses mature canopies, and computes reflections from the landscape. The check also helped catch a rendering fault in a temporarily zero-width frame. The resize handler waits for usable dimensions.
+
+The fireflies are coupled oscillators. For phases θ, compute the means A = mean(cos θ) and B = mean(sin θ). Each fly advances according to its natural angular speed plus K(B cos θ − A sin θ). This gives the all-to-all sine interaction in linear time per frame. The visible percentage is 100 × hypot(A, B). Planting scatters the phases and temporarily weakens coupling. In a sampled Chromium run the reading rose from 7% to 77%, fell to 5% after rain, and returned to 79%. It is an illustrative dynamical system. Timing and exact samples depend on the display.
+
+## The red circle
+
+A mobile screenshot of a completed generation showed a red circle on a pale field. The run was unchecked. A screenshot does not establish the underlying source or the full intended behavior. Two experiments came from it.
+
+Red Thread preserves the minimal opening. Its sun reveals a seeded landscape. The flight paths use the actual positions traced on the surface. Different hands create different routes. The gesture editor takes a second approach. Demonstrate motion directly on a preview, preserve the time coordinates of up to 140 points, and write a reversible Web Animations sequence to a fork. A browser test exports a red circle drawn on a phone-sized viewport and measures the movement again at a different width.
+
+## A system that settles without erasing its history
+
+Aurelia compares three deterministic, finite-band forcing signals. For harmonic k the amplitude is proportional to k raised to −α/2. Squaring yields a power spectrum proportional to k raised to −α. The white, pink and brown settings use α equal to 0, 1 and 2. They share the same phases and unit RMS before interpolation. Pink distributes roughly equal power across equal frequency ratios. The visual driver has 128 harmonics over 32 seconds. Audio uses a separate band with the chosen slope, plus pitched chimes.
+
+A ring of 144 coupled springs advances at 120 simulation steps per second. A pluck changes both velocity and preferred displacement. Damping increases with excess motion. The display maps mean squared speed plus a weighted squared deviation from the preferred positions to a bounded percentage. It omits coupling energy. It is a visual index of motion. No conclusion about physiology, ideal noise or intelligence follows from the experiment.
+
+The numerical tests measure the input spectra and compare the state immediately after a fixed impulse with the state ten simulated seconds later. All three settle below a fifth of their initial disturbance reading while retaining the changed preferred shape. The model exposes the contrast between an external disturbance and an internal change of state.
+
+## One repair trial
+
+A deliberately incomplete counter with a working reset and an inert increment button failed on its first increment. The repair action turned the browser result and seven ordered actions and expectations into an editable request. Local Qwen2.5 Coder 1.5B generated a new version with a click listener. It passed all seven steps. The parent still contained the inert button. This single result warrants further trials across varied failures. It cannot predict how often the model will succeed.
+
+## Timing as a drawing material
+
+Vesper uses a directed graph. A stroke supplies a start flower, end flower, interior points and elapsed time. The time rounds to a delay of one to twelve steps, each a third of a second. Catmull–Rom curves pass through the drawing. The renderer samples the curves by distance to avoid speed changes caused by uneven pointer sampling. The shape affects the route. The duration determines the rhythm.
+
+Each flower emits one pulse per outgoing connection when it rings. Simultaneous arrivals at one flower produce a single ring. A thread with delay d can contain at most d pulses because only one can enter it per step. In a simulation of all 64 possible connections for 10,000 steps, the highest number in flight reached the sum of all delays and never exceeded it. There is no recursion through the graph within a step.
+
+The player tracks individual pulses and arrival times. For MIDI export, the same behavior has a smaller representation. Twelve slots store the future arrivals as eight-bit masks. Repeating the entire queue means the future will repeat in the absence of more gestures. The exporter writes any opening material plus one period, or stops once the queue is empty or its time budget is exhausted. The tests compare the two independent implementations step by step.
+
+### All Is
+
+The lowest flower sends a note to three destinations, all three steps away. From there, two two-flower cycles and one three-flower cycle run independently. Their periods are 3 + 4, 5 + 6 and 4 + 5 + 4 steps. The least common multiple is 1,001. The three starting flowers therefore ring together on steps 3 and 1,004, counting the very first note as step zero. At 90 BPM the interval is 333⅔ seconds.
+
+The MIDI track has one step of introduction and one 1,001-step period, including 700 note attacks. The stereo recording goes through the first reunion and lets the sound decay. It contains 703 attacks. Each flower is panned according to its horizontal position. The shorter Vesper film uses the same browser instrument and adds two strokes on a fixed frame clock.
+## Physis · What survives a thousand generations?
+
+The inherited part of the drawing is small. Sample 25 points at equal distances along the stroke, center the bounding box and scale both axes together. Round to signed integers from −500 to 500. Speed, size and placement fall away. The original gesture can never be recovered exactly from these points. The points themselves pass unchanged through every generation.
+
+For each point, measure the signed sideways distance from a straight interpolation between the first and last points. For a nearly closed loop, take the direction to its farthest sample as a reference. Reuse those distances along the local axis of every branch, attenuating them in fine growth. Branch junctions are samples of the parent path. Both halves have 94 branches and 54 tips. The crown and roots share a branching rule. Their environments pull them in different directions.
+
+The two gauges are dimensionless. A tip's score is a Gaussian of its horizontal distance from its target multiplied by its bounded vertical reach. Average the tip scores separately for the sun and spring. The next allocation is half the previous allocation plus 1.15 times water minus light, with the difference taken before multiplication. Clamp to [−1, 1]. Opposite signs shift initial crown and root lengths by at most 24%. Moving the targets too quickly made the last error a poor predictor of the next.
+
+The opening stroke went through 1,000 generations twice with the same sun, spring and branching schedule. Holding allocation at zero gave a mean absolute light–water gap of 7.404 percentage points. With feedback it was 6.604 points, a 10.8% relative reduction. This is one deterministic comparison on the stroke used during tuning. Other drawings or environmental schedules may produce worse balance. No biological measurement is implied.
+
+The stroke also determines the bend and travel time of each musical edge. A single note fans out into three cycles. On the first tree their lengths are 10, 9 and 13 steps. They share a 1,170-step period, 390 seconds at three steps per second. Individual chords can recur much sooner. The MIDI export includes a one-step introduction and one complete period. The stereo performance includes the return of the first three voices and a decay, for 768 attacks in all. The film follows the first three trees for eight seconds each at the original musical tempo. The live instrument advances every sixteen seconds unless paused.

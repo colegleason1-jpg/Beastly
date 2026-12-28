@@ -1,0 +1,96 @@
+// Both builds embed all fonts, illustrations, examples and scripts. Only the Worker can call cloud AI.
+import { documentSource } from './physis.mjs'
+import { bloomScore, founder, grow, plate } from '../web/physis.js'
+import { build } from 'esbuild'
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
+import { scoredCopy } from '../web/score.js'
+import { midi, phrase } from '../web/midi.js'
+import { spells } from '../web/spells.js'
+
+const read = (path) => readFileSync(path, 'utf8')
+const uri = (name, type) => 'data:' + type + ';base64,' + readFileSync(name).toString('base64')
+writeFileSync('web/spells/physis.html', documentSource)
+const kit = { icons: {}, examples: {} }
+for (const { id } of spells) if (id) kit.examples[id] = read('web/spells/' + id + '.html')
+for (const name of 'arrow-up arrow-right arrow-left book-open history settings flame plus chevron-down code-xml hammer git-branch orbit x zap loader scroll-text play trash-2 download copy'.split(
+  ' ',
+)) {
+  kit.icons[name] = uri('node_modules/lucide-static/icons/' + name + '.svg', 'image/svg+xml')
+}
+const bundled = await build({
+  entryPoints: ['web/app.js'],
+  format: 'iife',
+  bundle: true,
+  minify: true,
+  write: false,
+})
+function render(remote = false) {
+  const script = [
+    read('node_modules/diff/dist/diff.min.js'),
+    'globalThis.athanorPortable=' + JSON.stringify({ ...kit, remote }).replaceAll('<', '\\u003c'),
+    bundled.outputFiles[0].text,
+  ]
+    .join(';\n')
+    .replace(/<\/script/gi, '<\\/script')
+  let css = read('web/design.css')
+    .replace('/art/valley.webp', uri('web/art/valley.webp', 'image/webp'))
+    .replace(
+      '/sans.woff2',
+      uri('node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2', 'font/woff2'),
+    )
+  for (const style of ['normal', 'italic']) {
+    css = css.replace(
+      '/' + style + '.woff2',
+      uri(
+        'node_modules/@fontsource-variable/newsreader/files/newsreader-latin-standard-' +
+          style +
+          '.woff2',
+        'font/woff2',
+      ),
+    )
+  }
+  const licenses = [
+    'lucide-static',
+    'diff',
+    '@fontsource-variable/inter',
+    '@fontsource-variable/newsreader',
+  ]
+    .map((name) => name + '\n' + read('node_modules/' + name + '/LICENSE'))
+    .join('\n\n')
+  return read('web/index.html')
+    .replace('Local creation lab', remote ? 'Cloud creation lab' : 'Offline creation lab')
+    .replaceAll('/art/mark.svg', uri('web/art/mark.svg', 'image/svg+xml'))
+    .replace(/<link rel="stylesheet"[\s\S]+?<\/head>/, () => '<style>' + css + '</style></head>')
+    .replace(
+      '</body>',
+      () =>
+        '<script>' +
+        script +
+        '</script><template id="licenses">' +
+        licenses.replaceAll('&', '&amp;').replaceAll('<', '&lt;') +
+        '</template></body>',
+    )
+}
+mkdirSync('dist/cloud', { recursive: true })
+writeFileSync('dist/Athanor.html', render())
+writeFileSync('dist/cloud/index.html', render(true))
+writeFileSync('dist/Aurelia.html', kit.examples.aurelia)
+writeFileSync('dist/Monsoon.html', kit.examples.monsoon)
+writeFileSync('dist/Physis.html', kit.examples.physis)
+const tree = grow(founder)
+const song = bloomScore(tree)
+writeFileSync('dist/Physis.svg', plate(tree))
+writeFileSync('dist/Physis.mid', midi(phrase(song)))
+writeFileSync('dist/Physis-Vesper.html', scoredCopy(kit.examples.vesper, song))
+
+writeFileSync('dist/Red-Thread.html', kit.examples.thread)
+writeFileSync('dist/Vesper.html', kit.examples.vesper)
+
+for (const [name, id] of [
+  ['Vesper', 'vesper-score'],
+  ['All-Is', 'all-is-score'],
+]) {
+  const score = JSON.parse(kit.examples.vesper.split('id="' + id + '">')[1].split('</script>')[0])
+  if (id === 'all-is-score') writeFileSync('dist/All-Is.html', scoredCopy(kit.examples.vesper, score))
+  writeFileSync('dist/' + name + '.mid', midi(phrase(score)))
+}

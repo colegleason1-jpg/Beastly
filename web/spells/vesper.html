@@ -1,0 +1,1522 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Vesper · Athanor</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #080e18;
+        color: #fff3da;
+        font:
+          14px system-ui,
+          sans-serif;
+        overflow: hidden;
+        user-select: none;
+        overscroll-behavior: none;
+      }
+      canvas,
+      #flowers,
+      main {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+      }
+      main {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        pointer-events: none;
+        padding: clamp(16px, 4vh, 48px) 4vw;
+      }
+      header,
+      footer,
+      aside,
+      nav,
+      button {
+        display: flex;
+        align-items: center;
+      }
+      header {
+        justify-content: space-between;
+        align-items: start;
+      }
+      small {
+        font:
+          10px ui-monospace,
+          monospace;
+        letter-spacing: 0.24em;
+        color: #e2b783;
+      }
+      h1 {
+        margin: 4px 0 6px;
+        font:
+          normal clamp(44px, 6.4vw, 84px)/1.07 Georgia,
+          serif;
+        letter-spacing: -0.065em;
+      }
+      h1 i {
+        font-size: 0.53em;
+        vertical-align: top;
+        color: #efd29c;
+      }
+      aside,
+      nav {
+        gap: 7px;
+      }
+      button {
+        font: inherit;
+        border: 1px solid #dfd9b935;
+        background: #101822be;
+        border-radius: 999px;
+        color: #e7e5d6;
+        min-width: 44px;
+        height: 44px;
+        padding: 0 12px;
+        justify-content: center;
+        gap: 8px;
+        pointer-events: auto;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button:hover {
+        background: #253339;
+      }
+      button[aria-pressed='true'] {
+        background: #284443;
+        color: #bbf6d9;
+        border-color: #afe9c87f;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      button:focus-visible {
+        outline: 2px solid #ffd387;
+        outline-offset: 3px;
+      }
+      svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.55;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      footer {
+        flex-direction: column;
+        gap: 15px;
+      }
+      nav {
+        background: #0b121ceb;
+        border: 1px solid #c7b09854;
+        padding: 6px;
+        pointer-events: auto;
+        border-radius: 32px;
+        box-shadow: 0 8px 40px #0006;
+      }
+      nav button {
+        background: none;
+        border-color: transparent;
+        padding-inline: 15px;
+      }
+      #play {
+        background: #efcd94;
+        color: #251e19;
+        font-weight: 600;
+        min-width: 106px;
+      }
+      #play:hover {
+        background: #ffe3b2;
+      }
+      #save {
+        color: #f5d599;
+        padding: 0 19px;
+      }
+      output {
+        font-size: 13px;
+        line-height: 1.5;
+        text-align: center;
+        color: #efe8db;
+        text-shadow: 0 2px 6px #000;
+        background: radial-gradient(ellipse, #09151ddb, transparent 72%);
+        padding-inline: 12px;
+      }
+      #count {
+        font: 12px system-ui;
+        color: #c0c9c6;
+        letter-spacing: 0.055em;
+      }
+      #flowers {
+        cursor: crosshair;
+      }
+      #flowers button {
+        position: absolute;
+        width: 52px;
+        height: 52px;
+        transform: translate(-50%, -50%);
+        background: transparent;
+        border: 0;
+        cursor: pointer;
+        touch-action: none;
+      }
+      #help {
+        font:
+          italic 22px Georgia,
+          serif;
+      }
+      dialog {
+        padding: 25px;
+        max-width: min(400px, 90vw);
+        line-height: 1.55;
+        color: #e2e2d5;
+        background: #101e26;
+        border: 1px solid #706854;
+        border-radius: 20px;
+      }
+      dialog::backdrop {
+        background: #02080dd6;
+      }
+      dialog h2 {
+        font: 34px Georgia;
+        margin: 0 0 10px;
+      }
+      dialog b {
+        color: #ffd699;
+      }
+      dialog button {
+        width: 100%;
+      }
+      @media (max-width: 700px), (max-height: 530px) {
+        main {
+          padding: 16px 4vw;
+        }
+        h1 {
+          font-size: 39px;
+        }
+        small {
+          font-size: 9px;
+          letter-spacing: 0.16em;
+        }
+        footer {
+          gap: 8px;
+        }
+        button {
+          padding: 0 10px;
+          height: 40px;
+          min-width: 40px;
+          font-size: 13px;
+        }
+        #save {
+          padding-inline: 13px;
+        }
+        aside,
+        nav {
+          gap: 4px;
+        }
+        nav {
+          padding: 4px;
+        }
+        nav button {
+          gap: 6px;
+          padding-inline: 10px;
+        }
+        output {
+          font-size: 12px;
+          max-width: 100%;
+          padding: 0;
+        }
+        #play {
+          min-width: 88px;
+        }
+        #count {
+          font-size: 11px;
+        }
+      }
+      @media (max-width: 490px) {
+        nav button span,
+        #save svg {
+          display: none;
+        }
+        #play span {
+          display: inline;
+        }
+        #clear span {
+          display: inline;
+        }
+      }
+      @media (max-width: 355px) {
+        #clear span {
+          display: none;
+        }
+        aside {
+          gap: 2px;
+        }
+        #save {
+          padding: 0 9px;
+        }
+        h1 {
+          font-size: 34px;
+        }
+        small {
+          font-size: 8px;
+        }
+      }
+      @media (max-height: 470px) {
+        main {
+          padding-block: 8px;
+        }
+        header small {
+          display: none;
+        }
+        h1 {
+          font-size: 32px;
+          margin: 0;
+        }
+        footer {
+          gap: 4px;
+        }
+        nav {
+          padding: 2px;
+        }
+        nav button {
+          height: 36px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas aria-hidden="true"></canvas>
+    <div id="flowers" aria-label="Musical flowers"></div>
+    <main>
+      <header>
+        <div>
+          <small>✧ &nbsp; NIGHT MUSIC</small>
+          <h1>Vesper<i> ✧</i></h1>
+          <div id="count"></div>
+        </div>
+        <aside>
+          <button id="help" aria-label="How to play">?</button>
+          <button id="sound" aria-label="Sound" title="Turn sound on" aria-pressed="false">
+            <svg viewBox="0 0 24 24"><path d="M3 10v4m4-9v14m5-17v20m5-16v12m4-8v4" /></svg>
+          </button>
+          <button id="save">
+            <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></svg>Keep
+          </button>
+        </aside>
+      </header>
+      <footer>
+        <output id="hint">Draw between lights, or tap a light to play it.</output>
+        <nav aria-label="Score controls">
+          <button id="play" aria-label="Pause">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3" /></svg
+            ><span>Pause</span>
+          </button>
+          <button id="undo" aria-label="Undo" title="Undo last change" disabled>
+            <svg viewBox="0 0 24 24"><path d="M4 5v7h7M4 12c4-8 16-7 16 1 0 5-4 7-9 7" /></svg
+            ><span>Undo</span>
+          </button>
+          <button id="cut" aria-label="Cut" title="Cut a thread" aria-pressed="false">
+            <svg viewBox="0 0 24 24">
+              <circle cx="6" cy="6" r="3" />
+              <circle cx="6" cy="18" r="3" />
+              <path d="M8 8l13 13M8 16 21 3" /></svg
+            ><span>Cut</span>
+          </button>
+          <button id="clear" aria-label="Clear" title="Clear threads">
+            <svg viewBox="0 0 24 24"><path d="M2 15l11-11 8 8-8 8H7zM9 8l8 8M13 20h9" /></svg
+            ><span>Clear</span>
+          </button>
+          <button id="reset" aria-label="Restore score" title="Restore opening score">
+            <svg viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7" /></svg><span>Restore</span>
+          </button>
+        </nav>
+      </footer>
+    </main>
+    <dialog>
+      <h2>Write with light</h2>
+      <p>
+        <b>Draw</b> from one flower to another. The longer you take, the longer the trip. Redraw the same
+        connection to replace it.
+      </p>
+      <p>
+        <b>Tap</b> a flower. It rings, then sends light down every outgoing thread. Each arrival plays
+        the next flower. A closed path can sing forever.
+      </p>
+      <p>
+        <b>Cut</b> a thread by touching it. Clear leaves an empty sky. Undo brings back the last change.
+        Keep saves an editable copy.
+      </p>
+      <p>
+        Keyboard players can focus a flower and press Enter to play it. Use Shift + Enter on two flowers
+        to join them. With Cut active the same shortcut removes a connection.
+      </p>
+      <button id="close">Back to the sky</button>
+      <p>
+        <b>All Is</b> is a second score. Three rhythms start together and meet again after 1,001 steps.
+        Undo restores your previous composition.
+      </p>
+      <button id="all-is" style="color: #ffd699">Play All Is</button>
+    </dialog>
+    <script type="application/json" id="all-is-score">
+      {
+        "start": 0,
+        "edges": [
+          [
+            0,
+            1,
+            3,
+            [
+              [0.035, 0.45],
+              [0.04, 0.32],
+              [0.09, 0.235]
+            ]
+          ],
+          [
+            0,
+            3,
+            3,
+            [
+              [0.14, 0.404],
+              [0.28, 0.306],
+              [0.451, 0.24],
+              [0.526, 0.181]
+            ]
+          ],
+          [
+            0,
+            5,
+            3,
+            [
+              [0.22, 0.495],
+              [0.39, 0.56],
+              [0.615, 0.57],
+              [0.76, 0.485]
+            ]
+          ],
+          [
+            1,
+            2,
+            3,
+            [
+              [0.155, 0.118],
+              [0.223, 0.052],
+              [0.279, 0.04]
+            ]
+          ],
+          [
+            2,
+            1,
+            4,
+            [
+              [0.32, 0.199],
+              [0.244, 0.25]
+            ]
+          ],
+          [
+            3,
+            4,
+            5,
+            [
+              [0.694, 0.042],
+              [0.796, 0.086],
+              [0.845, 0.154]
+            ]
+          ],
+          [
+            4,
+            3,
+            6,
+            [
+              [0.732, 0.234],
+              [0.63, 0.18]
+            ]
+          ],
+          [
+            5,
+            6,
+            4,
+            [
+              [0.944, 0.711],
+              [0.88, 0.838]
+            ]
+          ],
+          [
+            6,
+            7,
+            5,
+            [
+              [0.65, 0.9],
+              [0.504, 0.95],
+              [0.339, 0.93]
+            ]
+          ],
+          [
+            7,
+            5,
+            4,
+            [
+              [0.416, 0.74],
+              [0.673, 0.69],
+              [0.808, 0.635]
+            ]
+          ]
+        ]
+      }
+    </script>
+    <script type="application/json" id="vesper-score">
+      {
+        "start": 0,
+        "edges": [
+          [
+            0,
+            1,
+            3,
+            [
+              [0.04, 0.47],
+              [0.035, 0.3],
+              [0.1, 0.22]
+            ]
+          ],
+          [
+            1,
+            3,
+            4,
+            [
+              [0.24, 0.06],
+              [0.37, 0.16],
+              [0.47, 0.21],
+              [0.54, 0.16]
+            ]
+          ],
+          [
+            3,
+            5,
+            4,
+            [
+              [0.75, 0.035],
+              [0.96, 0.23],
+              [0.94, 0.4]
+            ]
+          ],
+          [
+            5,
+            6,
+            3,
+            [
+              [0.92, 0.73],
+              [0.84, 0.87]
+            ]
+          ],
+          [
+            6,
+            7,
+            5,
+            [
+              [0.61, 0.98],
+              [0.51, 0.86],
+              [0.37, 0.94]
+            ]
+          ],
+          [
+            7,
+            0,
+            4,
+            [
+              [0.19, 0.75],
+              [0.1, 0.78]
+            ]
+          ],
+          [
+            1,
+            2,
+            2,
+            [
+              [0.21, 0.28],
+              [0.3, 0.17]
+            ]
+          ],
+          [
+            3,
+            4,
+            2,
+            [
+              [0.74, 0.21],
+              [0.81, 0.2]
+            ]
+          ],
+          [
+            6,
+            0,
+            9,
+            [
+              [0.53, 0.67],
+              [0.34, 0.78],
+              [0.18, 0.57]
+            ]
+          ]
+        ]
+      }
+    </script>
+    <script>
+      const $ = (s) => document.querySelector(s)
+      const { PI, sin, cos, sqrt, exp, floor, min, max, round, hypot, atan2 } = Math,
+        TAU = 2 * PI
+      const canvas = $('canvas'),
+        c = canvas.getContext('2d', { alpha: false }),
+        field = $('#flowers')
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+      const notes = [146.83, 220, 293.66, 440, 587.33, 493.88, 369.99, 246.94]
+      const names = ['D3', 'A3', 'D4', 'A4', 'D5', 'B4', 'F♯4', 'B3']
+      const colors = [
+        '#ffb164',
+        '#ffa28e',
+        '#ffcf85',
+        '#a6f3c4',
+        '#82d7ff',
+        '#b0b6ff',
+        '#ff9dc6',
+        '#ffd181',
+      ]
+      const anchors = [
+        [0.07, 0.58],
+        [0.145, 0.235],
+        [0.35, 0.09],
+        [0.594, 0.095],
+        [0.84, 0.235],
+        [0.93, 0.57],
+        [0.731, 0.835],
+        [0.277, 0.87],
+      ]
+      const loaded = JSON.parse($('#vesper-score').textContent)
+      let score = loaded,
+        active = !still,
+        cutting = false,
+        gesture,
+        selected = -1
+      const historyStack = []
+      // A thread is [source, destination, ticks, interior points]. At most one
+      // event leaves a given flower per tick, even after many paths reconverge.
+      function sequencer() {
+        let tick = 0
+        const flying = [],
+          next = new Set()
+        function fire(index) {
+          next.add(index)
+        }
+        function step(edges) {
+          tick++
+          for (let i = flying.length - 1; i >= 0; i--) {
+            if (flying[i].arrival === tick) {
+              next.add(flying[i].edge[1])
+              flying.splice(i, 1)
+            }
+          }
+          const hits = [...next]
+          for (const edge of edges) if (next.has(edge[0])) flying.push({ edge, arrival: tick + edge[2] })
+          next.clear()
+          return hits
+        }
+        return {
+          fire,
+          step,
+          flying,
+          get tick() {
+            return tick
+          },
+        }
+      }
+      let machine = sequencer(),
+        phase = 0,
+        t = 0,
+        lastTime
+      const tickTime = 1 / 3
+      const flash = new Array(8).fill(-10)
+      const opening = () => {
+        machine = sequencer()
+        phase = 0
+        flash.fill(-10)
+        machine.fire(score.start)
+      }
+      function advance(dt) {
+        t += dt
+        if (!active) return
+        phase += dt / tickTime
+        while (phase >= 1 - 1e-8) {
+          phase = max(0, phase - 1)
+          const hits = machine.step(score.edges)
+          for (const n of hits) {
+            flash[n] = t
+            ring(n, 1 / sqrt(hits.length))
+          }
+        }
+      }
+      function random(seed) {
+        return () => (seed = (seed * 16807) % 2147483647) / 2147483647
+      }
+      function clamp(x, a = 0, b = 1) {
+        return max(a, min(b, x))
+      }
+      function glow(k, x, y, r, col) {
+        const g = k.createRadialGradient(x, y, 0, x, y, r)
+        g.addColorStop(0, col)
+        g.addColorStop(1, col.slice(0, 7) + '00')
+        k.fillStyle = g
+        k.fillRect(x - r, y - r, r * 2, r * 2)
+      }
+      function dot(k, x, y, r, col) {
+        k.beginPath()
+        k.arc(x, y, r, 0, TAU)
+        k.fillStyle = col
+        k.fill()
+      }
+      function stroke(k, shape, col, width = 1) {
+        k.lineWidth = width
+        k.strokeStyle = col
+        if (shape) k.stroke(shape)
+        else k.stroke()
+      }
+      function line(k, x, y, X, Y, col, weight = 1) {
+        k.beginPath()
+        k.moveTo(x, y)
+        k.lineTo(X, Y)
+        stroke(k, null, col, weight)
+      }
+      function orbit(k, x, y, r, col, weight = 0.7) {
+        k.beginPath()
+        k.arc(x, y, r, 0, TAU)
+        stroke(k, null, col, weight)
+      }
+      function spark(k, x, y, r, col) {
+        k.beginPath()
+        k.moveTo(x, y - r * 1.3)
+        k.quadraticCurveTo(x + 0.07 * r, y - 0.08 * r, x + r, y)
+        k.quadraticCurveTo(x + 0.07 * r, y + 0.08 * r, x, y + r * 1.3)
+        k.quadraticCurveTo(x - 0.07 * r, y + 0.08 * r, x - r, y)
+        k.quadraticCurveTo(x - 0.07 * r, y - 0.08 * r, x, y - r * 1.3)
+        k.fillStyle = col
+        k.fill()
+      }
+      function surface(w, h, s) {
+        const a = document.createElement('canvas')
+        a.width = round(w * s)
+        a.height = round(h * s)
+        const k = a.getContext('2d')
+        k.scale(s, s)
+        return k
+      }
+      let w, h, cx, cy, bw, bh, unit, dpr, sky, places, threads, flowers, fore, hind, body
+      const at = ([u, v]) => [cx + (u - 0.5) * bw, cy + (v - 0.5) * bh]
+      function skyMap() {
+        const k = surface(w, h, dpr),
+          rnd = random(1117)
+        k.fillStyle = '#060b15'
+        k.fillRect(0, 0, w, h)
+        glow(k, cx, cy, bw * 0.74, '#16464ef5')
+        glow(k, cx - bw * 0.37, cy - bh * 0.12, bh * 0.74, '#47203e96')
+        glow(k, cx + bw * 0.34, cy + bh * 0.23, bh * 0.69, '#233061a9')
+        for (let j = 0; j < (w * h) / 210; j++) {
+          const x = rnd() * w,
+            y = rnd() * h,
+            r = 0.2 + 1.25 * rnd() ** 12
+          dot(k, x, y, r, rnd() < 0.4 ? '#cfeafe61' : '#ffdf996e')
+          if (r > 1.3) {
+            glow(k, x, y, 7, '#ffcf7239')
+            spark(k, x, y, 2 + rnd() * 1.8, '#fff0be9e')
+          }
+        }
+        k.save()
+        k.translate(cx, cy)
+        const R = unit * 291
+        for (const factor of [0.64, 0.76, 0.97, 1, 1.4, 1.42, 1.96]) {
+          orbit(k, 0, 0, R * factor, '#dfc49345', 0.72)
+        }
+        for (let j = 0; j < 180; j++) {
+          const a = (j * TAU) / 180
+          const x = cos(a),
+            y = sin(a)
+          line(
+            k,
+            x * R * 0.97,
+            y * R * 0.97,
+            x * R * (j % 5 ? 0.98 : 1.012),
+            y * R * (j % 5 ? 0.98 : 1.012),
+            '#d6b38b75',
+            0.74,
+          )
+          if (!(j % 15)) spark(k, x * R, y * R, 4 * unit, '#f1d69c')
+        }
+        for (let j = 0; j < 12; j++) {
+          k.rotate(PI / 6)
+          k.beginPath()
+          k.ellipse(0, R * 0.54, R * 0.52, R * 1.055, 0, 0, TAU)
+          stroke(k, null, '#a3d6ca28', 0.65)
+        }
+        for (let j = 0; j < 3; j++) {
+          k.beginPath()
+          k.ellipse(0, 0, bw * (0.48 + 0.014 * j), bh * (0.41 + 0.012 * j), 0, 0, TAU)
+          if (j === 1) k.setLineDash([1, 5])
+          stroke(k, null, '#e5b47345', 0.68)
+          k.setLineDash([])
+        }
+        k.restore()
+        // Engraved fronds on the lower edge of the sky.
+        for (const side of [-1, 1]) {
+          k.save()
+          k.translate(side < 0 ? 0 : w, h)
+          k.scale(-side, 1)
+          const S = min(w / 950, h / 540, 1.45)
+          k.scale(S, S)
+          function frond(x, y, len, angle, turn, ink, rim) {
+            for (let j = 0; j < 38; j++) {
+              const u = j / 38,
+                a = angle + turn * u + 0.07 * cos(13 * u),
+                gap = len / 38
+              const X = x + gap * cos(a),
+                Y = y + gap * sin(a)
+              line(k, x, y, X, Y, rim, 1.2 - u)
+              for (const sign of [-1, 1]) {
+                const v = a + sign * (0.48 + 0.58 * sin(u * 3.14)),
+                  l = len * (0.043 + 0.135 * sin(u * PI) ** 0.65) * (0.55 + rnd() * 0.55)
+                k.save()
+                k.translate(x, y)
+                k.rotate(v)
+                k.beginPath()
+                k.moveTo(0, 0)
+                k.bezierCurveTo(l * 0.34, -l * 0.17, l * 0.62, -l * 0.095, l, -0.05 * l)
+                k.bezierCurveTo(l * 0.7, 0.03 * l, l * 0.43, 0.19 * l, 0, 0)
+                k.fillStyle = ink
+                k.fill()
+                stroke(k, null, rim, 0.45)
+                line(k, 0, 0, l * 0.9, -l * 0.04, rim, 0.44)
+                k.restore()
+              }
+              if (rnd() < 0.22) dot(k, x, y, rnd() * 2.4, '#f4aa5b91')
+              x = X
+              y = Y
+            }
+          }
+          for (let j = 0; j < 12; j++) {
+            frond(
+              -35 + rnd() * 90,
+              18,
+              155 + 225 * rnd(),
+              -0.88 - rnd() * 0.85,
+              -0.5 + rnd(),
+              j % 2 ? '#08121f' : '#102632',
+              '#49867774',
+            )
+          }
+          for (let j = 0; j < 6; j++)
+            frond(
+              30 * rnd(),
+              10,
+              140 + rnd() * 200,
+              -0.07 - 0.26 * rnd(),
+              -0.4 - rnd() * 0.55,
+              '#0b1a27',
+              '#dcaa5972',
+            )
+          k.restore()
+        }
+        return k.canvas
+      }
+      // Paint the moth once in separate layers. Its two pairs of wings beat independently.
+      function wing(upper) {
+        const k = surface(257, 405, 2.5),
+          rnd = random(upper ? 169 : 745)
+        k.translate(14, 162)
+        const mask = new Path2D(
+          upper
+            ? 'M3 -6 C56 -38 91 -114 201 -117 Q229 -119 219 -105 C202 -80 204 -52 182 -32 Q177 -29 169 -30 Q162 -14 148 -15 Q143 -1 127 -2 Q121 10 102 8 Q92 23 73 20 Q57 31 42 23 Q19 25 3 -6Z'
+            : 'M8 4 Q76 -58 138 -6 C172 23 145 62 121 71 C87 86 77 115 82 147 Q87 177 64 207 C72 155 35 142 41 91 Q28 87 31 73 Q14 68 18 54 Q1 52 8 4Z',
+        )
+        const fill = k.createLinearGradient(0, upper ? -10 : 10, upper ? 135 : 55, upper ? -94 : 139)
+        for (const [p, col] of upper
+          ? [
+              [0, '#092632'],
+              [0.27, '#156565'],
+              [0.6, '#36aca0'],
+              [0.82, '#92d8ad'],
+              [1, '#dbd99b'],
+            ]
+          : [
+              [0, '#071d37'],
+              [0.24, '#246b83'],
+              [0.51, '#5db7a4'],
+              [0.76, '#15505d'],
+              [1, '#dd9853'],
+            ])
+          fill.addColorStop(p, col)
+        k.fillStyle = fill
+        k.fill(mask)
+        k.save()
+        k.clip(mask)
+        for (let j = 0; j < 160; j++) {
+          const a = rnd() - 0.38
+          k.beginPath()
+          k.moveTo(5, 1)
+          k.quadraticCurveTo(
+            78,
+            upper ? -42 + 81 * a : 136 * a,
+            upper ? 226 : 58 + a * 275,
+            upper ? -87 + 263 * a : 186,
+          )
+          stroke(k, null, j % 2 ? '#0b363a16' : '#fff7ac1e', 0.27 + rnd() * 0.8)
+        }
+        const rim = new Path2D(
+          upper
+            ? 'M0 0Q108 -114 221 -111Q186 -91 170 -51C143 -19 104 -8 61 -2 Q25 7 0 0Z'
+            : 'M0 -40H145 Q138 57 101 55 C59 53 63 117 58 141 Q40 91 22 62Z',
+        )
+        k.fillStyle = '#d2fbb333'
+        k.fill(rim)
+        stroke(k, rim, '#fff4aa8f', 1)
+        stroke(k, mask, '#0b2131', 19)
+        stroke(k, mask, '#edb458', 10)
+        stroke(k, mask, '#671e37', 6)
+        const veins = upper
+          ? [
+              'M0 -4 Q102 -128 231 -113',
+              'M20 -3 Q82 -61 129 -78 Q156 -85 204 -105',
+              'M67 -43 Q139 -79 217 -75',
+              'M114 -61 L133 -44 Q156 -44 192 -35',
+              'M133 -44 Q145 -36 173 -24',
+              'M133 -44 Q138 -23 150 -12',
+              'M127 -45 Q121 -25 128 -2',
+              'M0 0 Q24 1 84 -30 Q108 -40 133 -44',
+              'M87 -31 Q112 -23 100 11',
+              'M74 -25 Q89 -1 67 26',
+              'M51 -13 Q62 1 39 25',
+            ]
+          : [
+              'M6 5Q66 -13 150 4',
+              'M0 4 Q71 1 157 24',
+              'M0 3 Q93 20 133 62',
+              'M42 15 Q80 24 92 91',
+              'M4 8 Q51 29 52 99 Q52 125 72 155',
+              'M22 23 Q21 72 42 92',
+              'M89 91 Q55 92 73 170',
+              'M52 95 Q75 67 102 85',
+            ]
+        for (const v of veins) {
+          const path = new Path2D(v)
+          stroke(k, path, '#16353fcf', 2.4)
+          stroke(k, path, '#f8e5a8ac', 0.68)
+        }
+        const eye = upper ? [101, -55, 17, -0.48] : [81, 40, 21, 0.45]
+        k.save()
+        k.translate(eye[0], eye[1])
+        k.rotate(eye[3])
+        k.scale(1.26, 0.91)
+        for (const [u, color] of [
+          [1, '#01434d'],
+          [0.93, '#ffdb8c'],
+          [0.825, '#ac4e43'],
+          [0.68, '#17243b'],
+          [0.52, '#07172c'],
+        ])
+          dot(k, 0, 0, u * eye[2], color)
+        k.beginPath()
+        k.arc(0, 0, eye[2] * 0.57, 0.24, 3.32)
+        stroke(k, null, '#7ddad1', 1.9)
+        spark(k, 0, -1, 5.4, '#fcf4b3')
+        dot(k, -5, -6, 1.9, 'white')
+        dot(k, 6, 4, 1.4, '#ffa662')
+        k.restore()
+        for (let i = 0; i < 9000; i++) {
+          const x = rnd() * 220,
+            y = upper ? -122 + rnd() * 150 : -20 + rnd() * 210
+          dot(k, x, y, 0.18 + rnd() * 0.82, rnd() < 0.5 ? '#001f3261' : '#f7edc661')
+        }
+        for (const [x, y] of upper
+          ? [
+              [46, 12],
+              [73, 9],
+              [99, -4],
+              [124, -14],
+              [144, -25],
+              [163, -35],
+              [182, -48],
+              [192, -66],
+              [201, -82],
+            ]
+          : [
+              [46, 70],
+              [61, 79],
+              [96, 66],
+              [115, 56],
+              [131, 44],
+              [138, 31],
+            ]) {
+          dot(k, x, y, 4.2, '#093741')
+          spark(k, x, y, 3.9, '#ffe4a0')
+        }
+        k.restore()
+        stroke(k, mask, '#f3ce8d', 1.4)
+        return k.canvas
+      }
+      function thorax() {
+        const k = surface(170, 230, 2.5)
+        k.translate(85, 130)
+        for (const side of [-1, 1]) {
+          k.save()
+          k.scale(side, 1)
+          const stem = new Path2D('M3 -16C12 -58 26 -86 62 -103')
+          stroke(k, stem, '#f7d181', 1.15)
+          for (let i = 1; i < 36; i++) {
+            const u = i / 36,
+              x = 3 + 27 * u + 15 * u * u + 17 * u * u * u,
+              y = -16 - 126 * u + 42 * u * u - 3 * u * u * u
+            const len = sin(PI * u) * 17
+            line(k, x, y, x - len * 0.36, y - len, '#dca66a', 0.93)
+            line(k, x, y, x + len * 0.69, y - len * 0.05, '#ffc681', 0.83)
+          }
+          dot(k, 62, -103, 2.6, '#ffdf9a')
+          glow(k, 62, -103, 11, '#fcc36077')
+          k.restore()
+        }
+        for (let i = 16; i >= 0; i--) {
+          const r = 12.2 - i * 0.59
+          dot(k, 0, i * 4, r, '#431f2e')
+          dot(k, 0, i * 4, r * 0.88, i % 2 ? '#9f552e' : '#e4a94d')
+          dot(k, -1, i * 4, 1.38, '#ffe997')
+        }
+        for (let i = 0; i < 110; i++) {
+          const a = i * 2.4,
+            r = 5 + 7 * sin(i * 34) ** 2
+          line(k, r * cos(a), -3 + 1.52 * r * sin(a), 0, -7, '#ffcd70', 0.65)
+        }
+        dot(k, 0, -4, 8, '#301f32')
+        spark(k, 0, -4, 6.2, '#fff8cb')
+        dot(k, 0, -21, 7, '#44323a')
+        dot(k, -5, -22, 2.5, '#e4e3a1')
+        dot(k, 5, -22, 2.5, '#e4e3a1')
+        return k.canvas
+      }
+      function moth(time, activity) {
+        const a = sin(time * 1.54)
+        c.save()
+        c.translate(cx, cy + unit * (a * 5 - 8))
+        c.scale(unit, unit)
+        glow(c, 0, -3, 203, '#82edca41')
+        for (const dir of [-1, 1]) {
+          c.save()
+          c.scale(dir * (0.927 + a * 0.061 - activity * 0.116), 1)
+          c.save()
+          c.rotate(0.036 * cos(time * 1.54 - 0.27) + 0.042 * activity)
+          c.drawImage(hind, -14, -162, 257, 405)
+          c.restore()
+          c.rotate(-0.066 * sin(time * 1.54 + 0.12) - 0.095 * activity)
+          c.drawImage(fore, -14, -162, 257, 405)
+          c.restore()
+        }
+        c.drawImage(body, -85, -130, 170, 230)
+        glow(c, 0, 0, 26 + activity * 45, '#ffd9746b')
+        c.restore()
+      }
+      function flower(i) {
+        const k = surface(130, 130, 2.5)
+        k.translate(65, 65)
+        const col = colors[i]
+        glow(k, 0, 0, 65, col + '4a')
+        for (let l = 0; l < 2; l++) {
+          const n = i % 2 ? 8 : 10
+          k.rotate(PI / n)
+          for (let j = 0; j < n; j++) {
+            k.rotate(TAU / n)
+            k.beginPath()
+            k.moveTo(0, 0)
+            k.bezierCurveTo(-9, -11, -5, -19, 0, -28)
+            k.bezierCurveTo(6, -18, 9, -11, 0, 0)
+            k.fillStyle = col + (l ? '59' : '20')
+            k.fill()
+            stroke(k, null, col + 'ca', 0.69)
+            line(k, 0, 0, 0, -26, col + '88', 0.65)
+            dot(k, 0, -30, 1.2, col)
+          }
+          k.scale(0.73, 0.73)
+        }
+        k.resetTransform()
+        return k.canvas
+      }
+      // Sample a smooth line through the control points, then index it by distance.
+      function route(edge) {
+        const points = [places[edge[0]], ...edge[3].map(at), places[edge[1]]]
+        const coords = [points[0]],
+          lengths = [0]
+        let length = 0
+        for (let i = 0; i < points.length - 1; i++) {
+          const p = points[i - 1] || points[i],
+            a = points[i],
+            b = points[i + 1],
+            q = points[i + 2] || b
+          const N = max(4, Math.ceil(64 / (points.length - 1)))
+          for (let j = 1; j <= N; j++) {
+            const f = j / N
+            const next = a.map(
+              (x, k) =>
+                x +
+                0.5 *
+                  f *
+                  (b[k] -
+                    p[k] +
+                    f * (2 * p[k] - 5 * x + 4 * b[k] - q[k] + f * (3 * (x - b[k]) + q[k] - p[k]))),
+            )
+            const [X, Y] = coords.at(-1)
+            length += hypot(next[0] - X, next[1] - Y)
+            lengths.push(length)
+            coords.push(next)
+          }
+        }
+        const path = new Path2D()
+        for (const [x, y] of coords) path.lineTo(x, y)
+        function point(f) {
+          const distance = clamp(f) * length
+          let lo = 0,
+            hi = lengths.length - 1
+          while (hi - lo > 1) {
+            const mid = (lo + hi) >> 1
+            if (lengths[mid] < distance) lo = mid
+            else hi = mid
+          }
+          const u = (distance - lengths[lo]) / (lengths[hi] - lengths[lo] || 1)
+          return coords[lo].map((x, k) => x + (coords[hi][k] - x) * u)
+        }
+        return { coords, path, point }
+      }
+      function updateThreads() {
+        threads = new Map(score.edges.map((e) => [e, route(e)]))
+        $('#count').textContent =
+          score.edges.length + (score.edges.length === 1 ? ' thread' : ' threads')
+        $('#undo').disabled = !historyStack.length
+      }
+      function resize() {
+        if (innerWidth < 1 || innerHeight < 1) return
+        if (sky && w === innerWidth && h === innerHeight && dpr === min(devicePixelRatio, 2, 2200 / w))
+          return
+        w = innerWidth
+        h = innerHeight
+        cx = w * 0.5
+        const portrait = w < 700,
+          small = h < 530
+        const top = portrait ? (h < 470 ? 59 : 92) : small ? 48 : 46,
+          bottom = h < 470 ? 82 : 108
+        cy = (top + h - bottom) / 2
+        bh = max(140, min(h - top - bottom, w * 1.5))
+        bw = min(w * 0.944, bh * 1.73)
+        if (small && w > 620) bw = min(w * 0.82, bh * 2.05)
+        unit = min(bw / 632, bh / 577)
+        dpr = min(devicePixelRatio, 2, 2200 / w)
+        canvas.width = round(w * dpr)
+        canvas.height = round(h * dpr)
+        c.setTransform(dpr, 0, 0, dpr, 0, 0)
+        places = anchors.map(at)
+        places.forEach(([x, y], i) => {
+          const el = field.children[i]
+          el.style.left = x + 'px'
+          el.style.top = y + 'px'
+        })
+        sky = skyMap()
+        if (!fore) {
+          fore = wing(true)
+          hind = wing(false)
+          body = thorax()
+          flowers = colors.map((_, i) => flower(i))
+        }
+        updateThreads()
+        paint()
+      }
+      function paint() {
+        if (!sky) return
+        c.drawImage(sky, 0, 0, w, h)
+        const time = still ? 0 : t
+        const heat = flash.map((x) => (still ? 0 : exp(-max(0, t - x) * 3)))
+        for (const [edge, line] of threads) {
+          const col = colors[edge[0]]
+          const bright = cutting ? 'bd' : '7d'
+          stroke(c, line.path, col + '16', 5)
+          stroke(c, line.path, col + bright, 1.12)
+          c.setLineDash([1.2, 8])
+          stroke(c, line.path, '#ffdfa89a', 1.9)
+          c.setLineDash([])
+          const [x, y] = line.point(0.55),
+            [u, v] = line.point(0.53)
+          c.save()
+          c.translate(x, y)
+          c.rotate(atan2(y - v, x - u))
+          c.beginPath()
+          c.moveTo(-6, -3)
+          c.lineTo(0, 0)
+          c.lineTo(-6, 3)
+          stroke(c, null, '#ffdb9ebd', 1.4)
+          c.restore()
+        }
+        moth(time, max(...heat))
+        c.save()
+        c.globalCompositeOperation = 'lighter'
+        for (let i = 0; i < 68; i++) {
+          const angle = 2.39996 * i + 0.073 * time,
+            r = unit * (173 + 141 * sin(i * 73.8 + 0.11 * time))
+          const x = cx + r * cos(angle),
+            y = cy + 1.13 * r * sin(angle)
+          c.globalAlpha = 0.32 + 0.31 * sin(i * 41 + time)
+          glow(c, x, y, 5, '#ffc96868')
+          dot(c, x, y, 0.87, '#ffd087')
+        }
+        c.globalAlpha = 1
+        for (const { edge, arrival } of machine.flying) {
+          const line = threads.get(edge),
+            col = colors[edge[0]]
+          const f = 1 - (arrival - machine.tick - phase) / edge[2]
+          if (still) continue
+          for (let k = 1; k <= 16; k++) {
+            if (f < k * 0.006) break
+            const [x, y] = line.point(f - k * 0.006)
+            c.globalAlpha = 1 - k / 17
+            dot(c, x, y, 2.6 - k * 0.13, col)
+          }
+          const [x, y] = line.point(f)
+          c.globalAlpha = 1
+          glow(c, x, y, 28, col + '83')
+          spark(c, x, y, 5, '#ffeab6')
+        }
+        c.restore()
+        const size = clamp(unit, 0.7, 1.35)
+        for (let i = 0; i < 8; i++) {
+          const [x, y] = places[i],
+            e = heat[i],
+            col = colors[i],
+            aim = i === gesture?.dest || selected === i
+          c.save()
+          c.translate(x, y)
+          const s = size * (1 + 0.28 * e + 0.04 * cos(time * 1.8 + i) + (aim ? 0.33 : 0))
+          c.scale(s, s)
+          c.rotate(i + time * (i % 2 ? 0.085 : -0.065))
+          c.drawImage(flowers[i], -65, -65, 130, 130)
+          if (aim || e > 0.01)
+            orbit(
+              c,
+              0,
+              0,
+              aim ? 35 : 30 + 24 * (1 - e),
+              aim
+                ? '#fff0c5'
+                : col +
+                    Math.floor(210 * e)
+                      .toString(16)
+                      .padStart(2, '0'),
+              1.1,
+            )
+          c.globalCompositeOperation = 'lighter'
+          glow(c, 0, 0, 19 + 20 * e, col)
+          spark(c, 0, 0, 10, '#fff4c6')
+          dot(c, 0, 0, 3, 'white')
+          c.restore()
+        }
+        if (gesture) {
+          c.beginPath()
+          c.moveTo(...places[gesture.from])
+          for (const v of gesture.trail) c.lineTo(...at(v))
+          stroke(c, null, '#edc48850', 7)
+          stroke(c, null, '#fff7d3', 1.6)
+        }
+      }
+      let audio, bus
+      function voice(ac, out, n, when, strength) {
+        const freq = notes[n]
+        for (const [ratio, volume, decay] of [
+          [1, 0.134, 3.8],
+          [2.006, 0.052, 1.73],
+          [3.004, 0.03, 1.45],
+          [5.012, 0.013, 0.61],
+          [0.5, 0.045, 3.1],
+        ]) {
+          const tone = ac.createOscillator(),
+            gain = ac.createGain()
+          tone.frequency.value = freq * ratio
+          gain.gain.setValueAtTime(0, when)
+          gain.gain.linearRampToValueAtTime(volume * strength, when + 0.012)
+          gain.gain.exponentialRampToValueAtTime(0.00003, when + decay)
+          tone.connect(gain).connect(out)
+          tone.start(when)
+          tone.stop(when + decay + 0.02)
+        }
+      }
+      function instrument(ac) {
+        const input = ac.createGain(),
+          echo = ac.createDelay(1),
+          wet = ac.createGain()
+        const filter = ac.createBiquadFilter(),
+          compress = ac.createDynamicsCompressor()
+        filter.frequency.value = 2800
+        wet.gain.value = 0.31
+        echo.delayTime.value = 0.5
+        input.connect(echo).connect(filter).connect(wet).connect(echo)
+        wet.connect(compress)
+        input.connect(compress)
+        compress.connect(ac.destination)
+        return input
+      }
+      function ring(index, strength = 1) {
+        if (audio?.state === 'running' && $('#sound').getAttribute('aria-pressed') === 'true')
+          voice(audio, bus, index, audio.currentTime, strength)
+      }
+      $('#sound').onclick = async () => {
+        const el = $('#sound'),
+          on = el.getAttribute('aria-pressed') === 'false'
+        if (!audio) {
+          audio = new AudioContext()
+          bus = instrument(audio)
+        }
+        if (on) await audio.resume()
+        else await audio.suspend()
+        el.setAttribute('aria-pressed', on)
+        el.title = on ? 'Mute' : 'Turn sound on'
+        if (on) ring(score.start)
+      }
+      const hint = (message) => {
+        $('#hint').textContent = message
+      }
+      const welcome = 'Draw between lights, or tap a light to play it.'
+      function setRunning(value) {
+        active = value
+        const label = value ? 'Pause' : 'Play'
+        $('#play').setAttribute('aria-label', label)
+        $('#play span').textContent = label
+        $('#play path').setAttribute('d', value ? 'M8 5v14m8-14v14' : 'M7 5L18 12 7 19Z')
+      }
+      function setCut(value) {
+        cutting = value
+        selected = -1
+        $('#cut').setAttribute('aria-pressed', value)
+        hint(value ? 'Touch a thread to cut it.' : welcome)
+      }
+      function change(next, message, save = true) {
+        if (save) historyStack.push(score)
+        score = next
+        gesture = null
+        selected = -1
+        opening()
+        updateThreads()
+        if (active) advance(tickTime)
+        hint(message)
+        paint()
+      }
+      function join(from, to, duration, points) {
+        const ticks = clamp(round(duration / 1000 / tickTime), 1, 12)
+        const edges = score.edges.filter((e) => e[0] !== from || e[1] !== to)
+        const precise = (x) => round(clamp(x, -1, 2) * 1000) / 1000
+        // Preserve the character of a stroke with at most 48 interior samples.
+        const n = min(48, points.length),
+          trail = []
+        for (let i = 0; i < n; i++)
+          trail.push(points[floor(((i + 0.5) * points.length) / n)].map(precise))
+        if (from === to && !trail.length) {
+          const [u, v] = anchors[from]
+          trail.push([u - 0.075, v - 0.075], [u, v - 0.115], [u + 0.075, v - 0.075])
+        }
+        edges.push([from, to, ticks, trail])
+        setRunning(true)
+        change(
+          { start: from, edges },
+          names[from] +
+            ' → ' +
+            names[to] +
+            '  ·  ' +
+            (ticks / 3).toFixed(2) +
+            ' s  ·  Draw another thread.',
+        )
+      }
+      function remove(edge) {
+        if (!edge) return hint('Touch closer to a thread.')
+        change(
+          { start: score.start, edges: score.edges.filter((e) => e !== edge) },
+          'Thread cut. Touch another or turn Cut off.',
+        )
+      }
+      function strike(i) {
+        if (!active) setRunning(true)
+        machine.fire(i)
+        if (!machine.flying.length) phase = 1
+        hint(
+          names[i] +
+            '  ·  ' +
+            score.edges.filter((e) => e[0] === i).length +
+            ' outgoing  ·  Drag to connect.',
+        )
+      }
+      function point(e) {
+        return [(e.clientX - cx) / bw + 0.5, (e.clientY - cy) / bh + 0.5]
+      }
+      function nearest(x, y) {
+        let index = 0,
+          best = Infinity
+        places.forEach(([a, b], i) => {
+          const d = hypot(a - x, b - y)
+          if (d < best) {
+            index = i
+            best = d
+          }
+        })
+        return index
+      }
+      for (let i = 0; i < 8; i++) {
+        const b = document.createElement('button')
+        b.setAttribute('aria-label', 'Play ' + names[i])
+        field.append(b)
+        b.onkeydown = (e) => {
+          if (e.key !== 'Enter' || !e.shiftKey) return
+          e.preventDefault()
+          if (selected === -1) {
+            selected = i
+            hint('Choose a second light with Shift + Enter.')
+            paint()
+            return
+          }
+          const from = selected
+          selected = -1
+          if (cutting) remove(score.edges.find((e) => e[0] === from && e[1] === i))
+          else join(from, i, 1000, [])
+        }
+        b.onclick = (e) => {
+          if (e.detail === 0 && !e.shiftKey) strike(i)
+        }
+      }
+      field.onpointerdown = (e) => {
+        if (!e.isPrimary || e.button !== 0) return
+        if (cutting) {
+          let found,
+            best = 22
+          for (const [edge, line] of threads)
+            for (const [x, y] of line.coords) {
+              const d = hypot(x - e.clientX, y - e.clientY)
+              if (d < best) {
+                best = d
+                found = edge
+              }
+            }
+          remove(found)
+          return
+        }
+        field.setPointerCapture(e.pointerId)
+        const i = nearest(e.clientX, e.clientY)
+        gesture = {
+          id: e.pointerId,
+          from: i,
+          dest: i,
+          start: e.timeStamp,
+          x: e.clientX,
+          y: e.clientY,
+          trail: [],
+          moved: false,
+        }
+        selected = -1
+      }
+      field.onpointermove = (e) => {
+        if (gesture?.id !== e.pointerId) return
+        const g = gesture
+        if (hypot(e.clientX - g.x, e.clientY - g.y) > 10) g.moved = true
+        if (!g.moved) return
+        const p = point(e),
+          prev = g.trail.at(-1)
+        if (prev && hypot((p[0] - prev[0]) * bw, (p[1] - prev[1]) * bh) < 4) return
+        g.trail.push(p)
+        if (g.trail.length > 1000) g.trail = g.trail.filter((_, i) => i % 2 === 0)
+        g.dest = nearest(e.clientX, e.clientY)
+        hint(names[g.from] + ' → ' + names[g.dest] + '  ·  Lift to connect.')
+        if (!active) paint()
+      }
+      field.onpointerup = (e) => {
+        if (gesture?.id !== e.pointerId) return
+        const g = gesture
+        gesture = null
+        if (!g.moved && hypot(g.x - e.clientX, g.y - e.clientY) < 10) return strike(g.from)
+        join(g.from, nearest(e.clientX, e.clientY), e.timeStamp - g.start, g.trail)
+      }
+      field.onlostpointercapture = (e) => {
+        if (gesture?.id === e.pointerId) {
+          gesture = null
+          hint(welcome)
+          paint()
+        }
+      }
+      $('#play').onclick = () => {
+        if (active) {
+          setRunning(false)
+          hint('Paused · Your threads are still editable.')
+        } else {
+          if (!machine.flying.length) machine.fire(score.start)
+          setRunning(true)
+          hint(welcome)
+        }
+      }
+      $('#cut').onclick = () => setCut(!cutting)
+      $('#clear').onclick = () => {
+        setCut(false)
+        change({ start: 0, edges: [] }, 'Blank sky · Draw a line between any two lights.')
+      }
+      $('#undo').onclick = () => {
+        if (historyStack.length) {
+          setCut(false)
+          change(historyStack.pop(), 'Last change undone.', false)
+        }
+      }
+      $('#reset').onclick = () => {
+        setCut(false)
+        change(loaded, welcome)
+      }
+      $('#help').onclick = () => $('dialog').showModal()
+      $('#close').onclick = () => $('dialog').close()
+      $('#all-is').onclick = () => {
+        $('dialog').close()
+        setCut(false)
+        setRunning(true)
+        change(JSON.parse($('#all-is-score').textContent), 'All Is · 7 × 11 × 13 steps')
+      }
+      $('#save').onclick = () => {
+        if (window.parent !== window) {
+          parent.postMessage({ vesper: score }, '*')
+          return
+        }
+        const file = document.documentElement.cloneNode(true)
+        file.querySelector('#vesper-score').textContent = JSON.stringify(score)
+        file.querySelector('#flowers').replaceChildren()
+        file.querySelector('#sound').setAttribute('aria-pressed', 'false')
+        file.querySelector('#sound').title = 'Turn sound on'
+        file.querySelector('#hint').textContent = welcome
+        const a = document.createElement('a')
+        a.download = 'Vesper.html'
+        a.href = URL.createObjectURL(
+          new Blob(['<!doctype html>\n', file.outerHTML], { type: 'text/html' }),
+        )
+        a.click()
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+      }
+      function frame(now) {
+        requestAnimationFrame(frame)
+        if (!sky) resize()
+        if (lastTime === undefined) lastTime = now
+        if (now - lastTime < 30) return
+        const dt = min(0.15, (now - lastTime) / 1000)
+        lastTime = now
+        if (!active) return
+        advance(dt)
+        paint()
+      }
+      window.onresize = resize
+      setRunning(active)
+      setCut(false)
+      opening()
+      resize()
+      requestAnimationFrame(frame)
+    </script>
+  </body>
+</html>

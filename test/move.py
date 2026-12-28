@@ -1,0 +1,52 @@
+"""Migrate from an isolated local session to a clean offline edition."""
+import os
+from functools import partial
+from threading import Thread
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from playwright.sync_api import sync_playwright, expect
+
+with sync_playwright() as pw, ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory='dist')) as server:
+    Thread(target=server.serve_forever,daemon=True).start()
+    b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM','/usr/bin/chromium'))
+    page=b.new_page()
+    page.goto(os.getenv('TEST_URL','http://127.0.0.1:3000/'))
+    page.click('nav a[href="#grimoire"]')
+    page.click('#save')
+    page.fill('#name','Personal')
+    page.fill('#brief','A seed')
+    page.locator('form button').click()
+    page.click('nav a[href="#forge"]')
+    page.click('#aurelia')
+    page.click('#accept')
+    page.click('#confirm')
+    page.click('#fork')
+    page.click('#copy')
+    page.fill('#source','<h1>A different world</h1>')
+    page.click('nav a[href="#history"]')
+    page.click('#move')
+    with page.expect_download() as info:
+        page.click('#export-all')
+    offline=b.new_page()
+    offline.goto('http://127.0.0.1:%d/Athanor.html'%server.server_port)
+    offline.click('#play')
+    offline.click('nav a[href="#history"]')
+    offline.click('#move')
+    offline.set_input_files('#archive',info.value.path())
+    expect(offline.locator('#summary')).to_contain_text('2 runs and 1 saved')
+    offline.click('#restore')
+    offline.reload()
+    expect(offline.locator('.entry')).to_have_count(3)
+    expect(offline.locator('iframe')).to_have_count(0)
+    offline.locator('.entry').first.click()
+    expect(offline.locator('#source')).to_have_value('<h1>A different world</h1>')
+    offline.click('summary')
+    offline.click('details a')
+    expect(offline.locator('#source')).not_to_be_editable()
+    offline.get_by_role('button',name='Checks', exact=True).click()
+    offline.click('#launch')
+    expect(offline.locator('#result')).to_contain_text('Passed · 9 steps',timeout=15000)
+    offline.click('nav a[href="#grimoire"]')
+    expect(offline.locator('.stack')).to_contain_text('A seed')
+    print('Imported tree and saved prompt survived reload next to another run. Offline Aurelia passed.')
+    b.close()
+    server.shutdown()

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbital sandbox</title>
+<style>
+body{font:15px system-ui;text-align:center;background:#100f1e;color:#e5dbff;margin:0;padding:24px}
+h1{font:32px Georgia;margin-bottom:6px}p{color:#ae9ed2}
+canvas{display:block;width:min(100%,49vh);margin:auto}input{accent-color:#b499ea;vertical-align:middle}
+button{cursor:pointer;padding:10px 16px;background:#342655;border:none;border-radius:8px;color:white;margin:6px}
+</style>
+<h1>Orbital sandbox</h1>
+<p>One body · fixed star · normalized gravity</p>
+<canvas width="680" height="680" aria-label="Planet orbit around a star"></canvas>
+<label>Launch speed <input type="range" min=".55" max="1.25" step=".01" value="1"><output></output></label>
+<p><button id="pause">Pause</button><button id="reset">Reset</button></p>
+<script>
+const g=document.querySelector('canvas').getContext('2d')
+const input=document.querySelector('input'), pause=document.querySelector('#pause')
+let x,y,vx,vy,playing=true
+function launch(){
+  x=1;y=0;vx=0;vy=+input.value
+  document.querySelector('output').textContent=vy.toFixed(2)+' × circular'
+  g.clearRect(0,0,680,680)
+  for(let i=0;i<300;i++){
+    g.fillStyle='#fff6'
+    g.fillRect(340+333*Math.sin(17*i),340+333*Math.cos(i*i),1,1)
+  }
+}
+function draw(){
+  if(playing){
+    g.fillStyle='#100f1e05'
+    g.fillRect(0,0,680,680)
+    g.beginPath()
+    for(let i=0;i<8;i++){
+      const dt=.0025, r3=Math.hypot(x,y)**3
+      vx-=dt*x/r3;vy-=dt*y/r3
+      x+=vx*dt;y+=vy*dt
+      g.lineTo(340+x*166,340+y*166)
+    }
+    g.strokeStyle='#ac90ec'
+    g.stroke()
+    for(const [a,b,r,c] of [[340,340,22,'#ffce7d'],[340+x*166,340+y*166,6,'#ebdcff']]){
+      g.fillStyle=c;g.shadowBlur=28;g.shadowColor=c
+      g.beginPath();g.arc(a,b,r,0,7);g.fill();g.shadowBlur=0
+    }
+  }
+  requestAnimationFrame(draw)
+}
+pause.onclick=()=>{playing=!playing;pause.textContent=playing?'Pause':'Play'}
+input.oninput=launch
+document.querySelector('#reset').onclick=()=>{input.value=1;launch()}
+launch();draw()
+</script>
+</html>

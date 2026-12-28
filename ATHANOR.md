@@ -1,0 +1,133 @@
+# Athanor
+
+A local harness for turning a brief into one inspectable, testable file. An athanor was a furnace designed to keep a steady heat. Here, the part held steady across attempts is the behavior you want.
+
+**First run** — Choose **Solar planner**, press the gold arrow, open **Checks** and run them. The empty-sun case has a known answer. A constant 0.6 kW load for 24 hours needs 14.4 kWh. The 8 kWh battery starts half full, so the unmet load must be 10.4 kWh. Change the initial charge in a fork and see which assumptions break.
+
+## Run locally
+
+Use Node 24 (tested on Linux x64), npm and curl. Start from the directory containing package.json.
+
+```sh
+npm ci
+npm run model
+npm start
+```
+
+The default address is `http://127.0.0.1:3000`. The UI can open while the weights are being verified. The green dot indicates that the model loaded. PORT changes the port. Keep the server on loopback for personal use. There is no account system, TLS termination or multi-user isolation.
+
+The model step downloads 1,117,320,768 bytes from [Qwen's pinned GGUF release](https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF/tree/f86cb2c1fa58255f8052cc32aeede1b7482d4361), marked Apache-2.0 by the publisher. The installer verifies SHA-256 before promotion into .models. Startup verifies again. Skip that step for examples, search, manual editing, checks and export without Qwen. Fonts, artwork and scripts are served locally after installation.
+
+## Workflows
+
+- **New idea** — Describe an interaction and a visible result. Build asks Qwen for HTML with inline CSS and JavaScript. Plan asks for a short engineering brief. Use Ctrl/⌘ + Enter or the arrow. CPU generation can take minutes. Stop retains partial text.
+- **Test first** — Open **+ → Behavior checks → Counter example**, then apply it in an empty composer. This loads a brief and a matching contract. The checks stay in your browser unless you choose a repair brief and submit it. Name the elements and expected behavior explicitly in the brief.
+- **Edit by hand** — Choose **Manual editor** in the model menu. The plus menu accepts one text file up to 20 KB. A standalone HTML file works best. In AI mode its contents are sent to the server as context. Avoid private data or credentials.
+- **Grimoire** — Save a prompt, search for an example or browse the nine idea briefs and seven other experiments. Only an exact, unchanged starter in Automatic / Build mode takes the instant path. Editing it uses Qwen. The engine menu can force inference.
+- **Review** — Source is editable while a draft. Preview and Checks each require a deliberate launch. Checks run against a fresh document. Edits invalidate the last result. A pass is evidence for those steps alone. Acceptance is a human decision, even if checks failed.
+- **Fork** — Copy into the editor or ask the model for a revision. Each fork snapshots its parent's source and inherits the checks. Changes compares against that snapshot. Fork a plan to build from the brief. The fork operation sends only the parent content and current request to the model unless you also attach a file.
+- **Keep it** — Accept freezes source and checks locally. Download exports HTML or Markdown. History, saved prompts and last results live in this browser's local storage for this origin. Use one tab at a time. Clearing site data removes them. Export important work. Downloaded files run outside the preview sandbox.
+
+## Behavior checks
+
+One action per line. Choose a single element with a CSS selector. The first match receives the action. The separator is a literal vertical bar. The small runner waits 80 ms per step and is intended for synchronous tools.
+
+```text
+input #name | Ada
+click #submit
+expect output | Ada
+equals #total | 1
+```
+
+Input writes a value and dispatches input and change events. Expect checks a substring. Equals compares trimmed text. Both are case sensitive. The latter catches a counter that displays 10 when asked for 1.
+
+## Boundaries
+
+One inference at a time, two CPU threads, a 6,144-token context and a 4,300-token input cap. Generation stops at 1,550 tokens for HTML or 500 for plans. Responses stream from /generate as newline-delimited JSON. The server has no shell, project-editing or deployment tools available to the model. A page refresh can interrupt generation.
+
+The preview uses an iframe with only allow-scripts and a restrictive content policy. Generated code can still hang a tab, attempt navigation, or interfere with checks inside its own frame. This is a convenience for reviewing your own experiments. Never treat it as trusted isolation or attestation for hostile code. Inspect a draft before launch. External resources and browser persistence inside the preview are intentionally limited.
+
+## Validate
+
+```sh
+npm test
+npm run train
+# While npm start is running, in a second shell with Python Playwright and Chromium
+python test/browser.py
+python test/model.py
+```
+
+The last script requires loaded weights. It evaluates a real response and may fail on different platforms or runtime versions. Set CHROMIUM to the browser executable and TEST_URL to the origin when using non-default paths. The browser tests open isolated headless profiles. See [the research notes](FIELDNOTES.md) for the experiments and next steps.
+
+## Illustration
+
+The sky is procedurally drawn from a fixed seed. The mountain height fields, strata, trees and dust are rendered by `python scripts/valley.py` from the project root using NumPy, SciPy and Pillow. The WebP is included, so this step is optional. The instrument and the three miniature illustrations are generated from SVG paths in web/sky.js and web/plates.js.
+
+## The night garden
+
+Choose **Play Monsoon** to open a fresh preview from the Forge. Tap the landscape to plant a tree at that horizontal position, or use Call rain. Up to 27 trees can grow before a reset. Sound is opt-in. Each storm interrupts the rhythm of 120 simulated fireflies. With reduced motion enabled, the garden stays still and planting is immediate.
+
+**Run details** tracks elapsed time since submission, first model text, the draft, first preview launch, first passing suite and acceptance when those happen. An edit session is a group of changes to the source editor separated by less than five seconds. The journal also counts preview launches, check runs and failures. Every fork has its own journal. Time away from the tab counts as elapsed time. None of these numbers measures the quality of an idea or the time you spent thinking before submission. No telemetry leaves the browser.
+
+**Portable edition** — Run `npm run portable` to build dist/Athanor.html, dist/Monsoon.html, dist/Aurelia.html, dist/Red-Thread.html, dist/Vesper.html, dist/All-Is.html, dist/Physis.html and dist/Physis-Vesper.html, plus three MIDI scores and a vector illustration. The first file includes the editor, examples, retrieval model, checks and history. For Qwen generation, use the server edition. Storage for a local file varies by browser. Download versions you want to keep. If opening a local file is disabled, serve the dist folder with a local static server. The offline edition's settings and runs are independent of the hosted app.
+
+Run `python test/monsoon.py` against the running app. Run `python test/portable.py` after the portable build. The latter uses a temporary static server. Both tests deliberately introduce a JavaScript exception into a test fork to verify that an otherwise passing page surfaces the error.
+
+For an authenticated cloud preview, bind HOST to 0.0.0.0, set PORT to the configured port, and set CODEX_PREVIEW_HOST to the exact hostname from the current cloud HTTP portal. Start with npm start again after a runtime restart when automatic startup is unavailable. Keep the hostname outside the checkout.
+
+## Working with gestures
+
+- **Red Thread** starts as a red sun on paper. Tap the circle, then draw across the landscape to give the birds a route. Up to four routes remain on screen. Touch the sun again to clear them. Reset returns to blank paper.
+- **Aurelia** is a ring of coupled springs. Turn sound on with the waveform button. Tap, drag or use Disturb. Switch between white, pink and brown driving signals. The pause control stops motion. The sound control is independent.
+- **Draw motion** works on a running Preview. Drag from an element to teach it a path. Redraw to replace the trial, cancel to discard it, or use **Save & play fork**. This replays the page from the beginning in a new draft. Download the fork to keep the motion in its HTML. By default, the path follows the viewport and plays back and forth. Use **Set trigger** after drawing, then tap the element that should start the trip. Tap it again to try it. A triggered animation makes one round trip each time. You can keep adding movements in later forks. Reduced-motion preferences pause this animation. Canvas drawings move as a single element. An element selected by its position in the document tree can change if a page rebuilds its structure on each load.
+- **Expand** makes more room for a running preview without restarting it.
+- After a failed check, **Fork → Repair failed check with Qwen** turns the result and expected steps into a visible, editable brief. Review it and press Forge to send it along with the original source. The model can still make mistakes. Re-run the inherited checks. The local input cap applies to repairs too.
+- **History → Move workspace** exports a readable JSON file of saved prompts and runs, including code, checks, fork relationships and journals. Import adds copies. Repeating an import adds duplicates. Existing work stays in place. Imported checks start unchecked and interrupted generations remain partial. Unsubmitted composer text and the current state of a running preview are transient.
+
+See [hosting and costs](HOSTING.md) for the optional Cloudflare edition. For expanded browser coverage, run the following after a portable build with the local server running.
+
+```sh
+python test/aurelia.py
+python test/thread.py
+python test/motion.py
+python test/vesper.py
+python test/physis.py
+python test/move.py
+python test/portable.py
+python test/repair.py
+```
+
+The last command uses a live local model. The other scripts use local pages and isolated browser profiles.
+
+## Vesper
+
+Choose **Vesper** in the Forge and press **Expand**. Turn on the waveform button for sound. Each of the eight flowers has a pitch. Tap one to send a pulse along every outgoing thread. Draw from one flower to another to create a connection. Drawing it slowly gives the note a longer journey. A finger lift commits the connection and starts the new score from its source flower. Arrows mark the direction. Drawing the same connection again changes its timing and shape.
+
+Try pressing **Clear**. Make a triangle with three strokes in the same direction around the triangle. Once the loop plays, draw a line from one of its corners to a fourth flower. Listen for the new voice. Use **Cut** to break the loop, **Undo** to reverse an edit, or **Restore** to return to the file's opening score. To connect flowers by keyboard, focus the source and destination in turn and press Shift + Enter on each. Enter by itself rings a flower.
+
+**Keep** opens the export menu inside Athanor. **Save & play fork** stores your drawing, its delays and its starting flower in a new HTML run. The separate standalone Vesper file downloads this HTML directly. Save before switching tabs or closing the preview. Unfinished gestures, temporary extra notes, playback position and sound settings are transient. This instrument works without any model. The full source exceeds the current model input budgets.
+
+**Download MIDI** is available in the Athanor export menu. It writes notes at 90 BPM with a celesta program and loop markers when the pattern repeats. It captures the score from its starting flower. Live taps, effects, panning and the sound of the custom chimes stay outside the MIDI file. A long pattern exports up to 4,096 steps, about 22 minutes and 45 seconds. The live instrument can continue for longer.
+
+Open **? → Play All Is** for a second composition. The standalone All-Is.html opens on this score. After a portable build, the optional scripts below recreate the studio recordings. They use Python Playwright, Chromium and ffmpeg and write to dist by default.
+
+```sh
+python scripts/vesper.py
+python scripts/all-is.py
+```
+## Physis
+
+Choose **Physis → Expand** and draw anywhere across the landscape. The seal at the horizon shows the shape passed to all descendants. A quick tap leaves the tree intact. From another running preview, choose **Draw motion**, drag from an element and press **Grow** to plant that path in a new draft.
+
+The waveform button plays three looping voices. **Pause** holds the generation so you can listen to a whole cycle. **Play** advances once every 16 seconds while the page is visible. A background tab, drawing or open guide suspends the timer. Reduced motion starts paused. **Next** grows once. **First** returns to the beginning of this stroke. Tap the generation label or **?** to read its three loop lengths and **Grow 1,000 generations**. Close the guide to cancel a jump. **Undo** restores the state before a jump, step or new drawing, up to 32 changes.
+
+Choose **Keep** before leaving. In Athanor, **Save & play fork** stores a generation in History. **Open in Vesper** keeps the tree as the parent of a playable score. The SVG prints a still illustration. MIDI carries notes and timing into a music editor. In standalone Physis, **Keep → Living HTML** downloads a self-contained copy. It carries the normalized stroke, generation and growth balance. Audio starts muted and the undo stack starts empty. The print always uses a landscape view, so the exact framing and spacing of the flowers can differ on a phone. All growth and sound run in the browser without model calls.
+
+To edit Physis, change the template in `instruments/physis.html` or the generator in `web/physis.js`. Run `node scripts/physis.mjs` to refresh the starter. The portable build also does this and embeds the Vesper sequencer and synth. These optional commands reproduce the comparison print, short film and full stereo score from the project root. Use Python Playwright with Chromium and install ffmpeg for sound and video.
+
+```sh
+npm run portable
+python scripts/lineage.py
+python scripts/physis.py
+python scripts/all-is.py --physis
+```

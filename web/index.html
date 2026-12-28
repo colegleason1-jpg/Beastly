@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0c0c12" />
+    <title>Athanor · Local creation lab</title>
+    <link rel="icon" href="/art/mark.svg" />
+    <link rel="stylesheet" href="/design.css" />
+    <script src="/diff.js" defer></script>
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="#forge"><img src="/art/mark.svg" alt="" width="37" />Athanor</a>
+      <nav aria-label="Workspace">
+        <a href="#forge" data-icon="flame">Forge</a>
+        <a href="#grimoire" data-icon="book-open">Grimoire</a>
+        <a href="#history" data-icon="history">History</a>
+      </nav>
+      <div class="right">
+        <button id="local"><span class="dot"></span><span id="state">Checking engine</span></button>
+        <button id="settings" aria-label="Settings" data-icon="settings"></button>
+      </div>
+    </header>
+    <main></main>
+    <dialog aria-labelledby="heading"></dialog>
+    <input hidden type="file" id="file" accept=".md,.txt,.html,.js,.json,.css,.csv" />
+    <div id="notice" role="status"></div>
+  </body>
+</html>

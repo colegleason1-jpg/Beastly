@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monsoon · Athanor</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#04141c;color:#fff1ce;font:14px system-ui;overflow:hidden}
+canvas,main{position:absolute;inset:0;width:100%;height:100%}
+canvas{cursor:crosshair;touch-action:manipulation}
+main{display:flex;flex-direction:column;justify-content:space-between;padding:clamp(16px,4vh,42px) 4vw;pointer-events:none;background:linear-gradient(145deg,#04121acf,transparent 32%),linear-gradient(0deg,#031019e8,transparent 27%)}
+header,nav,button{display:flex;align-items:center}
+header{justify-content:space-between;align-items:start}
+small{font-size:10px;letter-spacing:3px;color:#f3d391}
+output{font-size:12px;color:#bcf6d6;text-shadow:0 1px 6px #001a22}
+h1{font:normal clamp(38px,6vw,84px)/1 Georgia,serif;letter-spacing:-.065em;margin:8px 0}
+button{color:inherit;font:inherit;gap:9px;border:0;border-radius:40px;padding:12px 18px;cursor:pointer;background:none;pointer-events:auto}
+button:hover{background:#ffffff18}
+button:focus-visible{outline:2px solid white}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+nav,#audio{background:#071b22cb;box-shadow:0 7px 35px #00121d80;border:1px solid #c2f7e139;border-radius:40px;backdrop-filter:blur(14px)}
+#audio[aria-pressed=true]{color:#8ffde0}
+footer{text-align:center;align-self:center}
+nav{gap:9px;padding:6px;font-size:14px}
+#rain{background:#ffdda1;color:#162e28;font-weight:600}
+#rain:hover{background:#ffebc7}
+label{padding:0 12px 0 18px;font-variant-numeric:tabular-nums}
+p{font-size:13px;margin:0 0 15px;text-shadow:0 1px 6px #000}
+@media(max-width:570px){nav{gap:1px;font-size:13px}label{padding:0 11px}button{padding:11px 13px;gap:6px}#reset span,#audio span{display:none}small{font-size:9px}}
+@media(max-height:480px){h1{font-size:32px}p{margin:0 0 7px}nav{padding:4px}button{padding:9px 12px}}
+</style>
+</head>
+<body>
+<canvas aria-label="A moonlit lagoon. Tap anywhere to grow a tree, or use Call rain."></canvas>
+<main>
+<header><div><small>✧  NIGHT GARDEN</small><h1>Monsoon</h1><output aria-live="off"></output></div>
+<button id="audio" aria-label="Toggle sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-9v14m5-17v20m5-15v10m4-7v4"/></svg><span>Sound off</span></button></header>
+<footer><p id="hint">Tap the landscape to plant a tree</p>
+<nav aria-label="Garden">
+<label aria-live="polite"><span id="count">3</span> trees</label>
+<button id="rain"><svg viewBox="0 0 24 24"><path d="M5 14a4 4 0 0 1 0-8 6 6 0 0 1 11.5 1 4 4 0 1 1 2 7M9 12l-2 5m7-5-3 8m6-4-2 5"/></svg>Call rain</button>
+<button id="reset" aria-label="Reset"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></svg><span>Reset</span></button>
+</nav></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), canvas=$('canvas'), pen=canvas.getContext('2d')
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches
+const {PI,sin,cos,min,max,floor,abs}=Math
+const tau=PI*2
+let W,H,sea,base,world,c,seed,trees,flies,storm=0,last=0,mature,bank
+function rnd(){return (seed=seed*16807%2147483647)/2147483647}
+function sheet(){const el=document.createElement('canvas');el.width=W;el.height=H;return el}
+function dot(x,y,r,color){
+ c.beginPath();c.arc(x,y,r,0,tau);c.fillStyle=color;c.fill()
+}
+function glow(x,y,r,col){
+ const g=c.createRadialGradient(x,y,0,x,y,r)
+ g.addColorStop(0,col);g.addColorStop(1,'transparent')
+ c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)
+}
+function line(x,y,X,Y,w,col){
+ c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()
+}
+function wash(y,h,...colors){
+ const g=c.createLinearGradient(0,y,0,y+h)
+ colors.forEach((col,i)=>g.addColorStop(i/(colors.length-1),col))
+ c.fillStyle=g;c.fillRect(0,y,W,h)
+}
+function sky(){
+ seed=7812;c=base.getContext('2d')
+ const m=W*.536,n=H*.272,r=min(H*.064,W*.08)
+ wash(0,sea,'#050f20','#183458','#347489','#93c6af','#ffda98')
+ glow(m,n,H*.49,'#ffb989ca')
+ for(let i=0;i<W*H/650;i++){
+   const x=rnd()*W,y=rnd()*sea,s=rnd()**5*1.7+.25
+   dot(x,y,s,'#fffadcaa')
+   if(s>1.8)glow(x,y,10,'#ffcca766')
+ }
+ glow(m,n,r*3,'#ffdf91');glow(m,n,r*1.5,'#ffeab5')
+ dot(m,n,r,'#fff9d8')
+ for(let j=0;j<2;j++){
+   c.beginPath();c.arc(m,n,r*(1.17+j*.22),0,tau);c.strokeStyle='#ffefbd80';c.lineWidth=1;c.stroke()
+ }
+ for(let i=0;i<380;i++){
+   const x=rnd()*W,y=sea*(.18+rnd()*.75),l=rnd()*.2*W
+   if(abs(y-n)>r*.77)line(x,y,x+l,y,1+rnd()**4*6,'#fbf1cd14')
+ }
+ // Karst ridges with a fine tree line, progressively darker towards the water.
+ for(let k=0;k<5;k++){
+   const tone=['#739796','#53828a','#266370','#154959','#0a3340'][k]
+   const z=12+rnd()*30
+   for(let x=0;x<W;x++){
+     const a=x/W,b=abs(a-.54),f=a*10+z
+     const crag=.2+abs(sin(f)+.35*sin(f*2.7)+.14*cos(f*5.3))**.55
+     const rough=sin(x*.061)*3+sin(x*.18)*2+sin(x*.011)*6+rnd()*5
+     const y=sea-H*(.024+(4-k)*.035+b*(.32+k*.053)*crag)+rough
+     c.fillStyle=tone;c.fillRect(x,y,1,sea-y)
+     if(rnd()>.46)dot(x,y,rnd()*(3+1.6*k),tone)
+     if(rnd()<.22)line(x,y,x,y-H*.018*rnd(),1,tone)
+   }
+   wash(sea-H*.18,H*.18,'#84c2bc00','#8ec9b960')
+ }
+ c.fillStyle='#0a2b34';c.fillRect(0,sea,W,H-sea)
+}
+// Tapered leaves, each with a central vein.
+function leaf(x,y,a,l,w,tone){
+ c.save();c.translate(x,y);c.rotate(a);c.fillStyle=tone
+ c.beginPath();c.moveTo(0,0)
+ c.quadraticCurveTo(w,-.42*l,0,-l)
+ c.quadraticCurveTo(-w,-.67*l,0,0);c.fill()
+ if(l>13)line(0,0,0,-l*.84,.8,'#bbe9aa36')
+ c.restore()
+}
+function frond(x,y,a,l,col){
+ c.save();c.translate(x,y);c.rotate(a)
+ for(let i=0;i<33;i++){
+   const f=i/33,u=l*f*f*.28,v=-l*f
+   const length=l*.22*sin(PI*f)**.6
+   for(let sign of [-1,1])leaf(u,v,sign*(1.36-f*.72)+f*.46,length*(.8+rnd()*.45),length*.22,col)
+   if(i)line(u,v,l*((i-1)/33)**2*.28,-l*(i-1)/33,1.6,col)
+ }
+ c.restore()
+}
+function grove(tree,age){
+ const {x,y,n,size}=tree
+ seed=n
+ const root=x*W,ground=y*H
+ const l=size*min(H,W*1.12)
+ const hue=['#ff9e70','#8affce','#f7c264','#ed88af','#5fe9eb'][n%5]
+ const tip=['#ffdc9a','#cbffe9','#fff3a4','#ffcad4','#b6fffd'][n%5]
+ const twigs=[]
+ function split(px,py,a,len,d){
+   const h=len*(.85+rnd()*.28)
+   const X=px+sin(a)*h,Y=py-cos(a)*h
+   const bend=(rnd()-.5)*h*.74
+   const width=max(.8,l*d*d*.0027)
+   c.beginPath();c.moveTo(px,py);c.quadraticCurveTo((px+X)/2+bend,(py+Y)/2,X,Y)
+   c.lineWidth=width;c.strokeStyle='#091c27';c.stroke()
+   c.lineWidth=width*.18;c.strokeStyle='#43635b';c.stroke()
+   if(d<3)twigs.push([X,Y,d])
+   if(d>1){
+     for(let side of [-1,1])split(X,Y,a*.76+side*(.23+rnd()*.69),len*(.62+rnd()*.27),d-1)
+   }
+ }
+ c.save();c.translate(root,ground);c.scale(age,age);c.lineCap='round'
+ split(0,0,(.5-x)*.55,l,8)
+ for(const [X,Y,d] of twigs){
+   if(d===2&&rnd()<.4){
+     const len=l*rnd()*.59
+     line(X,Y,X-1,Y+len,1,'#296658c9')
+     for(let j=0;j<10;j++)leaf(X,Y+len*j/10,(j%2?1:-1)*2.6,l*.052,l*.023,'#2a7868')
+     dot(X,Y+len,1.8,tip)
+   }
+   for(let j=0;j<7;j++){
+     const a=rnd()*tau
+     leaf(X,Y,a,l*(.04+rnd()*.14),l*.055,['#072133','#104840','#146158','#2a896c'][floor(rnd()*4)])
+   }
+ }
+ for(const [X,Y,d] of twigs){
+   if(d>1||rnd()<.23)continue
+   const r=l*(.009+.025*rnd())
+   glow(X,Y,r*6,hue+'8c')
+   for(let k=0;k<5;k++)leaf(X,Y,k*tau/5,r*(1+rnd()),r,hue)
+   dot(X,Y,r*.57,tip)
+ }
+ c.restore()
+ c.fillStyle='#092731';c.beginPath();c.ellipse(root,ground,l*.6,l*.08,0,0,tau);c.fill()
+ for(let i=0;i<26;i++)leaf(root+(rnd()-.5)*l,ground,(rnd()-.5)*3,rnd()*l*.23,l*.045,'#0a3435')
+}
+function paint(t){
+
+ // Bake each crown into the landscape only once. Grow from cached seedlings.
+ c=base.getContext('2d')
+ while(mature<trees.length && t>=trees[mature].born+1700){
+   const tree=trees[mature++]
+   grove(tree,1)
+   delete tree.sprite
+ }
+ c=world.getContext('2d');c.drawImage(base,0,0)
+ for(let i=mature;i<trees.length;i++){
+   const tree=trees[i], side=Math.ceil(10*tree.size*min(H,W*1.12))
+   const X=tree.x*W,Y=tree.y*H
+   if(!tree.sprite){
+     tree.sprite=document.createElement('canvas')
+     tree.sprite.width=side;tree.sprite.height=side
+     c=tree.sprite.getContext('2d')
+     c.translate(side/2-X,side*.8-Y)
+     grove(tree,1)
+     c=world.getContext('2d')
+   }
+   const size=side*(1-(1-(t-tree.born)/1700)**3)
+   c.drawImage(tree.sprite,X-size/2,Y-size*.8,size,size)
+ }
+ // Broken reflections around the shoreline.
+ for(let y=sea;y<H;y+=2){
+   const h=y-sea,s=sin(h*2.36)*3+sin(h*.85)*6
+   c.drawImage(world,0,max(0,sea-h-3),W,2,s,y,W,2)
+ }
+ wash(sea,H-sea,'#0034474a','#041a2bee')
+ seed=788
+ for(let j=0;j<1250;j++){
+   const x=rnd()*W,y=sea+rnd()*(H-sea),l=rnd()*W*.045
+   line(x,y,x+l,y,rnd()*1.7,abs(x-W*.53)<.035*W*rnd()+.02*W?'#fff6bc69':'#76d6c837')
+ }
+ c.drawImage(bank,0,0)
+}
+function fringe(){
+ c=bank.getContext('2d');seed=598
+ for(const side of [0,1]){
+   c.save();c.translate(W*side,H);c.scale(side?-1:1,1)
+   const l=min(W*.33,H*.5)
+   for(let j=0;j<24;j++){
+     const a=rnd()*1.46
+     frond(rnd()*W*.09,H*.03,a,l*(.46+rnd()*.71),['#062529','#094040','#0f5750','#06232a'][j%4])
+   }
+   c.restore()
+ }
+}
+function size(){
+ if(!innerWidth||!innerHeight)return
+ W=canvas.width=Math.min(2200,Math.round(innerWidth*Math.min(devicePixelRatio,1.6)))
+ H=canvas.height=Math.round(innerHeight*W/innerWidth)
+ sea=floor(H*.68);base=sheet();world=sheet()
+ bank=sheet();mature=0;trees.forEach(tree=>delete tree.sprite)
+ sky();fringe();paint(performance.now())
+}
+function reset(){
+ trees=[[.125,.686,4781,.147],[.79,.684,9270,.125],[.942,.689,1472,.202]].map(([x,y,n,size])=>({x,y,n,size,born:-1e5}))
+ $('#count').textContent=3
+ $('#hint').textContent='Tap the landscape to plant a tree'
+ storm=0;seed=230
+ flies=Array.from({length:120},()=>[rnd(),.4+rnd()*.41,rnd()*tau,rnd()])
+ size()
+}
+let sound
+function ring(i){
+ if(!sound||sound.state!=='running')return
+ const note=sound.createOscillator(),gain=sound.createGain(),now=sound.currentTime
+ note.frequency.value=[220,277.18,329.63,415.3,493.88,554.37][i%6]
+ gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(.09,now+.04)
+ gain.gain.exponentialRampToValueAtTime(.0001,now+3.5)
+ note.connect(gain).connect(sound.destination);note.start();note.stop(now+3.6)
+}
+$('#audio').onclick=async()=>{
+ if(!sound){
+   sound=new AudioContext()
+   const b=sound.createBuffer(1,3*sound.sampleRate,sound.sampleRate),a=b.getChannelData(0)
+   for(let i=1;i<a.length;i++)a[i]=.953*a[i-1]+(Math.random()-.5)*.028
+   const src=sound.createBufferSource();src.buffer=b;src.loop=true;src.connect(sound.destination);src.start()
+   await sound.resume()
+ }else if(sound.state==='running')await sound.suspend()
+ else await sound.resume()
+ const on=sound.state==='running'
+ $('#audio').setAttribute('aria-pressed',on)
+ $('#audio span').textContent=on?'Sound on':'Sound off'
+ ring(trees.length)
+}
+function plant(x){
+ const i=trees.length,t=performance.now()
+ if(i>=27){$('#hint').textContent='The canopy is full. Reset to grow a new grove.';return}
+ seed=4871*i
+ const xx=x??(.09+.82*((i*.6180339+.46)%1))
+ trees.push({x:xx,y:.685+rnd()*.014,n:floor(rnd()*19805)+10,size:.05+rnd()*.061,born:still?-1e5:t})
+ storm=t+4600
+ for(const fly of flies)fly[2]+=rnd()*tau
+ $('#count').textContent=trees.length
+ $('#hint').textContent=still?'Every storm leaves a new canopy':'The storm scatters the fireflies. Watch them synchronize.'
+ ring(floor(xx*12))
+ paint(t)
+}
+function frame(t){
+ if(!world||t-last<(still?300:32)){requestAnimationFrame(frame);return}
+ if(mature<trees.length)paint(t)
+ const dt=min(.1,(t-last)/1000)
+ last=t
+ pen.drawImage(world,0,0);c=pen
+ const u=still?0:t*.001
+ // Kuramoto oscillators. Mean-field coupling is linear in the size of the swarm.
+ let A=0,B=0
+ for(const f of flies){A+=cos(f[2]);B+=sin(f[2])}
+ A/=flies.length;B/=flies.length
+ const sync='Firefly synchrony  ·  '+Math.round(100*Math.hypot(A,B))+'%'
+ if($('output').textContent!==sync)$('output').textContent=sync
+ for(const fly of flies){
+   const [x,y,phase,v]=fly
+   const coupling=storm>t?.22:1.12
+   if(!still)fly[2]+=dt*(2.9+(v-.5)*1.34+coupling*(B*cos(phase)-A*sin(phase)))
+   const X=x*W+15*sin(u*v+phase),Y=y*H+20*cos(u*.6+phase)
+   const beat=(.5+.5*sin(phase))**2
+   glow(X,Y,10*beat+3,'#dcff9666')
+   dot(X,Y,2.2*beat+.4,'#fffcb4')
+ }
+ if(!still&&storm>t){
+   const a=min(1,(storm-t)/1900)
+   for(let j=0;j<400*a;j++){
+     const x=(j*157.83+W-u*98%W)%W,y=((j*.617+u*(1.24+j%5*.08))%1)*H
+     line(x,y,x-3,y+22,1,'#bef9fb63')
+     if(y>sea&&j%2===0){
+       const r=1+(u*22+j)%16
+       c.beginPath();c.ellipse((j*231.4)%W,sea+(j*583.1)%(H-sea),r,r*.23,0,0,tau)
+       c.strokeStyle='#cdfbff8a';c.stroke()
+     }
+   }
+ }
+ requestAnimationFrame(frame)
+}
+$('#rain').onclick=()=>plant()
+canvas.onclick=e=>plant(e.clientX/innerWidth)
+$('#reset').onclick=reset
+window.onresize=size
+reset()
+requestAnimationFrame(frame)
+</script>
+</body></html>

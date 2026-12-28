@@ -1,0 +1,35 @@
+"""Optional slow integration check using real local weights. No automatic acceptance."""
+import os
+from playwright.sync_api import sync_playwright, expect
+
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path=os.getenv("CHROMIUM","/usr/bin/chromium"))
+    page=browser.new_page()
+    page.goto(os.getenv('TEST_URL','http://127.0.0.1:3000/'))
+    expect(page.locator('#state')).to_have_text('Local engine', timeout=120000)
+    page.click('#attach')
+    page.get_by_text('Behavior checks').click()
+    page.click('#example')
+    page.click('#use')
+    page.click('.send')
+    expect(page.locator('.worktitle')).to_contain_text('Draft',timeout=900000)
+    source=page.input_value('#source')
+    assert '</html>' in source and not source.startswith('```')
+    print(len(source),'chars generated',flush=True)
+    page.get_by_role('button', name='Checks',exact=True).click()
+    page.click('#launch')
+    expect(page.locator('#result')).not_to_contain_text('Running checks',timeout=15000)
+    print(page.inner_text('#result'))
+    if 'Passed' not in page.inner_text('#result'):
+        print(source)
+        raise AssertionError('Counter failed its behavior check')
+    page.click('nav a[href="#forge"]')
+    page.fill('#prompt','A brief about a persistent speaker timer')
+    page.click('#mode')
+    page.click('text=Draft a brief')
+    page.click('.send')
+    expect(page.locator('#source')).not_to_have_value('', timeout=120000)
+    page.click('#stop')
+    expect(page.locator('.worktitle')).to_contain_text('Interrupted')
+    print('Plan mode streaming and cancellation passed')
+    browser.close()

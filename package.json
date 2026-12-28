@@ -1,0 +1,28 @@
+{
+  "name": "athanor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "model": "node scripts/model.mjs",
+    "test": "node --test test/*.test.mjs",
+    "train": "node scripts/train.mjs",
+    "portable": "node scripts/portable.mjs",
+    "cloud:check": "npm run portable && wrangler deploy --dry-run --outdir dist/worker"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/newsreader": "^6.0.2",
+    "diff": "^10.0.1",
+    "lucide-static": "^1.96.0",
+    "node-llama-cpp": "^3.22.5"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "wrangler": "^4.177.0"
+  }
+}
