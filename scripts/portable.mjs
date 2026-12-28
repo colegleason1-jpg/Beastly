@@ -1,4 +1,6 @@
 // Both builds embed all fonts, illustrations, examples and scripts. Only the Worker can call cloud AI.
+import { amphion, opening } from './amphion.mjs'
+import { cityCopy, cityProgram, glassOf } from '../web/amphion.js'
 import { documentSource } from './physis.mjs'
 import { bloomScore, founder, grow, plate } from '../web/physis.js'
 import { build } from 'esbuild'
@@ -10,6 +12,7 @@ import { spells } from '../web/spells.js'
 const read = (path) => readFileSync(path, 'utf8')
 const uri = (name, type) => 'data:' + type + ';base64,' + readFileSync(name).toString('base64')
 writeFileSync('web/spells/physis.html', documentSource)
+writeFileSync('web/spells/amphion.html', amphion)
 const kit = { icons: {}, examples: {} }
 for (const { id } of spells) if (id) kit.examples[id] = read('web/spells/' + id + '.html')
 for (const name of 'arrow-up arrow-right arrow-left book-open history settings flame plus chevron-down code-xml hammer git-branch orbit x zap loader scroll-text play trash-2 download copy'.split(
@@ -79,6 +82,13 @@ writeFileSync('dist/Monsoon.html', kit.examples.monsoon)
 writeFileSync('dist/Physis.html', kit.examples.physis)
 const tree = grow(founder)
 const song = bloomScore(tree)
+writeFileSync('dist/Amphion.html', amphion)
+writeFileSync('dist/Amphion.mjs', cityProgram(opening))
+writeFileSync('dist/Amphion.mid', midi(phrase(opening)))
+writeFileSync('dist/Rose.svg', glassOf(opening))
+writeFileSync('dist/Physis-Amphion.html', cityCopy(amphion, song))
+writeFileSync('dist/Physis-Rose.svg', glassOf(song))
+writeFileSync('dist/Physis-Amphion.mjs', cityProgram(song))
 writeFileSync('dist/Physis.svg', plate(tree))
 writeFileSync('dist/Physis.mid', midi(phrase(song)))
 writeFileSync('dist/Physis-Vesper.html', scoredCopy(kit.examples.vesper, song))

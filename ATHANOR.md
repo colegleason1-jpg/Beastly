@@ -23,7 +23,7 @@ The model step downloads 1,117,320,768 bytes from [Qwen's pinned GGUF release](h
 - **New idea** — Describe an interaction and a visible result. Build asks Qwen for HTML with inline CSS and JavaScript. Plan asks for a short engineering brief. Use Ctrl/⌘ + Enter or the arrow. CPU generation can take minutes. Stop retains partial text.
 - **Test first** — Open **+ → Behavior checks → Counter example**, then apply it in an empty composer. This loads a brief and a matching contract. The checks stay in your browser unless you choose a repair brief and submit it. Name the elements and expected behavior explicitly in the brief.
 - **Edit by hand** — Choose **Manual editor** in the model menu. The plus menu accepts one text file up to 20 KB. A standalone HTML file works best. In AI mode its contents are sent to the server as context. Avoid private data or credentials.
-- **Grimoire** — Save a prompt, search for an example or browse the nine idea briefs and seven other experiments. Only an exact, unchanged starter in Automatic / Build mode takes the instant path. Editing it uses Qwen. The engine menu can force inference.
+- **Grimoire** — Save a prompt, search for an example or browse the nine idea briefs and eight other experiments. Only an exact, unchanged starter in Automatic / Build mode takes the instant path. Editing it uses Qwen. The engine menu can force inference.
 - **Review** — Source is editable while a draft. Preview and Checks each require a deliberate launch. Checks run against a fresh document. Edits invalidate the last result. A pass is evidence for those steps alone. Acceptance is a human decision, even if checks failed.
 - **Fork** — Copy into the editor or ask the model for a revision. Each fork snapshots its parent's source and inherits the checks. Changes compares against that snapshot. Fork a plan to build from the brief. The fork operation sends only the parent content and current request to the model unless you also attach a file.
 - **Keep it** — Accept freezes source and checks locally. Download exports HTML or Markdown. History, saved prompts and last results live in this browser's local storage for this origin. Use one tab at a time. Clearing site data removes them. Export important work. Downloaded files run outside the preview sandbox.
@@ -69,7 +69,7 @@ Choose **Play Monsoon** to open a fresh preview from the Forge. Tap the landscap
 
 **Run details** tracks elapsed time since submission, first model text, the draft, first preview launch, first passing suite and acceptance when those happen. An edit session is a group of changes to the source editor separated by less than five seconds. The journal also counts preview launches, check runs and failures. Every fork has its own journal. Time away from the tab counts as elapsed time. None of these numbers measures the quality of an idea or the time you spent thinking before submission. No telemetry leaves the browser.
 
-**Portable edition** — Run `npm run portable` to build dist/Athanor.html, dist/Monsoon.html, dist/Aurelia.html, dist/Red-Thread.html, dist/Vesper.html, dist/All-Is.html, dist/Physis.html and dist/Physis-Vesper.html, plus three MIDI scores and a vector illustration. The first file includes the editor, examples, retrieval model, checks and history. For Qwen generation, use the server edition. Storage for a local file varies by browser. Download versions you want to keep. If opening a local file is disabled, serve the dist folder with a local static server. The offline edition's settings and runs are independent of the hosted app.
+**Portable edition** — Run `npm run portable` to build dist/Athanor.html, dist/Monsoon.html, dist/Aurelia.html, dist/Red-Thread.html, dist/Vesper.html, dist/All-Is.html, dist/Physis.html, dist/Physis-Vesper.html, dist/Amphion.html and dist/Physis-Amphion.html, plus MIDI scores, executable scores and vector illustrations. The first file includes the editor, examples, retrieval model, checks and history. For Qwen generation, use the server edition. Storage for a local file varies by browser. Download versions you want to keep. If opening a local file is disabled, serve the dist folder with a local static server. The offline edition's settings and runs are independent of the hosted app.
 
 Run `python test/monsoon.py` against the running app. Run `python test/portable.py` after the portable build. The latter uses a temporary static server. Both tests deliberately introduce a JavaScript exception into a test fork to verify that an otherwise passing page surfaces the error.
 
@@ -92,6 +92,7 @@ python test/thread.py
 python test/motion.py
 python test/vesper.py
 python test/physis.py
+python test/amphion.py
 python test/move.py
 python test/portable.py
 python test/repair.py
@@ -130,4 +131,37 @@ npm run portable
 python scripts/lineage.py
 python scripts/physis.py
 python scripts/all-is.py --physis
+```
+## Amphion
+
+Start **Amphion** from the Forge or choose **Keep → Build city** in a Physis or Vesper preview. The latter saves the current tree or composition as the parent of your city. **Keep → Open in Vesper** brings the music back to the flowers. Each translation creates a fork in History. For a good first walk, press Expand, turn on the waveform and choose Walk.
+
+- **City** · Each tower has a pitch. Tap to ring it, or drag from one to another to connect them. The duration of a new stroke sets the number of bays. An existing connection is selected when retraced. Choose a bridge on the map or in the menu. Plus and minus change its delay by one step. The bin removes it. Undo keeps the last 32 edits. Edits restart the bells.
+- **Walk** · Follow a note through a perspective arcade. One bay takes one step. Time runs at a quarter of the usual three steps per second. The camera chooses a different exit on successive visits to a fork. All outgoing notes still play. A dead end stops the walk. Tap to pause, then tap the passage to advance manually. Press Play to resume. Reduced motion starts paused.
+- **Rose** · Turn on sound and tap one of the small outer petals to isolate a step. Alternatively focus the rose and use the left and right arrow keys. Each pair of opposite circles shows eight steps. One row of the outer border stores the outgoing paths of one tower. **Read SVG** restores timing, connections and the starting bell from an original Amphion SVG. Use the exported file. Screenshots, photos, SVG optimizers and recoloring can break the reader. Full HTML retains additional Vesper curves.
+- **Code** · Change the number of bays and watch the routes in the program change. Choose Keep for the JavaScript module, SVG, MIDI or a living HTML copy. In Athanor, save the city fork before using Download. In the standalone instrument, Keep opens the file menu directly.
+
+To draw the window outside Athanor, run this in the folder containing the exported module with Node 24.2 or newer. Change the last number of a bridge in the module to any integer from 1 to 12, run it again and open the result in **Rose → Read SVG**.
+
+```sh
+node Amphion.mjs > Rose.svg
+```
+
+In another module you can use the same city as an event source.
+
+```js
+import { play, notes } from './Amphion.mjs'
+const city = play()
+for (let step = 0; step < 48; step++) {
+  const chord = city.step()
+  console.log(step, notes.filter((_, index) => chord & (1 << index)))
+}
+```
+
+Edit `instruments/amphion.html`, `instruments/amphion-art.js`, `instruments/amphion-player.js` and `web/amphion.js` to change the instrument. Rebuild with `node scripts/amphion.mjs`. The portable build also includes an edition grown from the very first Physis tree. To recreate the original print and film, use Python Playwright, Chromium and ffmpeg.
+
+```sh
+npm run portable
+python scripts/correspondence.py
+python scripts/amphion.py
 ```

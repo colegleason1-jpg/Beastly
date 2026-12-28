@@ -1,5 +1,7 @@
 import { motionProbe } from './motion.js'
 export const fixtures = {
+  amphion:
+    'click #reset\nclick #rose\nexpect #rose-view title | Amphion\nclick #code\nexpect #program | export function play\nclick #map\nexpect #stats | BELLS',
   physis:
     'click #restore\nequals #generation | GENERATION 1\nclick #next\nequals #generation | GENERATION 2\nclick #undo\nequals #generation | GENERATION 1',
   vesper:
