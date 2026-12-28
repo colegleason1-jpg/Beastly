@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Orpheus · Saturn’s orchard</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --gold: #ffd383;
+        --cream: #fff2d2;
+        --mist: #b4d9df;
+        --rim: #c4e8f832;
+        --teal: #91f4d9;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 365px;
+        background: #070f28;
+        color: var(--cream);
+        display: flex;
+        flex-direction: column;
+        font:
+          14px/1.45 system-ui,
+          sans-serif;
+      }
+      header,
+      nav,
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      header,
+      footer {
+        padding: 12px max(14px, 3vw);
+        background: linear-gradient(110deg, #09172c, #14263e 55%, #0f182f);
+      }
+      header {
+        border-bottom: 1px solid var(--rim);
+        padding-top: max(12px, env(safe-area-inset-top));
+      }
+      footer {
+        text-align: center;
+        border-top: 1px solid var(--rim);
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        font:
+          normal 34px/1.07 Georgia,
+          serif;
+        letter-spacing: -1px;
+      }
+      h2 {
+        font-size: 27px;
+      }
+      #name,
+      h2 {
+        margin-right: auto;
+      }
+      #era {
+        color: var(--gold);
+        font-size: 11px;
+        padding: 0;
+        height: 19px;
+        border: 0;
+        background: none;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      button,
+      a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font: inherit;
+        font-weight: 550;
+        text-decoration: none;
+        white-space: nowrap;
+        height: 42px;
+        padding: 0 15px;
+        color: var(--cream);
+        background: #142d46;
+        border: 1px solid var(--rim);
+        border-radius: 24px;
+        cursor: pointer;
+        gap: 7px;
+      }
+      a:hover,
+      button:hover:enabled {
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+      button[aria-pressed='true'] {
+        border-color: var(--teal);
+        color: var(--teal);
+        background: #144253;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 2px;
+      }
+      button.gold,
+      button.gold:hover:enabled,
+      a.gold,
+      a.gold:hover {
+        background: var(--gold);
+        color: #1b1c2c;
+      }
+      svg {
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.8;
+        fill: none;
+        width: 20px;
+        height: 20px;
+      }
+      .round {
+        width: 42px;
+        padding: 0;
+      }
+      #close,
+      #help {
+        font: italic 20px Georgia;
+      }
+      main {
+        flex: 1;
+        min-height: 120px;
+        position: relative;
+        overflow: hidden;
+      }
+      #sky {
+        width: 100%;
+        height: 100%;
+        display: block;
+        position: absolute;
+        inset: 0;
+        touch-action: none;
+        cursor: crosshair;
+      }
+      #hint {
+        margin: 0 auto 7px;
+        text-wrap: balance;
+        font-size: 13px;
+        color: var(--mist);
+      }
+      nav,
+      .row {
+        justify-content: center;
+      }
+      #music {
+        display: block;
+        padding: 0;
+        border-radius: 6px;
+        background: #050f26;
+        border: 1px solid var(--rim);
+        height: 44px;
+        width: min(100%, 620px);
+        margin: 0 auto 10px;
+      }
+      #strip {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 6px;
+      }
+      dialog {
+        background: #0d2036;
+        color: var(--cream);
+        padding: 19px;
+        border: 1px solid #806e58;
+        border-radius: 20px;
+        width: min(94vw, 536px);
+        max-height: 94dvh;
+      }
+      dialog::backdrop {
+        background: #020c1bd9;
+      }
+      dialog p {
+        margin: 14px auto;
+        color: var(--mist);
+        line-height: 1.52;
+      }
+      dialog strong {
+        color: var(--gold);
+      }
+      #files a {
+        display: flex;
+        margin-top: 10px;
+      }
+      #test {
+        margin: 10px 0 4px;
+      }
+      #pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin: 10px 0 6px;
+      }
+      figure {
+        margin: 0;
+        text-align: center;
+        font-size: 12px;
+        color: var(--mist);
+      }
+      figure canvas {
+        display: block;
+        border-radius: 10px;
+        width: 100%;
+        height: clamp(85px, 18dvh, 170px);
+        margin-bottom: 4px;
+      }
+      #finding {
+        font-size: 13px;
+        margin: 8px auto;
+        min-height: 2.9em;
+        text-align: center;
+        text-wrap: balance;
+      }
+      #editor .row {
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      #editor button {
+        height: 35px;
+        font-size: 13px;
+        padding: 0 12px;
+      }
+      #editor #page {
+        min-width: 96px;
+        text-align: center;
+        font-size: 13px;
+      }
+      #editor #grid {
+        display: grid;
+        grid-template-columns: 28px repeat(12, 1fr);
+        gap: 2px;
+        align-items: center;
+        margin: 8px 0;
+      }
+      #grid span {
+        color: var(--mist);
+        font-size: 11px;
+        text-align: center;
+      }
+      #editor #grid button {
+        border-radius: 4px;
+        height: clamp(20px, 3.2dvh, 33px);
+        padding: 0;
+        min-width: 0;
+        border-color: #cedeeb15;
+      }
+      #editor #grid button:nth-of-type(4n + 1) {
+        border-left: 1px solid #90effa6b;
+      }
+      #editor #grid button[aria-pressed='true'] {
+        background: var(--key);
+      }
+      #editor #grid button.changed {
+        box-shadow: inset 0 0 0 2px #fff7d5;
+      }
+      #editor #grid button.now {
+        border-bottom: 3px solid var(--gold);
+      }
+      #editor #grow {
+        height: 42px;
+      }
+      #actions {
+        margin-top: 12px;
+      }
+      @media (max-width: 540px), (max-height: 610px) {
+        header,
+        footer {
+          padding: 8px 10px;
+        }
+        h1 {
+          font-size: 29px;
+        }
+        button,
+        a {
+          font-size: 13px;
+          padding: 0 12px;
+        }
+        #hint {
+          font-size: 12px;
+          min-height: 17px;
+          margin-bottom: 5px;
+        }
+        header,
+        nav {
+          gap: 6px;
+        }
+        #music {
+          margin-bottom: 7px;
+          height: 38px;
+        }
+        dialog {
+          padding: 12px;
+        }
+        h2 {
+          font-size: 24px;
+        }
+        #editor button {
+          font-size: 12px;
+          padding: 0 9px;
+        }
+      }
+      @media (max-width: 370px) {
+        #wave {
+          display: none;
+        }
+        button {
+          padding: 0 9px;
+        }
+        nav {
+          gap: 4px;
+        }
+        #editor button {
+          font-size: 11px;
+          padding: 0 7px;
+        }
+      }
+      @media (max-height: 470px) {
+        #hint {
+          display: none;
+        }
+        header,
+        footer {
+          padding: 5px 10px;
+        }
+        #music {
+          height: 25px;
+        }
+        h1 {
+          font-size: 23px;
+        }
+      }
+      #chart {
+        width: 100%;
+        cursor: pointer;
+        display: block;
+        margin-top: 10px;
+      }
+      #files button {
+        width: 100%;
+        margin-top: 10px;
+      }
+      #legend {
+        margin: 8px auto;
+        text-align: center;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div id="name">
+        <h1>Orpheus</h1>
+        <button id="era" title="Explore Saturn’s return"></button>
+      </div>
+      <button class="round" id="help" aria-label="How to play">?</button>
+      <button id="sound" aria-pressed="false">
+        <svg viewBox="0 0 24 24" id="wave"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4" /></svg
+        ><span id="audio">Sound</span>
+      </button>
+      <button class="gold" id="keep">Keep</button>
+    </header>
+    <main>
+      <canvas
+        id="sky"
+        aria-label="A tree sprouts from 48 chords. Draw a new seed, or use Notes to edit its music."
+      ></canvas>
+    </main>
+    <footer>
+      <p role="status" id="hint">Draw a stroke, or change one note to alter the future.</p>
+      <button id="music" aria-label="Edit the 48 steps of this season">
+        <canvas id="strip"></canvas>
+      </button>
+      <nav aria-label="Growth">
+        <button class="round" id="play"></button>
+        <button class="round" id="undo" aria-label="Undo">
+          <svg viewBox="0 0 24 24"><path d="M3 9h11a6 6 0 0 1 0 12h-3M8 4 3 9l5 5" /></svg>
+        </button>
+        <button id="next">Next</button>
+        <button id="edit">Notes</button>
+        <button id="read">Read art</button>
+        <input id="art" type="file" accept=".png,.jpg,.jpeg,.svg,.mp4,.mov,.webm" hidden />
+      </nav>
+    </footer>
+    <dialog id="guide" aria-labelledby="heading">
+      <div class="row">
+        <h2 id="heading">Saturn’s return</h2>
+        <button class="round" id="close" aria-label="Close">×</button>
+      </div>
+      <section id="about">
+        <p>
+          <strong>Every sixteen seconds</strong>, the song grows a new tree. High bells bend the shoot to
+          the right, low bells to the left. In the rests it springs back. The bends, light and water set
+          the rhythm of the next song.
+        </p>
+        <p>
+          Turn on <strong>Sound</strong> to listen from the beginning. Drag a line across the sky to
+          plant a score from a gesture. Tap the tree to hear its nearest blossom. Pause holds the current
+          season.
+        </p>
+        <p>
+          <strong>Notes</strong> opens two futures. Tap a square to change a pitch. Try adding D5 on step
+          3 of the opening song, then try step 6 instead. The chart checks up to 512 seasons for exact
+          returns.
+        </p>
+        <p>
+          <strong>Keep</strong> saves two generations in a tree ring. Orpheus reads the inner beads to
+          bring this tree back. Nereid and Amphion read the outer diamonds to play its child. Choose
+          <strong>Read art</strong> for a clear, upright print, screenshot or clip.
+        </p>
+        <div class="row">
+          <button id="reset">Restore opening</button><button id="inspect">Explore notes</button>
+        </div>
+      </section>
+      <section id="editor" hidden>
+        <div id="pair">
+          <figure>
+            <canvas id="before"></canvas>
+            <figcaption id="old"></figcaption>
+          </figure>
+          <figure>
+            <canvas id="after"></canvas>
+            <figcaption id="new"></figcaption>
+          </figure>
+        </div>
+        <p id="finding" role="status"></p>
+        <div class="row">
+          <button id="prev" aria-label="Earlier steps">←</button><span id="page"></span
+          ><button id="more" aria-label="Later steps">→</button><button id="hear">Listen</button>
+        </div>
+        <div id="grid" aria-label="Choose notes"></div>
+        <div class="row">
+          <button id="third">Try D5 at 3</button><button id="sixth">Try D5 at 6</button
+          ><button id="revert">Revert</button>
+        </div>
+        <div class="row" id="actions">
+          <button id="atlas">Map</button><button id="jump">Jump to cycle</button
+          ><button class="gold" id="grow">Plant this song</button>
+        </div>
+      </section>
+      <section id="orbit" hidden>
+        <canvas
+          id="chart"
+          width="1200"
+          height="1200"
+          aria-label="Portraits in chronological order around the first tree in the cycle"
+        ></canvas>
+        <p id="legend"></p>
+        <div class="row">
+          <button id="back">Back to notes</button><button class="gold" id="visit">Plant season</button>
+        </div>
+      </section>
+      <section id="files" hidden>
+        <p>
+          The tree ring carries both songs. Open the PNG in Orpheus to regrow this tree, or in Nereid to
+          hear its offspring.
+        </p>
+        <a class="gold" id="picture">Tree ring · PNG</a>
+        <a id="html">Living orchard · HTML</a>
+        <button id="render-map">Make cycle map</button><a hidden id="poster">Cycle map · PNG</a>
+        <a id="heard">This season · MIDI</a>
+        <a id="child">Next season · MIDI</a>
+      </section>
+    </dialog>
+    <script type="application/json" id="orpheus-seed">
+      SEED_JSON
+    </script>
+    <script>
+      // ENGINE
+      // SOUND
+      // PLAYER
+    </script>
+  </body>
+</html>

@@ -1,5 +1,7 @@
 import { motionProbe } from './motion.js'
 export const fixtures = {
+  orpheus:
+    'click #next\nexpect #era | SEASON\nclick #undo\nexpect #hint | Restored season\nclick #edit\nexpect #page | Steps\nclick #third\nclick #grow\nexpect #hint | Planted',
   nereid:
     'click #print\nequals #print | Swim\nexpect #hint | × 4\nclick #print\nexpect #hint | Draw through\nexpect #stats | 8 koi',
   amphion:

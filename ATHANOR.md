@@ -69,7 +69,7 @@ Choose **Play Monsoon** to open a fresh preview from the Forge. Tap the landscap
 
 **Run details** tracks elapsed time since submission, first model text, the draft, first preview launch, first passing suite and acceptance when those happen. An edit session is a group of changes to the source editor separated by less than five seconds. The journal also counts preview launches, check runs and failures. Every fork has its own journal. Time away from the tab counts as elapsed time. None of these numbers measures the quality of an idea or the time you spent thinking before submission. No telemetry leaves the browser.
 
-**Portable edition** — Run `npm run portable` to build dist/Athanor.html, dist/Monsoon.html, dist/Aurelia.html, dist/Red-Thread.html, dist/Vesper.html, dist/All-Is.html, dist/Physis.html, dist/Physis-Vesper.html, dist/Amphion.html, dist/Physis-Amphion.html, dist/Nereid.html, dist/Nereid-Amphion.html and dist/Physis-Nereid.html, plus MIDI scores, executable scores and vector illustrations. The first file includes the editor, examples, retrieval model, checks and history. For Qwen generation, use the server edition. Storage for a local file varies by browser. Download versions you want to keep. If opening a local file is disabled, serve the dist folder with a local static server. The offline edition's settings and runs are independent of the hosted app.
+**Portable edition** — Run `npm run portable` to build dist/Athanor.html, dist/Monsoon.html, dist/Aurelia.html, dist/Red-Thread.html, dist/Vesper.html, dist/All-Is.html, dist/Physis.html, dist/Physis-Vesper.html, dist/Amphion.html, dist/Physis-Amphion.html, dist/Nereid.html, dist/Nereid-Amphion.html, dist/Physis-Nereid.html and the Orpheus editions below, plus MIDI scores, executable scores and vector illustrations. The first file includes the editor, examples, retrieval model, checks and history. For Qwen generation, use the server edition. Storage for a local file varies by browser. Download versions you want to keep. If opening a local file is disabled, serve the dist folder with a local static server. The offline edition's settings and runs are independent of the hosted app.
 
 Run `python test/monsoon.py` against the running app. Run `python test/portable.py` after the portable build. The latter uses a temporary static server. Both tests deliberately introduce a JavaScript exception into a test fork to verify that an otherwise passing page surfaces the error.
 
@@ -94,6 +94,7 @@ python test/vesper.py
 python test/physis.py
 python test/amphion.py
 python test/nereid.py
+python test/orpheus.py
 python test/move.py
 python test/portable.py
 python test/repair.py
@@ -185,4 +186,27 @@ npm run portable
 python scripts/nereid.py
 python scripts/tide-loop.py
 NEREID_FILM=dist/Nereid.mp4 python test/nereid.py
+```
+
+## Orpheus
+
+Open **Orpheus** in the Forge or open `dist/Orpheus.html` in a browser. Turn on **Sound** for a performance from the first note. Each tree takes 16 seconds. The next tree grows from its parent's music. The sky shows a mature tree when you first arrive. A preference for reduced motion pauses automatic growth.
+
+- **Play** and **Pause** control the succession of trees. **Next** plants the next season immediately. **Undo** holds the last 32 seasons and edits in memory. The help menu restores the opening song.
+- Draw a stroke through the sky to start your own lineage. Physis turns the stroke into music. Orpheus uses its first 48 steps as the seed. Tap near a blossom to strike a bell.
+- **Notes** compares the current song to an editable copy. The four pages each show 12 steps. Tap squares to toggle notes or use the keyboard. **Listen** plays the current page. Changes stay in the editor until you plant or jump. The two D5 shortcuts each start from the unedited song.
+- **Map** shows the first cycle the selected song reaches. Read clockwise from the top. Choose a tree around the rim, then plant it to start there. Long cycles show up to 32 evenly spaced portraits. **Jump to cycle** plants the first repeating season. If the search reaches 512 seasons without a repeat, you can still plant the edited song.
+- **Keep** in the portable instrument offers a living HTML copy, the two individual 16-second MIDI scores, a tree ring and a map. In Athanor it offers an editable fork, the files and translations. The parent is preserved in History when you translate.
+- **Read art** accepts the same local files as Nereid. An intact Orpheus print starts a fresh lineage with the original 48 steps. The center of a cycle map starts with the first tree on that cycle. If only the outer ring survives, that song grows the child instead. The print carries the music. Keep the HTML to retain the season number.
+
+To try the entire circuit, draw a tree in **Physis**, choose **Keep → Grow in Orpheus**, then **Keep → Tree ring PNG**. In **Nereid** use **Read art** with the PNG and choose **Keep → Grow in Orpheus**. Compare this song with the first tree's Next MIDI file. You can take the same route through an Amphion rose or start from the threads of Vesper.
+
+The portable build includes `Physis-Orpheus.html`, `Orpheus-Nereid.html` and `Orpheus-Amphion.html`. The first starts with the founding tree's music. The others play the first Orpheus tree's offspring. To regenerate the short film, the cycle map and Saturn's Return, run these commands. The optional browser test needs the server on port 3000. The capture scripts use Python Playwright with Chromium and ffmpeg.
+
+```sh
+npm run portable
+python scripts/orpheus.py
+python scripts/atlas.py
+python scripts/saturn.py
+ORPHEUS_FILM=dist/Orpheus.mp4 python test/orpheus.py
 ```
