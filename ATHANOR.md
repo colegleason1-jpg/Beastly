@@ -69,7 +69,7 @@ Choose **Play Monsoon** to open a fresh preview from the Forge. Tap the landscap
 
 **Run details** tracks elapsed time since submission, first model text, the draft, first preview launch, first passing suite and acceptance when those happen. An edit session is a group of changes to the source editor separated by less than five seconds. The journal also counts preview launches, check runs and failures. Every fork has its own journal. Time away from the tab counts as elapsed time. None of these numbers measures the quality of an idea or the time you spent thinking before submission. No telemetry leaves the browser.
 
-**Portable edition** — Run `npm run portable` to build dist/Athanor.html, dist/Monsoon.html, dist/Aurelia.html, dist/Red-Thread.html, dist/Vesper.html, dist/All-Is.html, dist/Physis.html, dist/Physis-Vesper.html, dist/Amphion.html and dist/Physis-Amphion.html, plus MIDI scores, executable scores and vector illustrations. The first file includes the editor, examples, retrieval model, checks and history. For Qwen generation, use the server edition. Storage for a local file varies by browser. Download versions you want to keep. If opening a local file is disabled, serve the dist folder with a local static server. The offline edition's settings and runs are independent of the hosted app.
+**Portable edition** — Run `npm run portable` to build dist/Athanor.html, dist/Monsoon.html, dist/Aurelia.html, dist/Red-Thread.html, dist/Vesper.html, dist/All-Is.html, dist/Physis.html, dist/Physis-Vesper.html, dist/Amphion.html, dist/Physis-Amphion.html, dist/Nereid.html, dist/Nereid-Amphion.html and dist/Physis-Nereid.html, plus MIDI scores, executable scores and vector illustrations. The first file includes the editor, examples, retrieval model, checks and history. For Qwen generation, use the server edition. Storage for a local file varies by browser. Download versions you want to keep. If opening a local file is disabled, serve the dist folder with a local static server. The offline edition's settings and runs are independent of the hosted app.
 
 Run `python test/monsoon.py` against the running app. Run `python test/portable.py` after the portable build. The latter uses a temporary static server. Both tests deliberately introduce a JavaScript exception into a test fork to verify that an otherwise passing page surfaces the error.
 
@@ -93,6 +93,7 @@ python test/motion.py
 python test/vesper.py
 python test/physis.py
 python test/amphion.py
+python test/nereid.py
 python test/move.py
 python test/portable.py
 python test/repair.py
@@ -138,10 +139,10 @@ Start **Amphion** from the Forge or choose **Keep → Build city** in a Physis o
 
 - **City** · Each tower has a pitch. Tap to ring it, or drag from one to another to connect them. The duration of a new stroke sets the number of bays. An existing connection is selected when retraced. Choose a bridge on the map or in the menu. Plus and minus change its delay by one step. The bin removes it. Undo keeps the last 32 edits. Edits restart the bells.
 - **Walk** · Follow a note through a perspective arcade. One bay takes one step. Time runs at a quarter of the usual three steps per second. The camera chooses a different exit on successive visits to a fork. All outgoing notes still play. A dead end stops the walk. Tap to pause, then tap the passage to advance manually. Press Play to resume. Reduced motion starts paused.
-- **Rose** · Turn on sound and tap one of the small outer petals to isolate a step. Alternatively focus the rose and use the left and right arrow keys. Each pair of opposite circles shows eight steps. One row of the outer border stores the outgoing paths of one tower. **Read SVG** restores timing, connections and the starting bell from an original Amphion SVG. Use the exported file. Screenshots, photos, SVG optimizers and recoloring can break the reader. Full HTML retains additional Vesper curves.
+- **Rose** · Turn on sound and tap one of the small outer petals to isolate a step. Alternatively focus the rose and use the left and right arrow keys. Each pair of opposite circles shows eight steps. One row of the outer border stores the outgoing paths of one tower. **Read art** restores timing, connections and the starting bell from an original Amphion SVG or a clear picture of either print. See Nereid for the limits of the reader. Full HTML retains additional Vesper curves.
 - **Code** · Change the number of bays and watch the routes in the program change. Choose Keep for the JavaScript module, SVG, MIDI or a living HTML copy. In Athanor, save the city fork before using Download. In the standalone instrument, Keep opens the file menu directly.
 
-To draw the window outside Athanor, run this in the folder containing the exported module with Node 24.2 or newer. Change the last number of a bridge in the module to any integer from 1 to 12, run it again and open the result in **Rose → Read SVG**.
+To draw the window outside Athanor, run this in the folder containing the exported module with Node 24.2 or newer. Change the last number of a bridge in the module to any integer from 1 to 12, run it again and open the result in **Rose → Read art**.
 
 ```sh
 node Amphion.mjs > Rose.svg
@@ -164,4 +165,24 @@ Edit `instruments/amphion.html`, `instruments/amphion-art.js`, `instruments/amph
 npm run portable
 python scripts/correspondence.py
 python scripts/amphion.py
+```
+
+## Nereid
+
+Start **Nereid** in the Forge or open `dist/Nereid.html` directly. The instrument works offline. Sound starts muted. Reduced motion starts paused.
+
+1. Turn on **Sound**. Tap a koi to play one bell. Hold your finger down to still the pond and draw through two or more fish. On release they repeat the phrase. The first crossing of each fish counts. Slower crossings give longer delays. The final connection returns to the first fish at the average pace of the gesture.
+2. Open **Scales**. Tap a fish or select a source and a destination with the two menus. The circles highlight the selected pair on the rim and on its fish. Use the slider to set the delay in thirds of a second. Zero removes that connection. Choose another destination to add a second voice. The help menu can make the selected source the starting bell, or restore the opening composition. Undo holds 48 edits.
+3. Choose **Swim** to return to the pond. **Keep** offers a print, MIDI and a playable version. In Athanor, save a fork to download its HTML. In the standalone instrument, download it directly. In a live preview of Physis, Vesper or Amphion, **Keep → Open in Nereid** saves the source and starts a new pond. A pond can become a Vesper garden or an Amphion city.
+4. Open **Read art** in Nereid or **Rose → Read art** in Amphion. Try `Under-the-Lilies.png` or the film itself. If the reader recognizes the print, it replaces the current score. Undo takes you back.
+
+The reader runs locally. It accepts an original Amphion SVG up to 1 MB, a PNG or JPEG up to 16 MB, or a browser-decodable MP4, MOV or WebM up to 64 MB. Keep the circle upright and in frame. Use a clear view of the print on the Scales or Rose screen. The free-swimming fish move outside their reading positions. Video sampling tries up to nine stills, starting at the midpoint. For a missed clip, save a still with a clear rim and try that. Tilted photos, altered colors and severe compression can prevent recovery. The picture remembers the starting bell, connections and timing. Save the HTML fork to preserve drawn curves as well.
+
+Change the geometry in `web/nereid-art.js`, the reader in `web/tide.js`, and the instrument in `instruments/nereid.html` and `instruments/nereid-player.js`. Rebuild both instruments with `npm run portable`. Reproduce the gallery pieces and test the film with Python Playwright, Chromium, ffmpeg and the running app.
+
+```sh
+npm run portable
+python scripts/nereid.py
+python scripts/tide-loop.py
+NEREID_FILM=dist/Nereid.mp4 python test/nereid.py
 ```

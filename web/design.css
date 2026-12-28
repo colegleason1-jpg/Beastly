@@ -1071,13 +1071,16 @@ main:has(.expanded) {
 .shortcuts {
   white-space: nowrap;
 }
+#nereid {
+  color: #85e5d8;
+}
 #amphion {
   color: #a9dcff;
 }
+.shortcuts a span {
+  display: none;
+}
 @media (min-width: 701px) and (max-width: 960px) {
-  .shortcuts a span {
-    display: none;
-  }
   .shortcuts button.link i {
     display: none;
   }
@@ -1091,15 +1094,19 @@ main:has(.expanded) {
     min-height: 36px;
   }
 }
-@media (max-width: 380px) {
+@media (max-width: 470px) {
   .shortcuts {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 2px 8px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px 1px;
   }
   .shortcuts button.link {
     font-size: 12px;
     min-height: 30px;
+  }
+  .shortcuts a.link {
+    display: flex;
+    justify-content: center;
   }
   .shortcuts button.link i {
     display: block;

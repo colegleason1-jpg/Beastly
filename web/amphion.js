@@ -50,6 +50,10 @@ export function readRose(text) {
     text.matchAll(/<path d="M0 -10L9 0 0 10 -9 0Z" [^<>]*?fill="(#[0-9a-f]{6})"/g),
     (m) => m[1],
   )
+  return scoreFromStones(stones)
+}
+
+export function scoreFromStones(stones) {
   if (stones.length !== 144) return
   const start = stones.indexOf('#ffffed') / 18,
     edges = []

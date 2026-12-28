@@ -24,7 +24,9 @@ export const opening = readScore({
 })
 export const amphion = read('instruments/amphion.html')
   .replace(/\s*SCORE_JSON\s*/, () => JSON.stringify(opening))
-  .replace('// ENGINE', () => ['web/score.js', 'web/amphion.js', 'web/midi.js'].map(inline).join('\n'))
+  .replace('// ENGINE', () =>
+    ['web/score.js', 'web/amphion.js', 'web/tide.js', 'web/midi.js'].map(inline).join('\n'),
+  )
   .replace('// SOUND', () => synth)
   .replace('// ART', () => inline('instruments/amphion-art.js'))
   .replace('// PLAYER', () => inline('instruments/amphion-player.js'))
