@@ -461,9 +461,15 @@ $('art').onchange = async (e) => {
   const file = e.target.files[0]
   if (!file) return
   e.target.value = ''
-  const imported = file.size <= 1000000 && readRose(await file.text().catch(() => ''))
+  const before = score
+  $('read').disabled = true
+  $('hint').textContent = 'Looking for the circle…'
+  const art = await readArtwork(file).catch(() => undefined)
+  $('read').disabled = false
+  if (before !== score) return
+  const imported = art?.score
   if (!imported) {
-    $('hint').textContent = 'Use an intact Amphion SVG under 1 MB.'
+    $('hint').textContent = 'Choose an upright rose or koi print with a clear rim.'
     return
   }
   mode = 'map'
@@ -471,5 +477,10 @@ $('art').onchange = async (e) => {
     score = imported
     selected = 0
   })
-  $('hint').textContent = 'Read the city from 144 stones. Undo to return.'
+  $('hint').textContent =
+    art.second !== undefined
+      ? 'Found the city at ' + art.second.toFixed(1) + ' s.'
+      : art.repaired
+        ? 'Recovered ' + art.repaired + ' stones from the scales.'
+        : 'Read the city from 144 stones. Undo to return.'
 }

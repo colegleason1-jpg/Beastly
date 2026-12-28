@@ -1,5 +1,7 @@
 import { motionProbe } from './motion.js'
 export const fixtures = {
+  nereid:
+    'click #print\nequals #print | Swim\nexpect #hint | × 4\nclick #print\nexpect #hint | Draw through\nexpect #stats | 8 koi',
   amphion:
     'click #reset\nclick #rose\nexpect #rose-view title | Amphion\nclick #code\nexpect #program | export function play\nclick #map\nexpect #stats | BELLS',
   physis:

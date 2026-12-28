@@ -267,7 +267,8 @@ function plant(x){
  $('#count').textContent=trees.length
  $('#hint').textContent=still?'Every storm leaves a new canopy':'The storm scatters the fireflies. Watch them synchronize.'
  ring(floor(xx*12))
- paint(t)
+ // A check can plant while the preview still has zero area. size() paints queued trees.
+ if(world)paint(t)
 }
 function frame(t){
  if(!world||t-last<(still?300:32)){requestAnimationFrame(frame);return}

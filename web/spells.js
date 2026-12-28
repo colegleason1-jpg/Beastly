@@ -64,6 +64,13 @@ export const spells = [
     'amphion music architecture bell towers bridges arcade city walk stained glass rose code program',
   ],
   [
+    'Nereid',
+    'Teach eight koi a melody with one gesture.',
+    'Draw a path between fish in a moonlit pond. Let the fish repeat my rhythm, then store the score in a picture I can play again.',
+    'nereid',
+    'nereid koi fish pond water lilies scales melody gesture musical print picture memory',
+  ],
+  [
     'Circuit notebook',
     'Trace a fault through a board.',
     'Create a notebook for recording measurements on an unpowered board. Link each suspect component to its evidence and flag missing readings.',

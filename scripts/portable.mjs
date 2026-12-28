@@ -1,4 +1,6 @@
 // Both builds embed all fonts, illustrations, examples and scripts. Only the Worker can call cloud AI.
+import { nereid, openingTide } from './nereid.mjs'
+import { pondCopy } from '../web/tide.js'
 import { amphion, opening } from './amphion.mjs'
 import { cityCopy, cityProgram, glassOf } from '../web/amphion.js'
 import { documentSource } from './physis.mjs'
@@ -13,6 +15,7 @@ const read = (path) => readFileSync(path, 'utf8')
 const uri = (name, type) => 'data:' + type + ';base64,' + readFileSync(name).toString('base64')
 writeFileSync('web/spells/physis.html', documentSource)
 writeFileSync('web/spells/amphion.html', amphion)
+writeFileSync('web/spells/nereid.html', nereid)
 const kit = { icons: {}, examples: {} }
 for (const { id } of spells) if (id) kit.examples[id] = read('web/spells/' + id + '.html')
 for (const name of 'arrow-up arrow-right arrow-left book-open history settings flame plus chevron-down code-xml hammer git-branch orbit x zap loader scroll-text play trash-2 download copy'.split(
@@ -82,6 +85,12 @@ writeFileSync('dist/Monsoon.html', kit.examples.monsoon)
 writeFileSync('dist/Physis.html', kit.examples.physis)
 const tree = grow(founder)
 const song = bloomScore(tree)
+writeFileSync('dist/Nereid.html', nereid)
+writeFileSync('dist/Nereid.mid', midi(phrase(openingTide)))
+writeFileSync('dist/Nereid-Amphion.html', cityCopy(amphion, openingTide))
+writeFileSync('dist/Nereid.mjs', cityProgram(openingTide))
+writeFileSync('dist/Nereid-Rose.svg', glassOf(openingTide))
+writeFileSync('dist/Physis-Nereid.html', pondCopy(nereid, song))
 writeFileSync('dist/Amphion.html', amphion)
 writeFileSync('dist/Amphion.mjs', cityProgram(opening))
 writeFileSync('dist/Amphion.mid', midi(phrase(opening)))

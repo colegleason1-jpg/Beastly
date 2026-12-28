@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Nereid · A pond that remembers</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --shell: #fff3d3;
+        --gold: #ffcf85;
+        --faint: #97c9c2;
+        --rule: #b6dfcf35;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        background: #031522;
+        color: var(--shell);
+        height: 100vh;
+        height: 100dvh;
+        min-height: 360px;
+        font:
+          14px/1.38 system-ui,
+          sans-serif;
+      }
+      header,
+      footer {
+        padding: 12px max(14px, 3vw);
+        background: linear-gradient(110deg, #071b2b, #072831 70%, #071b2b);
+      }
+      header,
+      nav,
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      header {
+        border-bottom: 1px solid var(--rule);
+        padding-top: max(12px, env(safe-area-inset-top));
+      }
+      footer {
+        border-top: 1px solid var(--rule);
+        text-align: center;
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        font:
+          normal 34px/1 Georgia,
+          serif;
+        letter-spacing: -1.1px;
+      }
+      h1 {
+        margin-right: auto;
+      }
+      #stats {
+        display: block;
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        color: var(--faint);
+        margin-top: 3px;
+      }
+      button,
+      a,
+      select {
+        font: inherit;
+        font-weight: 550;
+        border-radius: 24px;
+        color: var(--shell);
+        padding: 0 15px;
+        height: 41px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        background: #0b3440;
+        border: 1px solid var(--rule);
+        cursor: pointer;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      button:hover:not(:disabled),
+      a:hover,
+      select:hover {
+        border-color: var(--gold);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      select:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 2px;
+      }
+      button[aria-pressed='true'] {
+        color: #9ffff0;
+        background: #0c474f;
+        border-color: #72dfc2;
+      }
+      #keep,
+      #png {
+        background: var(--gold);
+        color: #182022;
+      }
+      #help,
+      #close,
+      #run {
+        width: 41px;
+        padding: 0;
+      }
+      #help,
+      #close {
+        font: italic 20px Georgia;
+      }
+      svg {
+        width: 19px;
+        height: 19px;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.8;
+        fill: none;
+      }
+      #field {
+        flex: 1;
+        min-height: 110px;
+        position: relative;
+        overflow: hidden;
+      }
+      #pond {
+        display: block;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        cursor: crosshair;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #hint {
+        font-size: 14px;
+        min-height: 20px;
+        color: #c8e2d8;
+        margin: 0 auto 10px;
+        text-wrap: balance;
+      }
+      nav,
+      .row {
+        justify-content: center;
+      }
+      #edit {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        justify-content: center;
+        padding: 0 0 10px;
+      }
+      select {
+        padding: 0 7px;
+        height: 34px;
+        font-size: 13px;
+      }
+      input[type='range'] {
+        width: clamp(75px, 18vw, 190px);
+        accent-color: var(--gold);
+        margin: 0;
+      }
+      output {
+        color: var(--gold);
+        min-width: 46px;
+        font-variant-numeric: tabular-nums;
+      }
+      #pair {
+        display: inline-flex;
+        gap: 4px;
+      }
+      i {
+        display: inline-block;
+        width: 13px;
+        height: 13px;
+        border: 1px solid var(--gold);
+        border-radius: 50%;
+      }
+      dialog {
+        border: 1px solid #57887e;
+        background: #092632;
+        color: var(--shell);
+        width: min(92vw, 425px);
+        padding: 22px;
+        border-radius: 20px;
+      }
+      dialog::backdrop {
+        background: #010f1dd9;
+      }
+      dialog h2 {
+        font-size: 26px;
+        margin-right: auto;
+      }
+      dialog p {
+        margin: 14px 0;
+        line-height: 1.55;
+        color: #c8e2d8;
+      }
+      dialog b {
+        color: var(--gold);
+      }
+      #files a {
+        display: flex;
+        margin-top: 10px;
+      }
+      @media (max-width: 540px), (max-height: 580px) {
+        header,
+        footer {
+          padding: 9px 10px;
+        }
+        h1 {
+          font-size: 29px;
+        }
+        button,
+        a,
+        select,
+        output {
+          font-size: 13px;
+        }
+        button {
+          padding: 0 12px;
+        }
+        #hint {
+          font-size: 12px;
+          margin-bottom: 5px;
+          min-height: 17px;
+        }
+        nav,
+        header,
+        #edit {
+          gap: 6px;
+        }
+        #stats {
+          font-size: 10px;
+        }
+      }
+      @media (max-width: 370px) {
+        button {
+          padding: 0 9px;
+        }
+        #waves {
+          display: none;
+        }
+        nav {
+          gap: 4px;
+        }
+        select {
+          padding: 0 2px;
+        }
+      }
+      @media (max-height: 430px) {
+        #stats {
+          display: none;
+        }
+        header,
+        footer {
+          padding: 4px 8px;
+        }
+        #hint {
+          margin-bottom: 2px;
+        }
+        #edit {
+          padding-bottom: 4px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div style="margin-right: auto">
+        <h1>Nereid</h1>
+        <span id="stats"></span>
+      </div>
+      <button id="help" aria-label="How to play">?</button>
+      <button id="sound" aria-pressed="false">
+        <svg id="waves" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4" /></svg
+        ><span id="audio-label">Sound</span>
+      </button>
+      <button id="keep">Keep</button>
+    </header>
+    <main id="field">
+      <canvas
+        id="pond"
+        aria-label="Eight musical koi. Drag through two or more fish to teach a loop, or use Scales to edit each note."
+      ></canvas>
+    </main>
+    <footer>
+      <p role="status" id="hint"></p>
+      <div id="edit" hidden>
+        <select id="from" aria-label="From fish"></select
+        >→<select id="to" aria-label="To fish"></select>
+        <span id="pair" aria-hidden="true"><i></i><i></i></span>
+        <input
+          type="range"
+          aria-label="Delay in ticks, zero removes the link"
+          min="0"
+          max="12"
+          step="1"
+          id="delay"
+        />
+        <output id="ticks" for="delay"></output>
+      </div>
+      <nav aria-label="Pond">
+        <button id="run"></button>
+        <button id="undo">Undo</button>
+        <button id="print" aria-pressed="false">Scales</button>
+        <button id="read">Read art</button
+        ><input id="art" type="file" accept=".svg,.png,.jpg,.jpeg,.mp4,.webm,.mov" hidden />
+      </nav>
+    </footer>
+    <dialog id="guide" aria-labelledby="heading">
+      <div class="row">
+        <h2 id="heading">A pond that remembers</h2>
+        <button id="close" aria-label="Close">×</button>
+      </div>
+      <section id="about">
+        <p>
+          Turn on <b>Sound</b>. Tap a koi to play its bell. Draw through several koi in one stroke to
+          replace the song. The fish hold still as you draw. Linger between fish for longer rests.
+        </p>
+        <p>
+          In <b>Scales</b>, choose a fish and its next bell. Slide to set the delay in thirds of a
+          second. Zero severs the link. A fish can call several others at once, or even call itself.
+        </p>
+        <p>
+          Read each sector clockwise from the violet or white stone. White leads the song. The eight
+          pairs follow the menu order. Indigo is 0, jade 1, coral 2 and yellow 3. Multiply the first
+          stone by four and add the second. The last stone checks the sum.
+        </p>
+        <p>
+          <b>Keep</b> saves the song as a picture. <b>Read art</b> listens to an upright PNG or JPEG of
+          the print or an Amphion rose, including its original SVG. It can also sample a short video of a
+          print. Keep the whole circle in view. Each koi carries a copy of the stones across the pond.
+        </p>
+        <div class="row">
+          <button id="reset">Restore opening</button><button id="lead">Lead with D3</button>
+        </div>
+      </section>
+      <section id="files" hidden>
+        <p>Take the picture with you. Open it in Nereid or Amphion to hear the music again.</p>
+        <a id="png">Tide print · PNG</a><a id="html">Playable pond · HTML</a
+        ><a id="midi">Music · MIDI</a>
+      </section>
+    </dialog>
+    <script type="application/json" id="nereid-score">
+      SCORE_JSON
+    </script>
+    <script>
+      // ENGINE
+      // SOUND
+      // ART
+      // PLAYER
+    </script>
+  </body>
+</html>
