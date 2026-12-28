@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover" />
+    <title>Amphion · The city of bells</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --night: #0b1229;
+        --line: #f1d5a94d;
+        --gold: #ffda91;
+        --cream: #fff4d2;
+        --header: 86px;
+        --dock: 146px;
+      }
+      body {
+        margin: 0;
+        background: var(--night);
+        color: var(--cream);
+        overflow: hidden;
+        font:
+          14px system-ui,
+          sans-serif;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      header,
+      footer,
+      nav,
+      .row,
+      .tuner,
+      .tools {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      header,
+      footer {
+        position: absolute;
+        left: 0;
+        right: 0;
+      }
+      header {
+        top: 0;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 20px 3.1vw;
+        background: linear-gradient(#0a10257d, transparent);
+        pointer-events: none;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        font:
+          normal 32px/0.98 Georgia,
+          'Times New Roman',
+          serif;
+        letter-spacing: -0.04em;
+      }
+      h1 {
+        font-size: clamp(33px, 4.5vw, 54px);
+        text-shadow: 0 1px 10px #091330;
+      }
+      #stats {
+        display: block;
+        color: var(--gold);
+        font-weight: 600;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        margin-top: 7px;
+        text-shadow: 0 1px 7px #131433;
+      }
+      #field {
+        position: absolute;
+        inset: 0 0 var(--dock);
+      }
+      canvas {
+        display: block;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        cursor: pointer;
+      }
+      button,
+      a,
+      select {
+        color: inherit;
+        cursor: pointer;
+        font:
+          600 13px/1 system-ui,
+          sans-serif;
+        text-align: center;
+        text-align-last: center;
+        min-height: 40px;
+        background: transparent;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 0 15px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: auto;
+        text-decoration: none;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      select:focus-visible {
+        outline: 2px solid #83f9ed;
+        outline-offset: 1px;
+      }
+      button:disabled {
+        opacity: 0.38;
+        cursor: auto;
+      }
+      button:hover:enabled,
+      a:hover {
+        background: #faf2cd1c;
+      }
+      .tools button {
+        background: #1219377d;
+      }
+      .circle {
+        width: 40px;
+        padding: 0;
+        flex-shrink: 0;
+      }
+      #help {
+        font: italic 23px Georgia;
+      }
+      #keep,
+      #sound[aria-pressed='true'],
+      nav [aria-pressed='true'],
+      dialog a {
+        color: #19152a;
+        background: var(--gold);
+        border-color: var(--gold);
+      }
+      #keep:hover,
+      nav button[aria-pressed='true']:hover {
+        background: #fff1bf;
+      }
+      .icon {
+        width: 19px;
+        height: 19px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.65;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      footer {
+        bottom: 0;
+        flex-direction: column;
+        justify-content: center;
+        height: var(--dock);
+        background: linear-gradient(#0b1a31, #080f24);
+        border-top: 1px solid #deb7776b;
+        padding: 7px 8px max(9px, env(safe-area-inset-bottom));
+      }
+      nav {
+        gap: 3px;
+        padding: 3px;
+        background: #070d20;
+        border: 1px solid #f9d29445;
+        border-radius: 40px;
+      }
+      nav button {
+        border: none;
+        min-height: 34px;
+      }
+      .tuner {
+        gap: 8px;
+      }
+      select {
+        background: var(--night);
+        padding: 0 10px;
+        text-align: center;
+      }
+      #stepper {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        border: 1px solid var(--line);
+        border-radius: 40px;
+      }
+      #stepper button {
+        font-size: 19px;
+        font-weight: 400;
+        border: none;
+        min-height: 38px;
+      }
+      #bays {
+        font-size: 13px;
+        font-weight: 600;
+        min-width: 50px;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+        color: var(--gold);
+      }
+      #hint {
+        color: #f7dcb1;
+        font:
+          italic 16px/1.15 Georgia,
+          serif;
+        text-align: center;
+      }
+      #rose-view,
+      #code-view {
+        position: absolute;
+        inset: calc(var(--header) + 8px) 0 0;
+        overflow: auto;
+      }
+      #rose-view {
+        display: grid;
+        place-items: center;
+        background: radial-gradient(ellipse at center, #1d354e, transparent 70%);
+      }
+      #rose-view svg {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        inset: 0;
+        padding: 6px;
+      }
+      #code-view {
+        padding: 6px 4vw 15px;
+        max-width: 820px;
+        margin: auto;
+        user-select: text;
+        -webkit-user-select: text;
+      }
+      pre {
+        border-radius: 12px;
+        padding: 18px;
+        overflow: auto;
+        background: #050b1b;
+        color: #a2e5d3;
+        font:
+          13px/1.55 ui-monospace,
+          monospace;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        margin: 12px 0 0;
+      }
+      #source-note {
+        line-height: 1.5;
+        color: var(--gold);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      dialog {
+        border: 1px solid #f6c96c70;
+        border-radius: 17px;
+        background: #111934;
+        color: var(--cream);
+        padding: 24px;
+        max-width: min(430px, 93vw);
+        max-height: 92vh;
+        box-shadow: 0 24px 108px #05091ae6;
+      }
+      dialog::backdrop {
+        background: #070b1ec4;
+      }
+      dialog .row {
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      dialog p {
+        line-height: 1.52;
+        margin: 16px 0;
+      }
+      dialog strong {
+        color: var(--gold);
+      }
+      @media (min-width: 960px) {
+        :root {
+          --header: 100px;
+          --dock: 98px;
+        }
+        footer {
+          flex-direction: row;
+          flex-wrap: wrap;
+          align-content: center;
+          gap: 10px 24px;
+        }
+        #hint {
+          flex-basis: 100%;
+          order: 3;
+        }
+      }
+      @media (max-width: 540px) {
+        :root {
+          --header: 74px;
+        }
+        header {
+          padding: 15px 12px;
+        }
+        .tools {
+          gap: 5px;
+        }
+        #stats {
+          letter-spacing: 0.1em;
+          font-size: 9px;
+        }
+        .tools .circle {
+          width: 36px;
+          min-height: 36px;
+        }
+        #keep {
+          min-height: 36px;
+          padding-inline: 13px;
+        }
+        nav button {
+          padding-inline: clamp(9px, 3.6vw, 17px);
+        }
+        #hint {
+          font-size: 14px;
+        }
+        .tuner {
+          gap: 5px;
+        }
+        select {
+          max-width: 113px;
+          padding: 0 3px;
+          font-size: 12px;
+        }
+        #stepper button {
+          width: 32px;
+        }
+        .row {
+          gap: 6px;
+        }
+      }
+      @media (max-width: 365px) {
+        .tuner {
+          gap: 3px;
+        }
+        .circle {
+          width: 34px;
+          min-height: 35px;
+        }
+        #stepper button {
+          width: 28px;
+          min-height: 34px;
+        }
+        #bays {
+          min-width: 45px;
+          font-size: 12px;
+        }
+        nav button {
+          padding-inline: 9px;
+        }
+        select {
+          min-height: 36px;
+          max-width: 104px;
+        }
+        #hint {
+          font-size: 13px;
+        }
+        #stats {
+          font-size: 8px;
+        }
+      }
+      @media (max-height: 535px) {
+        :root {
+          --header: 60px;
+          --dock: 123px;
+        }
+        h1 {
+          font-size: 29px;
+        }
+        header {
+          padding: 8px 12px;
+        }
+        #stats {
+          font-size: 8px;
+          letter-spacing: 0.1em;
+          margin-top: 4px;
+        }
+        footer {
+          gap: 5px;
+          padding: 5px;
+        }
+        #hint {
+          font-size: 13px;
+        }
+        footer button,
+        select,
+        .tools button {
+          min-height: 34px;
+        }
+        #stepper button,
+        nav button {
+          min-height: 30px;
+        }
+        .circle {
+          width: 33px;
+        }
+      }
+      @media (max-height: 535px) and (min-width: 660px) {
+        :root {
+          --dock: 73px;
+        }
+        footer {
+          flex-direction: row;
+          flex-wrap: wrap;
+          align-content: center;
+          gap: 5px 14px;
+        }
+        nav button {
+          padding-inline: 9px;
+        }
+        #hint {
+          order: 3;
+          flex-basis: 100%;
+        }
+        #stepper button {
+          width: 28px;
+        }
+        .tuner {
+          gap: 4px;
+        }
+        select {
+          max-width: 109px;
+          padding-inline: 3px;
+        }
+      }
+      body:has(#walk[aria-pressed='true']) header {
+        background: linear-gradient(#0b102be0, transparent);
+      }
+      body:has(#rose[aria-pressed='true']) #help {
+        display: none;
+      }
+      @media (max-width: 380px) {
+        #read {
+          padding: 0 8px;
+          font-size: 11px;
+        }
+      }
+      [data-step] {
+        cursor: pointer;
+      }
+      [data-step].lit path,
+      [data-step]:hover path {
+        stroke: #fff6b1;
+        stroke-width: 2.5;
+      }
+      #rose-view:focus-visible {
+        outline: 1px solid var(--gold);
+        outline-offset: -4px;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="field">
+      <canvas
+        id="city"
+        aria-label="Eight bell towers. Drag between towers to build, or tap a bridge to select it."
+      ></canvas>
+      <div
+        id="rose-view"
+        hidden
+        tabindex="0"
+        aria-label="Rose. Use left and right arrow keys to hear a step."
+      ></div>
+      <section id="code-view" hidden>
+        <p id="source-note">
+          This program plays your bridges and draws the rose. Choose Keep to download it. Run with Node
+          24.
+        </p>
+        <pre id="program" tabindex="0"></pre>
+      </section>
+    </main>
+    <header>
+      <div>
+        <h1>Amphion</h1>
+        <span id="stats"></span>
+      </div>
+      <div class="tools">
+        <button class="circle" id="sound" aria-label="Sound" aria-pressed="false" title="Sound">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M3 10v4M7.5 6v12M12 3v18M16.5 8v8M21 10v4" />
+          </svg>
+        </button>
+        <button class="circle" id="help" aria-label="About Amphion">?</button>
+        <button id="read" hidden>Read SVG</button
+        ><input id="art" type="file" accept=".svg" hidden /><button id="keep">Keep</button>
+      </div>
+    </header>
+    <footer>
+      <p id="hint" role="status"></p>
+      <div class="tuner">
+        <select id="bridge" aria-label="Bridge"></select>
+        <div id="stepper">
+          <button class="circle" id="minus" aria-label="Remove one bay">−</button>
+          <output id="bays"></output>
+          <button class="circle" id="plus" aria-label="Add one bay">+</button>
+        </div>
+        <button class="circle" id="cut" aria-label="Remove bridge" title="Remove bridge">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7" />
+          </svg>
+        </button>
+        <button class="circle" id="undo" aria-label="Undo" title="Undo">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M4 11h10a6 6 0 0 1 0 12h-4M10 5l-6 6 6 6" transform="translate(0 -2)" />
+          </svg>
+        </button>
+      </div>
+      <div class="row">
+        <button class="circle" id="play" aria-label="Pause"></button>
+        <nav aria-label="Views">
+          <button id="map">City</button><button id="walk">Walk</button><button id="rose">Rose</button
+          ><button id="code">Code</button>
+        </nav>
+        <button class="circle" id="rewind" title="Restart the bells" aria-label="Restart the bells">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.8 7M4 4v6h6" /></svg>
+        </button>
+      </div>
+    </footer>
+    <dialog id="guide" aria-labelledby="heading">
+      <div class="row">
+        <h2 id="heading">The city of bells</h2>
+        <button id="close" class="circle" aria-label="Close">✕</button>
+      </div>
+      <div id="about">
+        <p>
+          In Greek myth, Amphion played the lyre and the stones of Thebes rose into walls. Here eight
+          bells build a city on the sea.
+        </p>
+        <p>
+          <strong>City</strong> · Tap a tower to ring it. Drag from one tower to another to build a
+          one-way bridge. Draw slowly for a longer passage. Pick a bridge on the map or in the menu. Each
+          bay delays the next note by one step. Two lights arriving together ring a bell once.
+        </p>
+        <p>
+          <strong>Walk</strong> · Follow one light at quarter speed. At forks, successive visits take
+          different turns. Tap the passage while paused to step forward. Pick another bridge to start
+          there.
+        </p>
+        <p>
+          <strong>Rose</strong> · Six pairs of petals read the first 48 steps from the starting bell,
+          clockwise from the top. Each outer circle has eight small petals, one per step. Each has eight
+          panes, one per pitch. The lit panes are notes. Tap a small petal to isolate its chord. You can
+          also focus the rose and use the arrow keys. The 144 rim stones store every bridge. Choose Read
+          SVG in Rose to recover a saved city from its original print. Hand-drawn path curves stay with
+          the HTML.
+        </p>
+        <p>
+          <strong>Code</strong> · The same rules power the city and an independent JavaScript program.
+          Keep it, change a bridge length in the file and run it again to print a new rose.
+        </p>
+        <button id="reset">Restore opening city</button>
+      </div>
+      <div id="files" hidden>
+        <p>Take a living city, an executable score, a vector print or the music.</p>
+        <div class="row">
+          <a id="html">City HTML</a><a id="module">Program</a><a id="svg">Rose SVG</a
+          ><a id="midi">MIDI</a>
+        </div>
+      </div>
+    </dialog>
+    <script type="application/json" id="amphion-score">
+      SCORE_JSON
+    </script>
+    <script>
+      // ENGINE
+      // SOUND
+      // ART
+      // PLAYER
+    </script>
+  </body>
+</html>

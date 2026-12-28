@@ -5,11 +5,16 @@ const index = (n) => Number.isInteger(n) && n >= 0 && n < 8
 const coordinate = (x) => Number.isFinite(x) && x >= -1 && x <= 2
 
 export function scoredCopy(html, data) {
+  const score = readScore(data)
   const begin = html.indexOf(marker)
-  if (begin < 0 || !index(data?.start) || !Array.isArray(data.edges) || data.edges.length > 64) return
-  const offset = begin + marker.length
-  const end = html.indexOf('</script>', offset)
+  if (!score || begin < 0) return
+  const end = html.indexOf('</script>', begin + marker.length)
   if (end < 0) return
+  return html.slice(0, begin + marker.length) + JSON.stringify(score) + html.slice(end)
+}
+
+export function readScore(data) {
+  if (!index(data?.start) || !Array.isArray(data.edges) || data.edges.length > 64) return
   const used = new Set(),
     edges = []
   for (const edge of data.edges) {
@@ -26,5 +31,5 @@ export function scoredCopy(html, data) {
     }
     edges.push([from, to, ticks, path])
   }
-  return html.slice(0, offset) + JSON.stringify({ start: data.start, edges }) + html.slice(end)
+  return { start: data.start, edges }
 }

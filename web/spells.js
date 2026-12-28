@@ -57,6 +57,13 @@ export const spells = [
     'physis stroke gesture drawing growth inheritance generation roots branches water sunlight lineage botanical music singing',
   ],
   [
+    'Amphion',
+    'Walk through a city built from a musical score.',
+    'Build a city of eight bell towers. Turn delays into arched bridges. Let me walk a note to its destination and export the city as an executable program and a stained-glass rose.',
+    'amphion',
+    'amphion music architecture bell towers bridges arcade city walk stained glass rose code program',
+  ],
+  [
     'Circuit notebook',
     'Trace a fault through a board.',
     'Create a notebook for recording measurements on an unpowered board. Link each suspect component to its evidence and flag missing readings.',

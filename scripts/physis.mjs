@@ -14,7 +14,7 @@ function excerpt(begin, end) {
   if (from < 0 || to < 0) throw Error('Missing Vesper synth source at ' + begin)
   return vesper.slice(from, to)
 }
-const synth =
+export const synth =
   excerpt('function sequencer()', 'let machine') +
   excerpt('const notes = [', '\n') +
   '\n' +

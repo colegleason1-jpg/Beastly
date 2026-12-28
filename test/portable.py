@@ -13,4 +13,5 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,direct
     runpy.run_path("test/thread.py")
     runpy.run_path('test/vesper.py')
     runpy.run_path('test/physis.py')
+    runpy.run_path('test/amphion.py')
     server.shutdown()

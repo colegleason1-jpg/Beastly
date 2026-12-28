@@ -1,0 +1,2315 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover" />
+    <title>Amphion · The city of bells</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --night: #0b1229;
+        --line: #f1d5a94d;
+        --gold: #ffda91;
+        --cream: #fff4d2;
+        --header: 86px;
+        --dock: 146px;
+      }
+      body {
+        margin: 0;
+        background: var(--night);
+        color: var(--cream);
+        overflow: hidden;
+        font:
+          14px system-ui,
+          sans-serif;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      header,
+      footer,
+      nav,
+      .row,
+      .tuner,
+      .tools {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      header,
+      footer {
+        position: absolute;
+        left: 0;
+        right: 0;
+      }
+      header {
+        top: 0;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 20px 3.1vw;
+        background: linear-gradient(#0a10257d, transparent);
+        pointer-events: none;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        font:
+          normal 32px/0.98 Georgia,
+          'Times New Roman',
+          serif;
+        letter-spacing: -0.04em;
+      }
+      h1 {
+        font-size: clamp(33px, 4.5vw, 54px);
+        text-shadow: 0 1px 10px #091330;
+      }
+      #stats {
+        display: block;
+        color: var(--gold);
+        font-weight: 600;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        margin-top: 7px;
+        text-shadow: 0 1px 7px #131433;
+      }
+      #field {
+        position: absolute;
+        inset: 0 0 var(--dock);
+      }
+      canvas {
+        display: block;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        cursor: pointer;
+      }
+      button,
+      a,
+      select {
+        color: inherit;
+        cursor: pointer;
+        font:
+          600 13px/1 system-ui,
+          sans-serif;
+        text-align: center;
+        text-align-last: center;
+        min-height: 40px;
+        background: transparent;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 0 15px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: auto;
+        text-decoration: none;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      select:focus-visible {
+        outline: 2px solid #83f9ed;
+        outline-offset: 1px;
+      }
+      button:disabled {
+        opacity: 0.38;
+        cursor: auto;
+      }
+      button:hover:enabled,
+      a:hover {
+        background: #faf2cd1c;
+      }
+      .tools button {
+        background: #1219377d;
+      }
+      .circle {
+        width: 40px;
+        padding: 0;
+        flex-shrink: 0;
+      }
+      #help {
+        font: italic 23px Georgia;
+      }
+      #keep,
+      #sound[aria-pressed='true'],
+      nav [aria-pressed='true'],
+      dialog a {
+        color: #19152a;
+        background: var(--gold);
+        border-color: var(--gold);
+      }
+      #keep:hover,
+      nav button[aria-pressed='true']:hover {
+        background: #fff1bf;
+      }
+      .icon {
+        width: 19px;
+        height: 19px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.65;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      footer {
+        bottom: 0;
+        flex-direction: column;
+        justify-content: center;
+        height: var(--dock);
+        background: linear-gradient(#0b1a31, #080f24);
+        border-top: 1px solid #deb7776b;
+        padding: 7px 8px max(9px, env(safe-area-inset-bottom));
+      }
+      nav {
+        gap: 3px;
+        padding: 3px;
+        background: #070d20;
+        border: 1px solid #f9d29445;
+        border-radius: 40px;
+      }
+      nav button {
+        border: none;
+        min-height: 34px;
+      }
+      .tuner {
+        gap: 8px;
+      }
+      select {
+        background: var(--night);
+        padding: 0 10px;
+        text-align: center;
+      }
+      #stepper {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        border: 1px solid var(--line);
+        border-radius: 40px;
+      }
+      #stepper button {
+        font-size: 19px;
+        font-weight: 400;
+        border: none;
+        min-height: 38px;
+      }
+      #bays {
+        font-size: 13px;
+        font-weight: 600;
+        min-width: 50px;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+        color: var(--gold);
+      }
+      #hint {
+        color: #f7dcb1;
+        font:
+          italic 16px/1.15 Georgia,
+          serif;
+        text-align: center;
+      }
+      #rose-view,
+      #code-view {
+        position: absolute;
+        inset: calc(var(--header) + 8px) 0 0;
+        overflow: auto;
+      }
+      #rose-view {
+        display: grid;
+        place-items: center;
+        background: radial-gradient(ellipse at center, #1d354e, transparent 70%);
+      }
+      #rose-view svg {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        inset: 0;
+        padding: 6px;
+      }
+      #code-view {
+        padding: 6px 4vw 15px;
+        max-width: 820px;
+        margin: auto;
+        user-select: text;
+        -webkit-user-select: text;
+      }
+      pre {
+        border-radius: 12px;
+        padding: 18px;
+        overflow: auto;
+        background: #050b1b;
+        color: #a2e5d3;
+        font:
+          13px/1.55 ui-monospace,
+          monospace;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        margin: 12px 0 0;
+      }
+      #source-note {
+        line-height: 1.5;
+        color: var(--gold);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      dialog {
+        border: 1px solid #f6c96c70;
+        border-radius: 17px;
+        background: #111934;
+        color: var(--cream);
+        padding: 24px;
+        max-width: min(430px, 93vw);
+        max-height: 92vh;
+        box-shadow: 0 24px 108px #05091ae6;
+      }
+      dialog::backdrop {
+        background: #070b1ec4;
+      }
+      dialog .row {
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      dialog p {
+        line-height: 1.52;
+        margin: 16px 0;
+      }
+      dialog strong {
+        color: var(--gold);
+      }
+      @media (min-width: 960px) {
+        :root {
+          --header: 100px;
+          --dock: 98px;
+        }
+        footer {
+          flex-direction: row;
+          flex-wrap: wrap;
+          align-content: center;
+          gap: 10px 24px;
+        }
+        #hint {
+          flex-basis: 100%;
+          order: 3;
+        }
+      }
+      @media (max-width: 540px) {
+        :root {
+          --header: 74px;
+        }
+        header {
+          padding: 15px 12px;
+        }
+        .tools {
+          gap: 5px;
+        }
+        #stats {
+          letter-spacing: 0.1em;
+          font-size: 9px;
+        }
+        .tools .circle {
+          width: 36px;
+          min-height: 36px;
+        }
+        #keep {
+          min-height: 36px;
+          padding-inline: 13px;
+        }
+        nav button {
+          padding-inline: clamp(9px, 3.6vw, 17px);
+        }
+        #hint {
+          font-size: 14px;
+        }
+        .tuner {
+          gap: 5px;
+        }
+        select {
+          max-width: 113px;
+          padding: 0 3px;
+          font-size: 12px;
+        }
+        #stepper button {
+          width: 32px;
+        }
+        .row {
+          gap: 6px;
+        }
+      }
+      @media (max-width: 365px) {
+        .tuner {
+          gap: 3px;
+        }
+        .circle {
+          width: 34px;
+          min-height: 35px;
+        }
+        #stepper button {
+          width: 28px;
+          min-height: 34px;
+        }
+        #bays {
+          min-width: 45px;
+          font-size: 12px;
+        }
+        nav button {
+          padding-inline: 9px;
+        }
+        select {
+          min-height: 36px;
+          max-width: 104px;
+        }
+        #hint {
+          font-size: 13px;
+        }
+        #stats {
+          font-size: 8px;
+        }
+      }
+      @media (max-height: 535px) {
+        :root {
+          --header: 60px;
+          --dock: 123px;
+        }
+        h1 {
+          font-size: 29px;
+        }
+        header {
+          padding: 8px 12px;
+        }
+        #stats {
+          font-size: 8px;
+          letter-spacing: 0.1em;
+          margin-top: 4px;
+        }
+        footer {
+          gap: 5px;
+          padding: 5px;
+        }
+        #hint {
+          font-size: 13px;
+        }
+        footer button,
+        select,
+        .tools button {
+          min-height: 34px;
+        }
+        #stepper button,
+        nav button {
+          min-height: 30px;
+        }
+        .circle {
+          width: 33px;
+        }
+      }
+      @media (max-height: 535px) and (min-width: 660px) {
+        :root {
+          --dock: 73px;
+        }
+        footer {
+          flex-direction: row;
+          flex-wrap: wrap;
+          align-content: center;
+          gap: 5px 14px;
+        }
+        nav button {
+          padding-inline: 9px;
+        }
+        #hint {
+          order: 3;
+          flex-basis: 100%;
+        }
+        #stepper button {
+          width: 28px;
+        }
+        .tuner {
+          gap: 4px;
+        }
+        select {
+          max-width: 109px;
+          padding-inline: 3px;
+        }
+      }
+      body:has(#walk[aria-pressed='true']) header {
+        background: linear-gradient(#0b102be0, transparent);
+      }
+      body:has(#rose[aria-pressed='true']) #help {
+        display: none;
+      }
+      @media (max-width: 380px) {
+        #read {
+          padding: 0 8px;
+          font-size: 11px;
+        }
+      }
+      [data-step] {
+        cursor: pointer;
+      }
+      [data-step].lit path,
+      [data-step]:hover path {
+        stroke: #fff6b1;
+        stroke-width: 2.5;
+      }
+      #rose-view:focus-visible {
+        outline: 1px solid var(--gold);
+        outline-offset: -4px;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="field">
+      <canvas
+        id="city"
+        aria-label="Eight bell towers. Drag between towers to build, or tap a bridge to select it."
+      ></canvas>
+      <div
+        id="rose-view"
+        hidden
+        tabindex="0"
+        aria-label="Rose. Use left and right arrow keys to hear a step."
+      ></div>
+      <section id="code-view" hidden>
+        <p id="source-note">
+          This program plays your bridges and draws the rose. Choose Keep to download it. Run with Node
+          24.
+        </p>
+        <pre id="program" tabindex="0"></pre>
+      </section>
+    </main>
+    <header>
+      <div>
+        <h1>Amphion</h1>
+        <span id="stats"></span>
+      </div>
+      <div class="tools">
+        <button class="circle" id="sound" aria-label="Sound" aria-pressed="false" title="Sound">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M3 10v4M7.5 6v12M12 3v18M16.5 8v8M21 10v4" />
+          </svg>
+        </button>
+        <button class="circle" id="help" aria-label="About Amphion">?</button>
+        <button id="read" hidden>Read SVG</button
+        ><input id="art" type="file" accept=".svg" hidden /><button id="keep">Keep</button>
+      </div>
+    </header>
+    <footer>
+      <p id="hint" role="status"></p>
+      <div class="tuner">
+        <select id="bridge" aria-label="Bridge"></select>
+        <div id="stepper">
+          <button class="circle" id="minus" aria-label="Remove one bay">−</button>
+          <output id="bays"></output>
+          <button class="circle" id="plus" aria-label="Add one bay">+</button>
+        </div>
+        <button class="circle" id="cut" aria-label="Remove bridge" title="Remove bridge">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7" />
+          </svg>
+        </button>
+        <button class="circle" id="undo" aria-label="Undo" title="Undo">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M4 11h10a6 6 0 0 1 0 12h-4M10 5l-6 6 6 6" transform="translate(0 -2)" />
+          </svg>
+        </button>
+      </div>
+      <div class="row">
+        <button class="circle" id="play" aria-label="Pause"></button>
+        <nav aria-label="Views">
+          <button id="map">City</button><button id="walk">Walk</button><button id="rose">Rose</button
+          ><button id="code">Code</button>
+        </nav>
+        <button class="circle" id="rewind" title="Restart the bells" aria-label="Restart the bells">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.8 7M4 4v6h6" /></svg>
+        </button>
+      </div>
+    </footer>
+    <dialog id="guide" aria-labelledby="heading">
+      <div class="row">
+        <h2 id="heading">The city of bells</h2>
+        <button id="close" class="circle" aria-label="Close">✕</button>
+      </div>
+      <div id="about">
+        <p>
+          In Greek myth, Amphion played the lyre and the stones of Thebes rose into walls. Here eight
+          bells build a city on the sea.
+        </p>
+        <p>
+          <strong>City</strong> · Tap a tower to ring it. Drag from one tower to another to build a
+          one-way bridge. Draw slowly for a longer passage. Pick a bridge on the map or in the menu. Each
+          bay delays the next note by one step. Two lights arriving together ring a bell once.
+        </p>
+        <p>
+          <strong>Walk</strong> · Follow one light at quarter speed. At forks, successive visits take
+          different turns. Tap the passage while paused to step forward. Pick another bridge to start
+          there.
+        </p>
+        <p>
+          <strong>Rose</strong> · Six pairs of petals read the first 48 steps from the starting bell,
+          clockwise from the top. Each outer circle has eight small petals, one per step. Each has eight
+          panes, one per pitch. The lit panes are notes. Tap a small petal to isolate its chord. You can
+          also focus the rose and use the arrow keys. The 144 rim stones store every bridge. Choose Read
+          SVG in Rose to recover a saved city from its original print. Hand-drawn path curves stay with
+          the HTML.
+        </p>
+        <p>
+          <strong>Code</strong> · The same rules power the city and an independent JavaScript program.
+          Keep it, change a bridge length in the file and run it again to print a new rose.
+        </p>
+        <button id="reset">Restore opening city</button>
+      </div>
+      <div id="files" hidden>
+        <p>Take a living city, an executable score, a vector print or the music.</p>
+        <div class="row">
+          <a id="html">City HTML</a><a id="module">Program</a><a id="svg">Rose SVG</a
+          ><a id="midi">MIDI</a>
+        </div>
+      </div>
+    </dialog>
+    <script type="application/json" id="amphion-score">{"start":0,"edges":[[0,1,4,[]],[1,2,5,[]],[2,3,3,[]],[3,4,4,[]],[4,1,7,[]],[0,5,7,[]],[5,7,5,[]],[0,7,4,[]],[7,6,4,[]],[6,5,4,[]]]}</script>
+    <script>
+      // Treat a sandbox's message exclusively as musical data. Only replace the score
+// of a known Vesper source, and never run code supplied by a message.
+const marker = '<script type="application/json" id="vesper-score">'
+const index = (n) => Number.isInteger(n) && n >= 0 && n < 8
+const coordinate = (x) => Number.isFinite(x) && x >= -1 && x <= 2
+
+function scoredCopy(html, data) {
+  const score = readScore(data)
+  const begin = html.indexOf(marker)
+  if (!score || begin < 0) return
+  const end = html.indexOf('<\/script>', begin + marker.length)
+  if (end < 0) return
+  return html.slice(0, begin + marker.length) + JSON.stringify(score) + html.slice(end)
+}
+
+function readScore(data) {
+  if (!index(data?.start) || !Array.isArray(data.edges) || data.edges.length > 64) return
+  const used = new Set(),
+    edges = []
+  for (const edge of data.edges) {
+    if (!Array.isArray(edge) || edge.length !== 4) return
+    const [from, to, ticks, points] = edge
+    if (!index(from) || !index(to) || !Number.isInteger(ticks) || ticks < 1 || ticks > 12) return
+    const key = 8 * from + to
+    if (used.has(key) || !Array.isArray(points) || points.length > 48) return
+    used.add(key)
+    const path = []
+    for (const p of points) {
+      if (!Array.isArray(p) || p.length !== 2 || !coordinate(p[0]) || !coordinate(p[1])) return
+      path.push([p[0], p[1]])
+    }
+    edges.push([from, to, ticks, path])
+  }
+  return { start: data.start, edges }
+}
+
+
+
+const roomNames = ['D3', 'A3', 'D4', 'A4', 'D5', 'B4', 'F♯4', 'B3']
+
+// A tone travels one bay per step. A simultaneous arrival rings a bell once.
+// Keep this function closed over its arguments. It also runs in the exported module.
+function bells(entrance, bridges) {
+  const due = Array(12).fill(0)
+  const fire = (room) => {
+    due[0] |= 1 << room
+  }
+  fire(entrance)
+  function step() {
+    const chord = due.shift()
+    due.push(0)
+    for (const [from, to, bays] of bridges) {
+      if (chord & (1 << from)) due[bays - 1] |= 1 << to
+    }
+    return chord
+  }
+  return { step, fire }
+}
+
+// Eight sectors of eighteen diamonds. A white keystone marks the start.
+// Between the keystone and check stone, each pair is a length in base four.
+// These are visible fills in the print. Reading never loads an SVG into the DOM.
+function rimColors(start, bridges) {
+  const lengths = Array(64).fill(0)
+  for (const [a, b, n] of bridges) lengths[8 * a + b] = n
+  const palette = ['#26335f', '#36c9c0', '#ff7050', '#ffe166']
+  const stones = []
+  for (let a = 0; a < 8; a++) {
+    stones.push(a === start ? '#ffffed' : '#96568a')
+    let check = a === start ? 1 : 0
+    for (let b = 0; b < 8; b++) {
+      const n = lengths[8 * a + b]
+      for (const v of [n >> 2, n & 3]) {
+        stones.push(palette[v])
+        check += v
+      }
+    }
+    stones.push(palette[check % 4])
+  }
+  return stones
+}
+
+function readRose(text) {
+  if (typeof text !== 'string' || text.length > 1000000) return
+  const stones = Array.from(
+    text.matchAll(/<path d="M0 -10L9 0 0 10 -9 0Z" [^<>]*?fill="(#[0-9a-f]{6})"/g),
+    (m) => m[1],
+  )
+  if (stones.length !== 144) return
+  const start = stones.indexOf('#ffffed') / 18,
+    edges = []
+  const palette = ['#26335f', '#36c9c0', '#ff7050', '#ffe166']
+  for (let i = 0; i < 64; i++) {
+    const j = 18 * Math.floor(i / 8) + 2 * (i % 8) + 1
+    const n = 4 * palette.indexOf(stones[j]) + palette.indexOf(stones[j + 1])
+    if (n) edges.push([Math.floor(i / 8), i % 8, n, []])
+  }
+  const city = readScore({ start, edges })
+  if (city && rimColors(start, edges).every((s, i) => s === stones[i])) return city
+}
+
+function glassOf(city) {
+  const q = bells(city.start, city.edges)
+  return rose(
+    Array.from({ length: 48 }, () => q.step()),
+    rimColors(city.start, city.edges),
+  )
+}
+
+// Each pair of facing rose petals receives eight successive chords.
+// Every lit pane has a time (row) and a pitch (column) in the running program.
+function rose(chords, stones) {
+  const colors = ['#ff7748', '#f8c15b', '#66d5bc', '#36d8ff', '#b2abff', '#ff709c', '#fc9950', '#fff2af']
+  const deep = ['#3a2242', '#2c2843', '#083b4a', '#10365e', '#252962', '#411e44', '#54243d', '#19414b']
+  const ink = '#100f24',
+    gold = '#f8c668',
+    ivory = '#fff5bc',
+    mint = '#48bdb5'
+  const group = (d, t) => '<g transform="' + t + '">' + d + '</g>'
+  const turn = (d, a) => group(d, 'rotate(' + a + ')')
+  const move = (d, x, y) => group(d, 'translate(' + x + ' ' + y + ')')
+  const many = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('')
+  const path = (d, fill, stroke = ink, w = 2) =>
+    '<path d="' + d + '" stroke="' + stroke + '" stroke-width="' + w + '" fill="' + fill + '"/>'
+  const circle = (r, f = 'none', s = ink, w = 2) =>
+    '<circle r="' + r + '" fill="' + f + '" stroke="' + s + '" stroke-width="' + w + '"/>'
+  const radial = (id, a, b) =>
+    '<radialGradient id="' +
+    id +
+    '"><stop stop-color="' +
+    a +
+    '"/><stop offset="1" stop-color="' +
+    b +
+    '"/></radialGradient>'
+  const glass = (i, on) => (on ? 'url(#gem' + i + ')' : deep[i])
+  const star = (r, light) =>
+    circle(r, light, gold, 1) +
+    many(8, (j) => turn(path('M0 0L-2 -4 0 -' + r + ' 2 -4Z', j % 2 ? gold : ivory, 'none'), 45 * j))
+  let svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -500 1000 1000" width="1000" height="1000" stroke-linejoin="round"><title>Amphion · Forty-eight chords in glass</title><defs>'
+  svg +=
+    many(8, (i) => radial('gem' + i, ivory, colors[i])) +
+    radial('frame', '#255f71', ink) +
+    radial('heart', ivory, '#fd733b') +
+    '</defs>'
+  svg +=
+    circle(495, 'url(#frame)', gold, 3) +
+    circle(487, 'none', '#a36c46', 2) +
+    circle(463, 'none', gold, 2)
+  svg += many(144, (i) => {
+    return turn(move(path('M0 -10L9 0 0 10 -9 0Z', stones[i], gold, 0.9), 0, -475), i * 2.5)
+  })
+  svg += many(12, (i) => {
+    const first = (i % 6) * 8
+    const pitches = chords.slice(first, first + 8).reduce((a, n) => a | n, 0)
+    const accent = pitches ? Math.floor(Math.log2(pitches)) : 3
+    let petal = path('M0 -100 Q-110 -204 0 -283 Q110 -204 0 -100Z', '#111c37', gold, 5)
+    petal += path('M0 -113 Q-94 -205 0 -272 Q94 -205 0 -113Z', '#206681', '#bb7649', 2)
+    petal += many(8, (n) => {
+      const v = chords[first + n] || 0
+      const w = Math.round(38 * Math.sin((Math.PI * (n + 0.5)) / 8)) + 4
+      return move(
+        path(
+          'M0 -16 L' + w + ' 0 0 16 -' + w + ' 0Z',
+          v ? glass(Math.floor(Math.log2(v)), true) : '#232151',
+          ink,
+          2.4,
+        ),
+        0,
+        -133 - n * 16,
+      )
+    })
+    let eye = circle(87, '#182943', gold, 4) + circle(80, ink, '#bd8c52', 1.5)
+    eye += many(8, (n) => {
+      const c = chords[first + n] || 0
+      let wing = path('M0 -13Q-50 -53 0 -79Q50 -53 0 -13Z', '#185574', gold, 1.7)
+      for (let k = 0; k < 8; k++) {
+        const y = 27 + Math.floor(k / 2) * 12
+        const side = k % 2 ? 1 : -1
+        const w = [10, 17, 18, 13][Math.floor(k / 2)] * side
+        wing += path(
+          'M0 -' + (y - 7) + ' l' + w + ' -4 v9 L0 -' + (y + 7) + 'Z',
+          glass(k, c & (1 << k)),
+          ink,
+          1.25,
+        )
+      }
+      wing += move(circle(3.4, c ? ivory : mint, ink, 1), 0, -71)
+      return '<g data-step="' + (first + n) + '">' + turn(wing, 45 * n) + '</g>'
+    })
+    eye += star(14, colors[accent])
+    petal += move(eye, 0, -367)
+    let spine = path('M0 -98Q-38 -188 0 -366 Q38 -188 0 -98Z', '#16365d', gold, 2.4)
+    spine += many(9, (k) =>
+      move(
+        path('M0 -13L9 0 0 13 -9 0Z', k % 2 ? mint : glass(accent, pitches), ink, 1.7),
+        0,
+        -158 - k * 20,
+      ),
+    )
+    spine += move(star(11, colors[accent]), 0, -321)
+    spine += path('M0 -386L24 -454 0 -436 -24 -454Z', glass(accent, pitches), gold, 1.8)
+    spine += move(circle(6, ivory, gold, 2), 0, -448)
+    return turn(petal + turn(spine, 15), i * 30)
+  })
+  svg += circle(120, 'url(#frame)', gold, 4) + circle(111, 'none', mint, 2)
+  svg += many(16, (j) =>
+    turn(
+      path('M0 -18 Q-34 -65 0 -109Q34 -65 0 -18Z', j % 2 ? 'url(#heart)' : '#2aa6b0', gold, 2) +
+        path('M0 -35 L-6 -70 0 -98 6 -70Z', ivory, ink, 1.4),
+      j * 22.5,
+    ),
+  )
+  svg += star(30, 'url(#heart)') + circle(7, ivory, gold, 2)
+  return svg + '</svg>'
+}
+
+function cityCopy(source, data) {
+  const score = readScore(data)
+  const marker = '<script type="application/json" id="amphion-score">'
+  const start = source.indexOf(marker)
+  if (!score || start < 0) return
+  const end = source.indexOf('<\/script>', start + marker.length)
+  if (end < 0) return
+  return source.slice(0, start + marker.length) + JSON.stringify(score) + source.slice(end)
+}
+
+function cityProgram(data) {
+  const score = readScore(data)
+  if (!score) return
+  const lines = score.edges.map(
+    ([a, b, n]) =>
+      '  [' +
+      a +
+      ', ' +
+      b +
+      ', ' +
+      n +
+      '],  // ' +
+      roomNames[a] +
+      ' → ' +
+      roomNames[b] +
+      ' · ' +
+      n +
+      (n === 1 ? ' bay' : ' bays'),
+  )
+  return [
+    '// Amphion · a city for eight bells',
+    '// Run with Node 24: node Amphion.mjs > Rose.svg',
+    '// Edit a bridge length from 1 to 12, then run again.',
+    'export const notes = ' + JSON.stringify(roomNames),
+    'export const entrance = ' + score.start + '  // ' + roomNames[score.start],
+    '// [from, to, bays]',
+    'export const bridges = [',
+    ...lines,
+    ']',
+    '',
+    'export function play(){ return clock(entrance, bridges) }',
+    'export function windowSVG(){',
+    '  const city = play()',
+    '  return draw(Array.from({length:48}, () => city.step()), rim(entrance, bridges))',
+    '}',
+    '',
+    'const clock = ' + bells.toString(),
+    'const rim = ' + rimColors.toString(),
+    'const draw = ' + rose.toString(),
+    'if (import.meta.main) process.stdout.write(windowSVG())',
+    '',
+  ].join('\n')
+}
+
+// Compile a saved Vesper graph into one playable phrase. Each of the twelve
+// slots holds a bit for every flower due to ring on that future tick.
+function phrase({ start, edges }) {
+  const queue = Array(12).fill(0)
+  const seen = new Map(),
+    chords = []
+  queue[0] = 1 << start
+  for (let tick = 0; tick < 4096; tick++) {
+    if (!queue.some(Boolean)) return { chords }
+    const key = queue.join(',')
+    if (seen.has(key)) return { chords, loop: seen.get(key) }
+    seen.set(key, tick)
+    const hits = queue.shift()
+    chords.push(hits)
+    queue.push(0)
+    for (const [from, to, delay] of edges) {
+      if (hits & (1 << from)) queue[delay - 1] |= 1 << to
+    }
+  }
+  return { chords, limited: true }
+}
+
+// Standard MIDI file type 0. A third of a second is an eighth note at 90 BPM.
+function midi({ chords, loop }) {
+  const notes = [50, 57, 62, 69, 74, 71, 66, 59]
+  const ascii = (s) => Array.from(s, (c) => c.charCodeAt(0))
+  const track = []
+  let previous = 0
+  function emit(time, ...bytes) {
+    let gap = time - previous
+    const delta = [gap & 127]
+    while ((gap >>= 7)) delta.unshift((gap & 127) | 128)
+    previous = time
+    track.push(...delta, ...bytes)
+  }
+  function label(time, kind, text) {
+    emit(time, 255, kind, text.length, ...ascii(text))
+  }
+  label(0, 3, 'Vesper')
+  emit(0, 255, 81, 3, 10, 44, 43)
+  emit(0, 192, 8) // Celesta
+  chords.forEach((hits, i) => {
+    const time = i * 48
+    if (loop === i) label(time, 6, 'Loop start')
+    const keys = notes.filter((_, n) => hits & (1 << n))
+    const velocity = Math.round(92 / Math.sqrt(keys.length || 1))
+    for (const key of keys) emit(time, 144, key, velocity)
+    for (const key of keys) emit(time + 40, 128, key, 0)
+  })
+  const end = chords.length * 48
+  if (loop !== undefined) label(end, 6, 'Loop end')
+  emit(end, 255, 47, 0)
+  const length = track.length
+  return Uint8Array.from([
+    ...ascii('MThd'),
+    0,
+    0,
+    0,
+    6,
+    0,
+    0,
+    0,
+    1,
+    0,
+    96,
+    ...ascii('MTrk'),
+    length >>> 24,
+    length >>> 16,
+    length >>> 8,
+    length,
+    ...track,
+  ])
+}
+
+      function sequencer() {
+        let tick = 0
+        const flying = [],
+          next = new Set()
+        function fire(index) {
+          next.add(index)
+        }
+        function step(edges) {
+          tick++
+          for (let i = flying.length - 1; i >= 0; i--) {
+            if (flying[i].arrival === tick) {
+              next.add(flying[i].edge[1])
+              flying.splice(i, 1)
+            }
+          }
+          const hits = [...next]
+          for (const edge of edges) if (next.has(edge[0])) flying.push({ edge, arrival: tick + edge[2] })
+          next.clear()
+          return hits
+        }
+        return {
+          fire,
+          step,
+          flying,
+          get tick() {
+            return tick
+          },
+        }
+      }
+      const notes = [146.83, 220, 293.66, 440, 587.33, 493.88, 369.99, 246.94]
+function voice(ac, out, n, when, strength) {
+        const freq = notes[n]
+        for (const [ratio, volume, decay] of [
+          [1, 0.134, 3.8],
+          [2.006, 0.052, 1.73],
+          [3.004, 0.03, 1.45],
+          [5.012, 0.013, 0.61],
+          [0.5, 0.045, 3.1],
+        ]) {
+          const tone = ac.createOscillator(),
+            gain = ac.createGain()
+          tone.frequency.value = freq * ratio
+          gain.gain.setValueAtTime(0, when)
+          gain.gain.linearRampToValueAtTime(volume * strength, when + 0.012)
+          gain.gain.exponentialRampToValueAtTime(0.00003, when + decay)
+          tone.connect(gain).connect(out)
+          tone.start(when)
+          tone.stop(when + decay + 0.02)
+        }
+      }
+      function instrument(ac) {
+        const input = ac.createGain(),
+          echo = ac.createDelay(1),
+          wet = ac.createGain()
+        const filter = ac.createBiquadFilter(),
+          compress = ac.createDynamicsCompressor()
+        filter.frequency.value = 2800
+        wet.gain.value = 0.31
+        echo.delayTime.value = 0.5
+        input.connect(echo).connect(filter).connect(wet).connect(echo)
+        wet.connect(compress)
+        input.connect(compress)
+        compress.connect(ac.destination)
+        return input
+      }
+      // The landscape and the arcades share a coordinate system with a 1000-unit sky.
+// Keep the pen work on a backing canvas. Only the passing light moves each frame.
+const { PI, sin, cos, abs, min, max, floor, round, sqrt, hypot, pow } = Math,
+  TAU = PI * 2
+const bound = (x, a, b) => min(b, max(a, x))
+function dice(n) {
+  return () => (n = (n * 16807) % 2147483647) / 2147483647
+}
+const pigments = ['#ffe48f', '#ff9270', '#57f4cf', '#8cdfff', '#ffd591', '#ff969e', '#66ebfc', '#ffbd5d']
+const shades = ['#da6448', '#2d99a1', '#ce4c4c', '#1b8896', '#d49736', '#b63a54', '#14858e', '#c65544']
+const dark = '#151732',
+  night = '#09162b',
+  brass = '#e7a449',
+  paper = '#fff5be'
+function atelier(c) {
+  function grad(g, colors) {
+    colors.forEach((v, j) => g.addColorStop(j / (colors.length - 1), v))
+    return g
+  }
+  const linear = (x, y, u, v, ...colors) => grad(c.createLinearGradient(x, y, u, v), colors)
+  const glow = (x, y, r, ...colors) => grad(c.createRadialGradient(x, y, 0, x, y, r), colors)
+  function finish(fill, edge, w) {
+    if (fill) {
+      c.fillStyle = fill
+      c.fill()
+    }
+    if (edge) {
+      c.strokeStyle = edge
+      c.lineWidth = w
+      c.stroke()
+    }
+  }
+  function draw(d, fill, edge, w = 1) {
+    c.beginPath()
+    for (let i = 0; i < d.length; i++) {
+      const p = d[i]
+      if (!i) c.moveTo(...p)
+      else if (p.length === 2) c.lineTo(...p)
+      else if (p.length === 4) c.quadraticCurveTo(...p)
+      else c.bezierCurveTo(...p)
+    }
+    finish(fill, edge, w)
+  }
+  function oval(x, y, rx, ry, f, s, w = 1) {
+    c.beginPath()
+    c.ellipse(x, y, rx, ry, 0, 0, TAU)
+    finish(f, s, w)
+  }
+  const disc = (x, y, r, ...paint) => oval(x, y, r, r, ...paint)
+  const box = (x, y, w, h, f) => {
+    c.fillStyle = f
+    c.fillRect(x, y, w, h)
+  }
+  const line = (x, y, X, Y, s, w = 1) =>
+    draw(
+      [
+        [x, y],
+        [X, Y],
+      ],
+      null,
+      s,
+      w,
+    )
+  const halo = (x, y, r, color) => disc(x, y, r, glow(x, y, r, color, color.slice(0, 7) + '00'))
+  function star(x, y, r, f) {
+    draw(
+      [
+        [x, y - r],
+        [x + r * 0.08, y - r * 0.08, x + r * 0.69, y],
+        [x + r * 0.08, y + r * 0.08, x, y + r],
+        [x - r * 0.08, y + r * 0.08, x - r * 0.69, y],
+        [x - r * 0.08, y - r * 0.08, x, y - r],
+      ],
+      f,
+    )
+  }
+  function arch(x, y, w, h, f, s, l = 1) {
+    draw(
+      [
+        [x - w, y],
+        [x - w, y - h + w],
+        [x - w, y - h + 0.32 * w, x - 0.3 * w, y - h + 0.32 * w, x, y - h - 0.27 * w],
+        [x + 0.3 * w, y - h + 0.32 * w, x + w, y - h + 0.32 * w, x + w, y - h + w],
+        [x + w, y],
+        [x - w, y],
+      ],
+      f,
+      s,
+      l,
+    )
+  }
+  return { linear, glow, draw, oval, disc, box, line, halo, star, arch }
+}
+
+function panorama(c, W) {
+  const { linear, draw, box, line, star, oval, disc, halo } = atelier(c)
+  const r = dice(7345)
+  box(
+    0,
+    0,
+    W,
+    1000,
+    linear(0, 0, 0, 385, '#091732', '#23446a', '#884577', '#ed8071', '#ffbd74', '#ffe394'),
+  )
+  // Windblown streaks catch the last light above the ridge.
+  for (let j = 0; j < 80; j++) {
+    const x = r() * W,
+      y = 115 + 223 * r(),
+      w = 18 + r() ** 2 * 330
+    for (let k = 0; k < 9; k++)
+      oval(
+        x + r() * w * 0.72,
+        y + r() * 18,
+        r() * w * 0.36,
+        r() ** 2 * 4 + 0.4,
+        r() < 0.64 ? '#ffa5780e' : '#ffdf950e',
+      )
+  }
+  for (let j = 0; j < floor(W * 0.55); j++) {
+    const x = r() * W,
+      y = r() * 280
+    disc(x, y, 0.25 + r() ** 3 * 1.65, '#fff9d989')
+    if (j % 29 === 0) star(x, y, 3 + r() * 6, paper)
+  }
+  const sun = W * 0.695,
+    Y = 228,
+    R = min(86, W * 0.071)
+  halo(sun, Y, 247, '#ffab4aa1')
+  for (let j = 0; j < 4; j++)
+    disc(sun, Y, R * (1.13 + j * 0.32), null, j ? '#ffefba56' : '#ffedafbf', 1.2)
+  for (let j = 0; j < 120; j++) {
+    const a = (TAU * j) / 120,
+      b = R * (j % 10 ? 0.1 : 1) + 1.14 * R
+    line(
+      sun + R * 1.13 * cos(a),
+      Y + R * 1.13 * sin(a),
+      sun + b * cos(a),
+      Y + b * sin(a),
+      '#fff2bc69',
+      j % 5 ? 0.9 : 1.8,
+    )
+  }
+  disc(sun, Y, R, linear(0, Y - R, 0, Y + R, '#ffffd6', '#ffdb76', '#ffa358'))
+  for (let j = 0; j < 14; j++) {
+    const y = (j * R) / 14,
+      w = sqrt(R * R - y * y)
+    line(sun - w, Y + y, sun + w, Y + y, '#f5826382', 1.2 + j * 0.17)
+  }
+  const sea = 405
+  for (let k = 0; k < 5; k++) {
+    let n = 0
+    const color = ['#bb677477', '#af5464a6', '#75416ee0', '#463661', '#262449'][k]
+    let ridge = [[0, sea]]
+    for (let x = 0; x < W + 4; x += 4) {
+      n = n * 0.93 + (r() - 0.5) * 10
+      const t = x / W
+      const y =
+        sea -
+        (0.22 + abs(t - 0.62)) *
+          (233 - 30 * k + 55 * cos(x * 0.011 + 4 * k) + 22 * cos(x * 0.024 + 2 * k) + n + 8 * r())
+      ridge.push([x, y])
+      if (k > 1 && r() < 0.105) {
+        const height = 12 + r() ** 3 * 65
+        box(x, y - height, 7, height + 8, color)
+        draw(
+          [
+            [x, y - height],
+            [x + 3.5, y - height - 16],
+            [x + 7, y - height],
+          ],
+          color,
+        )
+        line(x + 3, y - height - 20, x + 3, y - height, color)
+      }
+    }
+    draw([...ridge, [W, sea]], color)
+  }
+  for (let i = 0; i < 320; i++) {
+    const x = W * r(),
+      w = 2 + r() * 12,
+      h = 3 + r() ** 3 * 44
+    box(x, sea - h, w, h, '#261d40')
+    if (r() < 0.34) box(x + 1, sea - h + 4, 2, 3, '#ffcc69')
+  }
+  box(
+    0,
+    sea,
+    W,
+    1000 - sea,
+    linear(0, sea, 0, 1000, '#b16270', '#474273', '#184667', '#096076', '#16426a', '#051933'),
+  )
+  halo(sun, 405, 312, '#fdbc633f')
+  for (let i = 0; i < W * 2.9; i++) {
+    const x = r() * W,
+      y = sea + r() * 597,
+      D = (y - sea) / 600
+    const shine = abs(sun - x) < 38 + r() ** 2 * 140
+    oval(
+      x,
+      y,
+      (1 + r() ** 2 * 38) * (D + 0.25),
+      0.3 + (D + 0.26) * r() * 1.6,
+      shine ? (r() < 0.55 ? '#ffcf794e' : '#ffc16a93') : r() < 0.56 ? '#89f9ec29' : '#19113864',
+    )
+  }
+  for (let k = 0; k < 9; k++) {
+    const x = W * (0.13 + 0.018 * k),
+      y = 221 - 32 * sin(k * 0.86) - k * 5,
+      ss = 3 + 5 * r()
+    draw(
+      [
+        [x - ss, y - ss * 0.4],
+        [x - ss * 0.25, y - ss * 0.4, x, y],
+        [x + ss * 0.35, y - ss * 0.74, x + ss, y - ss * 0.73],
+        [x + ss * 0.12, y, x, y + ss * 0.37],
+      ],
+      '#38203c',
+    )
+  }
+}
+
+function tower(c, id, height, importance) {
+  const { draw, oval, disc, star, arch, line, box, linear, halo } = atelier(c)
+  const r = dice(922 + id * 19)
+  const stone = linear(-48, 0, 49, 0, '#25305a', '#49305c', '#a05457', '#f0a054', '#ffdc8c')
+  const slate = linear(-43, 0, 40, 0, '#0e1b39', '#164562', '#289497', '#65c8b0')
+  const trim = linear(-60, 0, 53, 0, '#693451', '#c37953', '#ffeaa0')
+  const roof = shades[id]
+  // A rough plinth, stepped quays and cypress gardens.
+  const rock = []
+  for (let j = 0; j <= 35; j++) {
+    const t = (PI * j) / 35
+    rock.push([(91 + 10 * r()) * cos(t), 38 + (53 + 14 * r()) * sin(t)])
+  }
+  draw(rock, linear(-65, 0, 60, 0, '#101630', '#402143', '#76516b'))
+  for (let j = 0; j < 54; j++) {
+    const x = -86 + r() * 172,
+      y = 46 + sqrt(1 - (x / 93) ** 2) * 49 * r()
+    draw(
+      [
+        [x, y],
+        [x + 4, y - 10 - r() * 16],
+        [x + 5 + r() * 10, y - 10],
+        [x + 9, y - 1],
+      ],
+      r() < 0.5 ? '#211c3bb3' : '#d7806733',
+    )
+  }
+  function rim(y, w, h, color = stone) {
+    box(-w, y, 2 * w, h, color)
+    oval(0, y + h, w, w * 0.14, color)
+    oval(0, y, w, w * 0.14, trim, dark, 0.8)
+    oval(0, y, w - 3, w * 0.127, '#51304b')
+  }
+  function arcade(base, width, h, n, fill = stone, open = false) {
+    rim(base, width + 5, 7)
+    if (!open) rim(base - h, width, h, fill)
+    for (let j = 0; j < n; j++) {
+      const a = (PI * (j + 0.5)) / n,
+        dx = ((Math.sin(a) * width * PI) / n) * 0.4
+      const x = -cos(a) * width,
+        y = base + width * 0.14 * sin(a)
+      arch(x, y, dx, h - 4, open ? '#302346' : '#0e193a', j >= n * 0.5 ? '#ffe3a0' : '#cc8262', 1.5)
+      arch(x, y - 1, dx * 0.66, (h - 5) * 0.81, linear(x, y - h, x, y, '#621e4b', '#ff8149', '#ffe77e'))
+      line(x, y - h * 0.68, x, y, '#9f4942', 1)
+      line(x - dx * 0.7, y - h * 0.4, x + dx * 0.7, y - h * 0.4, '#a2424e', 0.9)
+      if (j % 3 === 0) halo(x, y - h * 0.36, dx * 3, '#ff9c533d')
+      const X = -cos((PI * j) / n) * width,
+        Y = base + width * 0.14 * sin((PI * j) / n)
+      line(X, Y, X, Y - h + 3, j < n * 0.5 ? '#896176' : '#ffebac', 3)
+      box(X - 3, Y - h + 1, 6, 3, '#ffc775')
+    }
+    rim(base - h - 3, width + 7, 5, trim)
+    rim(base - h - 8, width + 4, 3, fill)
+  }
+  function cupola(x, y, w, h, tint, main) {
+    const paint = linear(x - w, 0, x + w, 0, '#182443', tint, tint, '#ffd36c')
+    const p = [
+      [x - w, y],
+      [x - w * 1.18, y - h * 0.61, x - w * 0.26, y - h * 0.5, x, y - h],
+      [x + w * 0.26, y - h * 0.5, x + w * 1.18, y - h * 0.61, x + w, y],
+      [x, y + w * 0.28, x - w, y],
+    ]
+    draw(p, paint, dark, 2)
+    for (let i = -4; i <= 4; i++) {
+      const j = i * 0.21,
+        s = x + w * j
+      draw(
+        [
+          [s, y + w * (1 - j * j) * 0.13],
+          [x + 1.17 * w * j, y - h * 0.51, x + 0.27 * w * j, y - h * 0.51, x, y - h],
+        ],
+        null,
+        i < 0 ? '#17163485' : '#ffe19f99',
+        main ? 1.8 : 1,
+      )
+    }
+    oval(x, y, w, w * 0.135, null, '#ffca63', 2)
+    if (main)
+      for (let i = -3; i <= 3; i++) {
+        const xx = x + i * w * 0.24
+        draw(
+          [
+            [xx, y - 2],
+            [xx - 4, y - 10],
+            [xx, y - 20],
+            [xx + 4, y - 10],
+            [xx, y - 2],
+          ],
+          i >= 0 ? '#ffe190' : '#267e8b',
+          '#ffc252',
+          0.7,
+        )
+      }
+    const top = y - h
+    line(x, top + 3, x, top - (main ? 33 : 15), brass, 1.7)
+    disc(x, top, main ? 5 : 3, paper, brass)
+    if (main) disc(x, top - 12, 3, paper)
+  }
+  rim(44, 85, 15, slate)
+  arcade(44, 77, 34, 13)
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 6; i++) {
+      const x = side * (48 + r() * 42),
+        y = 5 + r() * 24
+      const h = 24 + r() ** 2 * 76
+      draw(
+        [
+          [x - 6, y],
+          [x - 14, y - h * 0.33, x, y - h],
+          [x + 14, y - h * 0.33, x + 6, y],
+        ],
+        '#082b3b',
+      )
+      draw(
+        [
+          [x, y],
+          [x, y - h],
+          [x + 13, y - h * 0.22, x + 4, y],
+        ],
+        '#18615d',
+      )
+    }
+    const x = side * 62,
+      y = -17 - r() * 16
+    box(x - 12, y, 24, 32 - y, side === 1 ? stone : '#482850')
+    for (let i = -1; i <= 1; i++) arch(x + i * 7, y + 25, 2.4, 17, '#ffba61')
+    cupola(x, y, 16, 21 + r() * 20, id % 2 ? '#c14348' : '#108387', false)
+    line(x - 14, y + 3, x + 14, y + 3, brass, 2)
+  }
+  // A bell chamber for each incoming connection, a spire in register with pitch.
+  const top = -height
+  const extra = height - 81
+  arcade(17, 49, 51, 9)
+  rim(-43, 49, 4, trim)
+  if (extra > 0) {
+    arcade(-43, 36, extra, 6, slate)
+    for (let j = 0; j < importance; j++) rim(-48 - j * 4, 41, 2, trim)
+  }
+  arcade(-43 - extra, 39, 31, 7, stone, true)
+  cupola(0, top - 2, 44, 53 + 9 * (id % 3), roof, true)
+  // Front gate.
+  arch(0, 26, 18, 51, dark, '#f2bc64', 3)
+  arch(0, 26, 13, 43, linear(0, -18, 0, 27, '#482050', '#f36736', '#ffdf76'), '#d58250', 1.8)
+  line(0, -14, 0, 26, '#983047', 1.8)
+  for (let j = 0; j < 7; j++) {
+    const w = 14 + j * 2,
+      y = 27 + j * 4
+    box(-w, y, 2 * w, 4, j % 2 ? '#9f5760' : '#884657')
+    line(-w, y, w, y, '#ffcb86', 1.4)
+  }
+  for (const x of [-26, 26]) {
+    line(x, 30, x, 7, brass, 1.5)
+    disc(x, 6, 4, paper)
+    halo(x, 6, 17, '#ffd36fa1')
+  }
+  return top - 35 - 53 - 9 * (id % 3)
+}
+
+// Layout stays legible from a tall phone to a wide stage.
+function survey(W, score) {
+  const S = min(1.24, W / 1180)
+  const wide = min(W * 0.422, 790)
+  const locations = [
+    [0, 817],
+    [-0.617, 718],
+    [-0.96, 559],
+    [-0.578, 473],
+    [0, 392],
+    [0.578, 473],
+    [0.96, 559],
+    [0.617, 718],
+  ]
+  const rooms = locations.map(([u, y], i) => {
+    const degree = score.edges.filter((e) => e[1] === i).length
+    const s = S * (0.75 + (y - 390) / 1710)
+    const x = W * 0.5 + wide * u
+    const h = [81, 122, 161, 138, 199, 140, 157, 113][i] + degree * 4
+    const peak = y - s * (h + 88 + 9 * (i % 3))
+    return { i, x, y, h, s, degree, peak }
+  })
+  const paths = score.edges.map(([a, b, n, stroke], index) => {
+    const A = rooms[a],
+      B = rooms[b],
+      dx = B.x - A.x,
+      dy = B.y - A.y
+    const arc = a === b,
+      paired = !arc && score.edges.some((e) => e[0] === b && e[1] === a)
+    const len = max(1, hypot(dx, dy)),
+      bend = paired ? 53 * S : 0
+    function at(t) {
+      if (arc) return [A.x + sin(TAU * t) * 106 * S, A.y + 67 * S * (1 - cos(TAU * t))]
+      const o = sin(t * PI)
+      const bow =
+        abs(dx) < 105 * S
+          ? (paired ? Math.sign(dy) : A.x <= W / 2 ? 1 : -1) * min(215 * S, abs(dy) * 0.68)
+          : 0
+      return [
+        A.x + dx * t + (bow || (-dy / len) * bend) * o,
+        A.y + dy * t + (dx / len) * bend * o - 22 * S * o,
+      ]
+    }
+    return { a, b, n, index, at }
+  })
+  return { rooms, paths, S }
+}
+function buildBridge(c, route, S) {
+  const { at, n } = route,
+    { line, draw, disc, linear } = atelier(c)
+  for (let i = 0; i < n; i++) {
+    const [x, y] = at(i / n),
+      [u, v] = at((i + 1) / n)
+    const w = hypot(u - x, v - y),
+      h = 100 * S
+    const pier = bound((6 * S) / w, 0.07, 0.22)
+    const stone = linear(0, min(y, v), 0, max(y, v) + h, '#e29966', '#782f53', '#382247', '#171b40')
+    function p(t, z) {
+      return [x + (u - x) * t, y + (v - y) * t + z * S]
+    }
+    const d = [
+      p(0, -2),
+      p(0, 92),
+      p(pier, 92),
+      p(pier, 53),
+      [...p(pier, 7), ...p(1 - pier, 7), ...p(1 - pier, 53)],
+      p(1 - pier, 92),
+      p(1, 92),
+      p(1, -2),
+    ]
+    draw(d, stone, '#2a183d', 1.6 * S)
+    draw(
+      [
+        p(pier, 86),
+        p(pier, 53),
+        [...p(pier, 7), ...p(1 - pier, 7), ...p(1 - pier, 53)],
+        p(1 - pier, 85),
+      ],
+      null,
+      '#ffb768',
+      2 * S,
+    )
+    draw([p(0.01, 51), [...p(0.08, -6), ...p(0.92, -6), ...p(0.99, 51)]], null, '#fed0829e', 1.4 * S)
+    for (let j = 1; j < 9; j++)
+      line(...p(j / 9, 5), ...p(j / 9, 10 + 28 * (j / 4.5 - 1) ** 2), '#78353b', 1.1 * S)
+    line(...p(0, -4), ...p(1, -4), '#241533', 12 * S)
+    line(...p(0, -5), ...p(1, -5), '#bc754e', 8 * S)
+    line(...p(0, -6), ...p(1, -6), '#ffe397', 2 * S)
+    line(...p(0, 2), ...p(1, 2), '#ffb375', 2 * S)
+    for (let j = 0; j < 2; j++) {
+      line(...p(j, 1), ...p(j, -14), '#874650', 6 * S)
+      disc(...p(j, -16), 3 * S, paper)
+    }
+  }
+}
+function island(c, room) {
+  const { x, y, s, h, i, degree } = room
+  const { oval, line } = atelier(c),
+    r = dice(444 + i)
+  c.save()
+  c.translate(x, y)
+  c.scale(s, s)
+  oval(0, 82, 128, 21, '#050e3044')
+  for (let j = 0; j < 6; j++)
+    oval(0, 77, 85 + j * 10, 12 + j * 3, null, j % 2 ? '#5bd9bb5c' : '#ffc6666e', 1.4)
+  for (let j = 0; j < 150; j++) {
+    const d = r() * 121,
+      xx = (r() + r() - 1) * (65 + d * 0.21)
+    line(
+      xx,
+      87 + d,
+      xx + 1 + r() * 24,
+      87 + d,
+      r() < 0.21 ? '#ffe17a80' : r() < 0.4 ? '#ef716170' : '#09183862',
+      r() ** 2 * 4 + 0.4,
+    )
+  }
+  tower(c, i, h, degree)
+  c.restore()
+}
+function cityPainting(c, W, plan) {
+  const { S, rooms, paths } = plan
+  panorama(c, W)
+  const { line, star, halo, disc } = atelier(c)
+  const order = rooms.slice().sort((a, b) => a.y - b.y)
+  const depth = (p) => rooms[p.a].y + rooms[p.b].y
+  for (const p of paths.slice().sort((a, b) => depth(a) - depth(b))) buildBridge(c, p, S)
+  for (const r of order) island(c, r)
+  for (const { x, peak, s } of rooms) {
+    star(x, peak, 8 * s, paper)
+    halo(x, peak, 19 * s, '#ffcf5893')
+  }
+  // Tiny sailing boats occupy the quiet spaces.
+  for (const [X, y, k] of [
+    [0.28, 904, 0.83],
+    [0.76, 866, 0.61],
+    [0.58, 598, 0.57],
+    [0.36, 644, 0.37],
+    [0.1, 770, 0.45],
+    [0.9, 783, 0.22],
+  ]) {
+    c.save()
+    c.translate(W * X, y)
+    c.scale(S * k, S * k)
+    const { draw } = atelier(c)
+    draw(
+      [
+        [-41, -6],
+        [28, -5],
+        [15, 4],
+        [-25, 4],
+      ],
+      '#241637',
+      brass,
+    )
+    line(-4, 0, -4, -61, paper, 1.3)
+    draw(
+      [
+        [-6, -57],
+        [-17, -27, -35, -14],
+        [-23, -10, -6, -9],
+      ],
+      '#ffb177',
+      brass,
+    )
+    draw(
+      [
+        [0, -47],
+        [18, -28, 17, -9],
+        [1, -12],
+      ],
+      '#d64549',
+      brass,
+    )
+    disc(13, -5, 3, paper)
+    halo(13, -5, 16, '#ffb550a9')
+    for (let j = 0; j < 8; j++)
+      line(-16 + sin(j) * 10, 8 + j * 3, 17 + cos(j) * 10, 8 + j * 3, '#ffb2749c', 1.2)
+    c.restore()
+  }
+  const r = dice(193)
+  for (let i = 0; i < W * 21; i++) {
+    c.fillStyle = r() < 0.5 ? '#fff3b514' : '#11102014'
+    c.fillRect(r() * W, r() * 1000, 1.25, 1.25)
+  }
+}
+
+function illuminate(c, W, plan, t, pulses, ring, selected, start, still) {
+  const { line, halo, star, disc, oval, draw } = atelier(c)
+  const { paths, rooms, S } = plan
+  const path = paths[selected]
+  if (path) {
+    const track = Array.from({ length: 65 }, (_, i) => path.at(i / 64))
+    draw(track, null, '#ffdc802a', 12 * S)
+    c.setLineDash([4 * S, 7 * S])
+    draw(track, null, '#fff3ac', 2.3 * S)
+    c.setLineDash([])
+    const mid = path.at(0.5),
+      [x, y] = path.at(0.52)
+    c.save()
+    c.translate(...mid)
+    c.rotate(Math.atan2(y - mid[1], x - mid[0]))
+    draw(
+      [
+        [-8 * S, -7 * S],
+        [10 * S, 0],
+        [-8 * S, 7 * S],
+        [-5 * S, 0],
+      ],
+      paper,
+      night,
+      1,
+    )
+    c.restore()
+  }
+  for (const { index, phase } of pulses) {
+    const [x, y] = paths[index].at(phase)
+    halo(x, y - 7 * S, 29 * S, '#ffb64ddb')
+    disc(x, y - 7 * S, 4 * S, paper)
+    star(x, y - 7 * S, 11 * S, 'white')
+  }
+  for (let j = 0; j < 65; j++) {
+    const x = W * (0.5 + 0.48 * sin(j * 239.616 + t * 0.009)),
+      y = 465 + 525 * ((j * 0.61803) % 1) + sin(j * 5 + t) * 7
+    c.globalAlpha = 0.4 + 0.4 * sin(j + t)
+    oval(x, y, 2 + 11 * pow(0.5 + 0.5 * sin(j * 3 + t), 3), 1.05, '#ffd388')
+  }
+  c.globalAlpha = 1
+  for (const { x, y, s, i, peak } of rooms) {
+    const on = bound(1 - ring[i] / 2.5, 0, 1),
+      r = max(12, 16 * S)
+    if (on) {
+      c.globalAlpha = on
+      halo(x, peak, 103 * s, pigments[i] + 'cc')
+      star(x, peak, 28 * s, '#fffbd7')
+      oval(
+        x,
+        y + 65 * s,
+        100 * s + (1 - on) * 80 * s,
+        23 * s + (1 - on) * 20 * s,
+        null,
+        pigments[i],
+        3 * s,
+      )
+      c.globalAlpha = 1
+    }
+    if (i === start || i === path?.a || i === path?.b) {
+      const Y = y + 8 * s
+      disc(x, Y, r + 2, night, pigments[i], 2)
+      disc(x, Y, r - 1, null, '#f1bb7677')
+      c.fillStyle = paper
+      c.textAlign = 'center'
+      c.textBaseline = 'middle'
+      c.font = 'bold ' + round(1.03 * r) + 'px Georgia,serif'
+      c.fillText(roomNames[i], x, Y + 1)
+    }
+  }
+}
+
+// A perspective cut through the selected passage. A bay is the distance
+// between consecutive transverse arches. The camera moves one bay per tick.
+function arcadeView(c, W, span, distance, t) {
+  const { draw, star, line, oval, disc, arch, linear, halo, box } = atelier(c)
+  const lens = min(W * 0.55, 610),
+    V = 536
+  const tint = pigments[span.b],
+    red = shades[span.a]
+  const z0 = 0.86 - 0.86 * distance,
+    scale = (i) => lens / max(0.105, z0 + 0.86 * i)
+  const point = (i, x, y) => [x * scale(i), y * scale(i)]
+  c.save()
+  c.translate(W / 2, V)
+  // The entrance to the far tower.
+  c.save()
+  const end = scale(span.n + 0.66)
+  c.scale(end, end)
+  box(-1.7, -2.5, 3.4, 3.8, linear(-1.6, 0, 2, 0, '#402039', '#b95d48', '#633550'))
+  arch(0, 1.2, 1.2, 3, '#142347', brass, 0.075)
+  arch(0, 1.2, 1, 2.86, linear(0, -1.6, 0, 1.2, '#240e41', red, tint), paper, 0.036)
+  for (let j = -3; j <= 3; j++) line(j * 0.23, -1.43 + abs(j) * 0.096, j * 0.23, 1.2, '#27163884', 0.025)
+  halo(0, -0.32, 1.74, tint + '99')
+  disc(0, -0.32, 0.65, night, brass, 0.055)
+  disc(0, -0.32, 0.55, null, tint, 0.018)
+  for (let j = 0; j < 24; j++)
+    star(0.61 * cos((j * PI) / 12), -0.32 + 0.61 * sin((j * PI) / 12), 0.041, paper)
+  c.fillStyle = paper
+  c.font = 'bold 0.45px Georgia'
+  c.textAlign = 'center'
+  c.textBaseline = 'middle'
+  c.fillText(roomNames[span.b], 0, -0.31)
+  c.restore()
+  // Mosaic pavement and a painted vault. Clip the nearest bay at the eye.
+  const face = (i, u, v, x, y, color, edge, weight) =>
+    draw(
+      [point(i, u, v), point(i + 1, u, v), point(i + 1, x, y), point(i, x, y), point(i, u, v)],
+      color,
+      edge,
+      weight,
+    )
+  for (let i = span.n; i >= -1; i--) {
+    if (z0 + (i + 1) * 0.86 <= 0.105) continue
+    const k = scale(i),
+      l = scale(i + 1)
+    face(i, -1.48, 1, 1.48, 1, '#252c4e')
+    face(i, -1.48, -1.62, 1.48, -1.62, '#121934')
+    for (let j = -4; j < 4; j++) {
+      const x = j * 0.25
+      for (let m = 0; m < 2; m++) {
+        const a = i + 0.5 * m,
+          b = a + 0.5
+        const A = point(a, x, 1),
+          B = point(b, x, 1),
+          C = point(b, x + 0.25, 1),
+          D = point(a, x + 0.25, 1)
+        const mix = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+        const even = (j + m) % 2 === 0
+        draw([A, B, C, D, A], even ? '#304876' : '#15284c', '#8f7c76', 0.6)
+        draw(
+          [mix(A, B), mix(B, C), mix(C, D), mix(A, D), mix(A, B)],
+          even ? '#236477' : '#422e50',
+          '#c99559',
+          0.8,
+        )
+      }
+    }
+    for (const side of [-1, 1]) {
+      for (const [x, u, f] of [
+        [0.97, 1.22, '#b67b45'],
+        [0.98, 1.16, '#6c3042'],
+        [0.999, 1.14, red],
+        [0.48, 0.5, brass],
+        [0.42, 0.44, '#b66f45'],
+      ]) {
+        face(i, side * x, 1, side * u, 1, f)
+      }
+      // Cornice, parapet, window and the ribs that join one bay to the next.
+      face(i, side, 1, side, 0.63, '#442c48')
+      face(i, side, 0.63, side, 0.55, brass)
+      face(i, side, 0.615, side, 0.59, '#fee195')
+      for (let j = 0; j < 6; j++) {
+        const d = i + j / 6
+        draw(
+          [
+            point(d, side, 0.68),
+            point(d + 0.115, side, 0.68),
+            point(d + 0.115, side, 0.94),
+            point(d, side, 0.94),
+          ],
+          '#142744',
+          brass,
+          1,
+        )
+      }
+      const X = side
+      draw(
+        [
+          point(i, X, -0.02),
+          [...point(i + 0.18, X, -0.99), ...point(i + 0.85, X, -0.99), ...point(i + 1, X, -0.02)],
+          point(i + 1, X, -1.7),
+          point(i, X, -1.7),
+        ],
+        side < 0 ? '#1c2344' : '#39203c',
+        '#ffca7b',
+        max(1, 0.014 * l),
+      )
+      face(i, side, -0.52, 0, -1.62, side < 0 ? '#17335a' : '#1b2c51')
+      for (let j = 0; j < 6; j++) {
+        const f = j / 6
+        face(
+          i,
+          side * f,
+          -1.62 + f * 1.1,
+          side * (f + 0.014),
+          -1.62 + (f + 0.014) * 1.1,
+          j === 0 ? '#f8c573' : '#437794',
+        )
+      }
+    }
+    // Harsh bands of sunset across the polished floor.
+    draw(
+      [point(i, -1, 1), point(i + 0.36, -1, 1), point(i + 0.9, 1, 1), point(i + 0.54, 1, 1)],
+      '#ffbb6d33',
+    )
+    if (i < 0 || z0 + i * 0.86 < 0.11) continue
+    c.save()
+    c.scale(k, k)
+    const stone = linear(-1.32, 0, 1.32, 0, '#391e40', '#ce7955', '#ffe29d', '#5b3859', '#291737')
+    const vault = [
+      [-1, -0.27],
+      [-0.95, -0.96, -0.31, -0.96, 0, -1.37],
+      [0.31, -0.96, 0.95, -0.96, 1, -0.27],
+    ]
+    draw([...vault, [1.38, -0.27], [1.38, -1.96], [-1.38, -1.96], [-1.38, -0.27]], '#161e42')
+    for (const [w, color] of [
+      [0.32, '#592047'],
+      [0.295, brass],
+      [0.27, '#122740'],
+      [0.225, '#23747a'],
+      [0.195, '#e5b464'],
+      [0.17, '#481d39'],
+      [0.14, red],
+      [0.104, '#f5b969'],
+      [0.067, stone],
+      [0.022, paper],
+    ])
+      draw(vault, null, color, w)
+    for (const side of [-1, 1]) {
+      c.save()
+      c.scale(side, 1)
+      const paint = linear(0.89, 0, 1.13, 0, '#fff1b4', '#c77f60', '#754157', '#382044')
+      box(0.895, -0.25, 0.23, 1.25, paint)
+      for (let j = 0; j < 6; j++)
+        line(0.92 + j * 0.035, -0.23, 0.92 + j * 0.035, 0.91, '#652c4c88', 0.01)
+      for (const [y, w, h, f] of [
+        [0.81, 0.27, 0.08, brass],
+        [0.87, 0.34, 0.115, paint],
+        [0.958, 0.4, 0.055, '#3c2140'],
+        [-0.32, 0.33, 0.1, paint],
+        [-0.34, 0.44, 0.045, brass],
+        [-0.27, 0.34, 0.025, paper],
+        [-0.23, 0.3, 0.023, '#d36937'],
+      ])
+        box(1 - w / 2, y, w, h, f)
+      for (let j = 0; j < 20; j++) {
+        const u = j / 20,
+          d = 1 - u
+        const x = d ** 3 + 3 * d * d * u * 0.95 + 3 * d * u * u * 0.31
+        const y = -0.27 * d ** 3 - 2.88 * d * u - 1.37 * u ** 3
+        star(x, y, 0.037, j % 2 ? tint : paper)
+      }
+      // Suspended pierced lamps.
+      const x = 0.765,
+        y = -0.074 + 0.05 * sin(i + span.b)
+      line(x, -0.744, x, y, brass, 0.008)
+      draw(
+        [
+          [x, y - 0.08],
+          [x - 0.069, y + 0.04],
+          [x - 0.03, y + 0.142],
+          [x + 0.03, y + 0.142],
+          [x + 0.069, y + 0.04],
+          [x, y - 0.08],
+        ],
+        '#ffab36',
+        paper,
+        0.009,
+      )
+      halo(x, y + 0.06, 0.29, '#ffac3699')
+      star(x, y + 0.04, 0.103, paper)
+      c.restore()
+    }
+    disc(0, -1.31, 0.112, night, brass, 0.016)
+    star(0, -1.31, 0.101, tint)
+    c.restore()
+  }
+  const progress = distance % 1
+  const light = scale(distance + 0.85)
+  const x = 0.11 * sin(t * 2) * light,
+    y = 0.09 * cos(t * 1.7) * light
+  c.globalAlpha = 0.67
+  halo(x, y, 0.255 * light, tint + '9c')
+  c.globalAlpha = 1
+  star(x, y, light * (0.048 + 0.04 * progress), paper)
+  for (let i = 0; i < 23; i++) {
+    const a = i * 2.4 + t * 0.98,
+      r = light * (0.03 + 0.12 * (i / 23))
+    disc(x + r * cos(a), y + r * sin(a), 1 + 1.4 * sin(i) ** 2, tint)
+  }
+  c.restore()
+}
+
+      const $ = (id) => document.getElementById(id)
+const canvas = $('city'),
+  ctx = canvas.getContext('2d', { alpha: false }),
+  guide = $('guide')
+const back = document.createElement('canvas'),
+  wall = back.getContext('2d', { alpha: false })
+const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+const initial = readScore(JSON.parse($('amphion-score').textContent))
+const saved = [],
+  urls = []
+let score = structuredClone(initial),
+  selected = 0,
+  mode = 'map'
+let W,
+  scale,
+  plan,
+  dirty = true,
+  drag,
+  needsFrame = true
+let time = 0,
+  clock,
+  bellAge = [],
+  flying = [],
+  age = 0,
+  phase = 0,
+  turns = [],
+  dead = false
+let running = !reduce.matches,
+  prior,
+  frameId,
+  sounding = false,
+  audio,
+  bus
+const viewNames = ['map', 'walk', 'rose', 'code']
+const pauseIcon = '<path d="M8 6v12M16 6v12" stroke-width="3"/>'
+const startIcon = '<path d="M6 4l13 8-13 8Z"/>'
+const tune = () => score.edges[selected]
+function redraw() {
+  needsFrame = true
+  if (!frameId) frameId = requestAnimationFrame(frame)
+}
+function announce() {
+  const n = score.edges.length
+  $('stats').textContent = '8 bells · ' + n + (n === 1 ? ' bridge' : ' bridges')
+  $('bridge').replaceChildren()
+  score.edges.forEach(([a, b], i) => $('bridge').add(new Option(roomNames[a] + ' → ' + roomNames[b], i)))
+  if (!n) $('bridge').add(new Option('No bridges', 0))
+  $('bridge').disabled = $('walk').disabled = $('cut').disabled = !n
+  $('undo').disabled = !saved.length
+  reflect()
+}
+function reflect() {
+  const size = tune()?.[2] || 0
+  $('bridge').selectedIndex = selected
+  $('bays').textContent = size === 1 ? '1 bay' : size + ' bays'
+  $('minus').disabled = size <= 1
+  $('plus').disabled = !size || size >= 12
+  $('hint').textContent =
+    mode === 'walk'
+      ? dead
+        ? 'End of passage. Pick a bridge to continue.'
+        : running
+          ? 'Walking at ¼ speed · One bay per step'
+          : 'Tap the passage to walk one step.'
+      : mode === 'rose'
+        ? 'Tap a small petal to hear its step.'
+        : mode === 'code'
+          ? 'Keep the program and run it anywhere.'
+          : 'Ring a tower. Drag to another to build a bridge.'
+}
+function controls() {
+  $('play').setAttribute('aria-label', running ? 'Pause' : 'Play')
+  $('play').innerHTML =
+    '<svg class="icon" viewBox="0 0 24 24">' + (running ? pauseIcon : startIcon) + '</svg>'
+  for (const id of viewNames) $(id).setAttribute('aria-pressed', id === mode)
+  $('rose-view').hidden = mode !== 'rose'
+  $('read').hidden = mode !== 'rose'
+  $('code-view').hidden = mode !== 'code'
+  canvas.hidden = mode === 'rose' || mode === 'code'
+  reflect()
+}
+function compose() {
+  if (mode === 'rose') {
+    solo = -1
+    $('rose-view').innerHTML = glassOf(score)
+  }
+  if (mode === 'code') $('program').textContent = cityProgram(score)
+}
+let solo = -1
+function audition(n) {
+  const player = bells(score.start, score.edges)
+  let chord
+  for (let i = 0; i <= n; i++) chord = player.step()
+  solo = n
+  running = false
+  controls()
+  for (const el of $('rose-view').querySelectorAll('[data-step]'))
+    el.classList.toggle('lit', Number(el.dataset.step) === n)
+  const names = roomNames.filter((_, i) => chord & (1 << i))
+  if (sounding) {
+    for (let i = 0; i < 8; i++)
+      if (chord & (1 << i)) voice(audio, bus, i, audio.currentTime, 1 / sqrt(names.length))
+  }
+  $('hint').textContent =
+    'Step ' +
+    (n + 1) +
+    ' · ' +
+    (names.join(' + ') || 'Rest') +
+    (!sounding && names.length ? ' · Sound off' : '')
+}
+$('rose-view').onclick = (e) => {
+  const el = e.target.closest('[data-step]')
+  if (el) audition(Number(el.dataset.step))
+}
+$('rose-view').onkeydown = (e) => {
+  if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return
+  e.preventDefault()
+  audition((solo + (e.key === 'ArrowLeft' ? -1 : 1) + 48) % 48)
+}
+function ring(chord) {
+  const ids = roomNames.map((_, i) => i).filter((i) => chord & (1 << i))
+  for (const i of ids) {
+    bellAge[i] = 0
+    if (sounding && audio.state === 'running')
+      voice(audio, bus, i, audio.currentTime, 1 / sqrt(ids.length))
+  }
+  score.edges.forEach(([a, b, n], index) => {
+    if (chord & (1 << a)) flying.push({ index, left: n, total: n })
+  })
+}
+function begin() {
+  age = phase = 0
+  turns = Array(8).fill(0)
+  const first = mode === 'walk' ? tune()[0] : score.start
+  if (mode === 'walk') turns[first] = score.edges.filter(([a]) => a === first).indexOf(tune()) + 1
+  clock = bells(first, score.edges)
+  bellAge = Array(8).fill(9)
+  flying = []
+  dead = false
+  ring(clock.step())
+  reflect()
+  prior = undefined
+  redraw()
+}
+function nextBeat() {
+  bellAge = bellAge.map((n) => n + 1)
+  flying = flying.filter((f) => --f.left > 0)
+  ring(clock.step())
+  if (mode !== 'walk') return
+  if (++age < tune()[2]) return
+  const to = tune()[1]
+  const exits = plan.paths.filter((p) => p.a === to)
+  if (!exits.length) {
+    dead = true
+    running = false
+    phase = 0
+    controls()
+    return
+  }
+  selected = exits[turns[to]++ % exits.length].index
+  age = 0
+  reflect()
+}
+function advance(dt) {
+  time += dt
+  phase += dt * (mode === 'walk' ? 0.75 : 3)
+  while (phase >= 1 && !dead) {
+    phase--
+    nextBeat()
+  }
+}
+function measure() {
+  const b = $('field').getBoundingClientRect()
+  // An iframe may receive its first commands before layout. Use a valid
+  // temporary page until ResizeObserver supplies the final dimensions.
+  if (!b.width || !b.height) {
+    if (plan) return
+    W = 1400
+    scale = 1
+    plan = survey(W, score)
+    return
+  }
+  const dpr = min(devicePixelRatio, 2, 1800 / max(b.width, b.height))
+  canvas.width = back.width = round(b.width * dpr)
+  canvas.height = back.height = round(b.height * dpr)
+  scale = canvas.height / 1000
+  W = canvas.width / scale
+  wall.setTransform(scale, 0, 0, scale, 0, 0)
+  plan = survey(W, score)
+  dirty = true
+  redraw()
+}
+function paint() {
+  if (!plan || canvas.hidden) return
+  if (dirty) {
+    if (mode === 'walk') panorama(wall, W)
+    else cityPainting(wall, W, plan)
+    dirty = false
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.drawImage(back, 0, 0)
+  ctx.setTransform(scale, 0, 0, scale, 0, 0)
+  if (mode === 'walk') {
+    arcadeView(ctx, W, plan.paths[selected], age + phase, time)
+    return
+  }
+  const pulses = flying.map((f) => ({ index: f.index, phase: 1 - (f.left - phase) / f.total }))
+  illuminate(
+    ctx,
+    W,
+    plan,
+    time,
+    pulses,
+    bellAge.map((n) => n + phase),
+    selected,
+    score.start,
+  )
+  if (drag) {
+    const a = plan.rooms[drag.id]
+    const pen = atelier(ctx)
+    pen.line(a.x, a.y, drag.x, drag.y, '#ffcc78', 4)
+    pen.star(drag.x, drag.y, 14, paper)
+  }
+}
+function frame(now) {
+  frameId = 0
+  const active = running && !document.hidden && !guide.open
+  if (active && prior !== undefined) advance(min(0.25, (now - prior) / 1000))
+  prior = active ? now : undefined
+  if (active || needsFrame) paint()
+  needsFrame = false
+  if (active) frameId = requestAnimationFrame(frame)
+}
+function view(id) {
+  if (id === 'walk' && !tune()) return
+  const travel = mode === 'walk' || id === 'walk'
+  mode = id
+  if (travel) {
+    dirty = true
+    begin()
+  }
+  controls()
+  compose()
+  redraw()
+}
+for (const id of viewNames) $(id).onclick = () => view(id)
+$('play').onclick = () => {
+  running = !running
+  if (running && dead) begin()
+  prior = undefined
+  controls()
+  redraw()
+}
+$('rewind').onclick = begin
+$('sound').onclick = async () => {
+  try {
+    if (!audio) {
+      audio = new AudioContext()
+      bus = instrument(audio)
+    }
+    if (!sounding) {
+      await audio.resume()
+      sounding = true
+      begin()
+    } else {
+      sounding = false
+      await audio.suspend()
+    }
+    $('sound').setAttribute('aria-pressed', sounding)
+  } catch {
+    sounding = false
+    $('hint').textContent = 'Sound unavailable in this browser.'
+  }
+}
+function select(index) {
+  selected = index
+  if (mode === 'walk') begin()
+  reflect()
+  redraw()
+}
+$('bridge').onchange = (e) => select(Number(e.target.value))
+function rebuild() {
+  selected = bound(selected, 0, max(0, score.edges.length - 1))
+  if (!tune() && mode === 'walk') mode = 'map'
+  plan = survey(W, score)
+  dirty = true
+  announce()
+  begin()
+  controls()
+  compose()
+}
+function edit(fn) {
+  saved.push({ score: structuredClone(score), selected })
+  if (saved.length > 32) saved.shift()
+  fn()
+  rebuild()
+}
+$('minus').onclick = () => edit(() => tune()[2]--)
+$('plus').onclick = () => edit(() => tune()[2]++)
+$('cut').onclick = () => edit(() => score.edges.splice(selected, 1))
+$('undo').onclick = () => {
+  if (!saved.length) return
+  const state = saved.pop()
+  selected = state.selected
+  score = state.score
+  rebuild()
+}
+$('reset').onclick = () => {
+  guide.close()
+  mode = 'map'
+  edit(() => {
+    score = structuredClone(initial)
+    selected = 0
+  })
+}
+function coordinates(e) {
+  const r = canvas.getBoundingClientRect()
+  return [((e.clientX - r.x) * W) / r.width, ((e.clientY - r.y) * 1000) / r.height]
+}
+function nearest(x, y) {
+  let d = Infinity,
+    choice
+  for (const room of plan.rooms) {
+    const dist = hypot(room.x - x, bound(y, room.peak, room.y + 57 * room.s) - y)
+    if (dist < max(65 * room.s, 18000 / canvas.clientHeight) && dist < d) {
+      d = dist
+      choice = room.i
+    }
+  }
+  return choice
+}
+canvas.onpointerdown = (e) => {
+  if (!e.isPrimary || e.button !== 0 || drag) return
+  if (mode === 'walk') {
+    if (dead) return begin()
+    if (!running) {
+      phase = 0
+      nextBeat()
+      redraw()
+    } else $('play').click()
+    return
+  }
+  const [x, y] = coordinates(e),
+    id = nearest(x, y)
+  if (id === undefined) {
+    let best = 22000 / canvas.clientHeight,
+      hit
+    for (const p of plan.paths)
+      for (let j = 1; j < 40; j++) {
+        const [X, Y] = p.at(j / 40),
+          d = hypot(X - x, Y - y)
+        if (d < best) {
+          hit = p.index
+          best = d
+        }
+      }
+    if (hit !== undefined) select(hit)
+    return
+  }
+  canvas.setPointerCapture(e.pointerId)
+  drag = { id, x, y, origin: [e.clientX, e.clientY], pointer: e.pointerId, start: e.timeStamp, far: 0 }
+  redraw()
+}
+canvas.onpointermove = (e) => {
+  if (e.pointerId !== drag?.pointer) return
+  ;[drag.x, drag.y] = coordinates(e)
+  drag.far = max(drag.far, hypot(e.clientX - drag.origin[0], e.clientY - drag.origin[1]))
+  redraw()
+}
+canvas.onpointerup = (e) => {
+  if (e.pointerId !== drag?.pointer) return
+  const { id: a, far, start } = drag
+  drag = null
+  redraw()
+  const b = nearest(...coordinates(e))
+  if (b === undefined) return
+  if (a === b && far < 25) {
+    // A tap injects a single new note, without rewriting the saved entrance.
+    if (running) clock.fire(a)
+    else {
+      bellAge[a] = 0
+      if (sounding) voice(audio, bus, a, audio.currentTime, 1)
+    }
+    const route = score.edges.findIndex(([from]) => from === a)
+    if (route !== -1) select(route)
+    return
+  }
+  const found = score.edges.findIndex((edge) => edge[0] === a && edge[1] === b)
+  if (found >= 0) {
+    select(found)
+    return
+  }
+  edit(() => {
+    const n = bound(round((e.timeStamp - start) / 333), 1, 12)
+    score.edges.push([a, b, n, []])
+    selected = score.edges.length - 1
+  })
+}
+canvas.onlostpointercapture = canvas.onpointercancel = (e) => {
+  if (drag?.pointer === e.pointerId) {
+    drag = null
+    redraw()
+  }
+}
+function show(files) {
+  $('heading').textContent = files ? 'Keep this city' : 'The city of bells'
+  $('about').hidden = files
+  $('files').hidden = !files
+  guide.showModal()
+  prior = undefined
+}
+$('help').onclick = () => show(false)
+$('close').onclick = () => guide.close()
+guide.onclose = () => {
+  for (const url of urls.splice(0)) URL.revokeObjectURL(url)
+  for (const a of guide.querySelectorAll('a')) a.removeAttribute('href')
+  prior = undefined
+  redraw()
+}
+function file(id, content, type, name) {
+  const url = URL.createObjectURL(new Blob([content], { type }))
+  urls.push(url)
+  $(id).href = url
+  $(id).download = name
+}
+$('keep').onclick = () => {
+  if (parent !== window) {
+    running = false
+    controls()
+    parent.postMessage({ amphion: score }, '*')
+    return
+  }
+  const doc = document.documentElement.cloneNode(true)
+  doc.querySelector('#amphion-score').textContent = JSON.stringify(score)
+  for (const id of ['program', 'rose-view', 'bridge']) doc.querySelector('#' + id).replaceChildren()
+  doc.querySelector('#sound').setAttribute('aria-pressed', 'false')
+  file('html', '<!doctype html>' + doc.outerHTML, 'text/html', 'Amphion.html')
+  file('module', cityProgram(score), 'text/javascript', 'Amphion.mjs')
+  file('svg', glassOf(score), 'image/svg+xml', 'Rose.svg')
+  file('midi', midi(phrase(score)), 'audio/midi', 'Amphion.mid')
+  show(true)
+}
+document.addEventListener('visibilitychange', () => {
+  prior = undefined
+  redraw()
+})
+reduce.addEventListener('change', () => {
+  if (reduce.matches) {
+    running = false
+    controls()
+  }
+})
+new ResizeObserver(measure).observe($('field'))
+measure()
+announce()
+begin()
+controls()
+
+$('read').onclick = () => $('art').click()
+$('art').onchange = async (e) => {
+  const file = e.target.files[0]
+  if (!file) return
+  e.target.value = ''
+  const imported = file.size <= 1000000 && readRose(await file.text().catch(() => ''))
+  if (!imported) {
+    $('hint').textContent = 'Use an intact Amphion SVG under 1 MB.'
+    return
+  }
+  mode = 'map'
+  edit(() => {
+    score = imported
+    selected = 0
+  })
+  $('hint').textContent = 'Read the city from 144 stones. Undo to return.'
+}
+
+    </script>
+  </body>
+</html>

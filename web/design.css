@@ -879,7 +879,7 @@ summary {
 .shortcuts {
   display: flex;
   align-items: center;
-  gap: clamp(8px, 1.25vw, 16px);
+  gap: 8px;
 }
 .shortcuts .accent {
   color: var(--gold);
@@ -1067,16 +1067,43 @@ main:has(.expanded) {
 #physis {
   color: #ffb092;
 }
-@media (min-width: 701px) and (max-width: 830px) {
+
+.shortcuts {
+  white-space: nowrap;
+}
+#amphion {
+  color: #a9dcff;
+}
+@media (min-width: 701px) and (max-width: 960px) {
   .shortcuts a span {
     display: none;
   }
+  .shortcuts button.link i {
+    display: none;
+  }
 }
-@media (max-width: 465px) {
+@media (max-width: 570px) {
   .shortcuts button.link i {
     display: none;
   }
   .shortcuts button.link {
+    font-size: clamp(10px, 2.82vw, 13px);
     min-height: 36px;
+  }
+}
+@media (max-width: 380px) {
+  .shortcuts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px 8px;
+  }
+  .shortcuts button.link {
+    font-size: 12px;
+    min-height: 30px;
+  }
+  .shortcuts button.link i {
+    display: block;
+    width: 11px;
+    height: 11px;
   }
 }
