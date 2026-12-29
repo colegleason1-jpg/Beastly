@@ -1,5 +1,7 @@
 # Beastly · Athanor
 
+**[Pneuma](PNEUMA.md)** gives a lantern moth two memories and a dream. Fork a life, change one ability and listen to both paths. [Play offline](https://github.com/colegleason1-jpg/Beastly/raw/refs/heads/athanor-gallery/gallery/Pneuma.html).
+
 **[Noesis · The rain mirror](NOESIS.md)** gives two learners the same rain and different keys. [Play offline](https://github.com/colegleason1-jpg/Beastly/raw/refs/heads/athanor-gallery/gallery/Noesis.html), move the pipes, then let them change their minds. The last frame of [the stereo film](https://github.com/colegleason1-jpg/Beastly/raw/refs/heads/athanor-gallery/gallery/Noesis.mp4) carries a forest you can continue in Binah.
 
 **[House of Binah](BINAH.md)** grows a forest that learns the weather. Draw a melody. Compare two skies, burn a clearing or save the entire garden in a woven border. [Download the offline garden](https://github.com/colegleason1-jpg/Beastly/raw/refs/heads/athanor-gallery/gallery/Binah.html) and use **Read** with [the film](https://github.com/colegleason1-jpg/Beastly/raw/refs/heads/athanor-gallery/gallery/Binah.mp4) to resume at dawn 96.

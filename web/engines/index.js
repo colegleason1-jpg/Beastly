@@ -1,3 +1,5 @@
+export * as pneuma from './pneuma.js'
+export * as pneumaArt from './pneuma-art.js'
 export * as anima from './anima.js'
 export * as animaArt from './anima-art.js'
 export * as amphion from './amphion.js'
