@@ -1,9 +1,10 @@
+import { roomNames } from './amphion.js'
 // The landscape and the arcades share a coordinate system with a 1000-unit sky.
 // Keep the pen work on a backing canvas. Only the passing light moves each frame.
 const { PI, sin, cos, abs, min, max, floor, round, sqrt, hypot, pow } = Math,
   TAU = PI * 2
 const bound = (x, a, b) => min(b, max(a, x))
-function dice(n) {
+export function dice(n) {
   return () => (n = (n * 16807) % 2147483647) / 2147483647
 }
 const pigments = ['#ffe48f', '#ff9270', '#57f4cf', '#8cdfff', '#ffd591', '#ff969e', '#66ebfc', '#ffbd5d']
@@ -12,7 +13,7 @@ const dark = '#151732',
   night = '#09162b',
   brass = '#e7a449',
   paper = '#fff5be'
-function atelier(c) {
+export function atelier(c) {
   function grad(g, colors) {
     colors.forEach((v, j) => g.addColorStop(j / (colors.length - 1), v))
     return g
@@ -92,7 +93,7 @@ function atelier(c) {
   return { linear, glow, draw, oval, disc, box, line, halo, star, arch }
 }
 
-function panorama(c, W) {
+export function panorama(c, W) {
   const { linear, draw, box, line, star, oval, disc, halo } = atelier(c)
   const r = dice(7345)
   box(
@@ -219,7 +220,7 @@ function panorama(c, W) {
   }
 }
 
-function tower(c, id, height, importance) {
+export function tower(c, id, height, importance) {
   const { draw, oval, disc, star, arch, line, box, linear, halo } = atelier(c)
   const r = dice(922 + id * 19)
   const stone = linear(-48, 0, 49, 0, '#25305a', '#49305c', '#a05457', '#f0a054', '#ffdc8c')
@@ -378,7 +379,7 @@ function tower(c, id, height, importance) {
 }
 
 // Layout stays legible from a tall phone to a wide stage.
-function survey(W, score) {
+export function survey(W, score) {
   const S = min(1.24, W / 1180)
   const wide = min(W * 0.422, 790)
   const locations = [
@@ -424,7 +425,7 @@ function survey(W, score) {
   })
   return { rooms, paths, S }
 }
-function buildBridge(c, route, S) {
+export function buildBridge(c, route, S) {
   const { at, n } = route,
     { line, draw, disc, linear } = atelier(c)
   for (let i = 0; i < n; i++) {
@@ -472,7 +473,7 @@ function buildBridge(c, route, S) {
     }
   }
 }
-function island(c, room) {
+export function island(c, room) {
   const { x, y, s, h, i, degree } = room
   const { oval, line } = atelier(c),
     r = dice(444 + i)
@@ -497,7 +498,7 @@ function island(c, room) {
   tower(c, i, h, degree)
   c.restore()
 }
-function cityPainting(c, W, plan) {
+export function cityPainting(c, W, plan) {
   const { S, rooms, paths } = plan
   panorama(c, W)
   const { line, star, halo, disc } = atelier(c)
@@ -564,7 +565,7 @@ function cityPainting(c, W, plan) {
   }
 }
 
-function illuminate(c, W, plan, t, pulses, ring, selected, start, still) {
+export function illuminate(c, W, plan, t, pulses, ring, selected, start, still) {
   const { line, halo, star, disc, oval, draw } = atelier(c)
   const { paths, rooms, S } = plan
   const path = paths[selected]
@@ -638,7 +639,7 @@ function illuminate(c, W, plan, t, pulses, ring, selected, start, still) {
 
 // A perspective cut through the selected passage. A bay is the distance
 // between consecutive transverse arches. The camera moves one bay per tick.
-function arcadeView(c, W, span, distance, t) {
+export function arcadeView(c, W, span, distance, t) {
   const { draw, star, line, oval, disc, arch, linear, halo, box } = atelier(c)
   const lens = min(W * 0.55, 610),
     V = 536

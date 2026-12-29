@@ -1,22 +1,30 @@
-import { mapPng } from './atlas.js'
-import { germinate, groveCopy, lineage, listenTo } from './orpheus.js'
-import { treeRing } from './orpheus-art.js'
-import { pondCopy } from './tide.js'
-import { imprint } from './nereid-art.js'
-import { midi, phrase } from './midi.js'
-import { bloomScore, grow, plate as treePrint, readSeed, seededCopy, seedFrom } from './physis.js'
-import { cityCopy, cityProgram, glassOf } from './amphion.js'
-import { scoredCopy, readScore } from './score.js'
-import { enableMotion, withMotion } from './motion.js'
-import { backup, readBackup, storeImport } from './backup.js'
-import { journal, record, duration, timeline } from './journal.js'
-import { orrery } from './sky.js'
-import { plate } from './plates.js'
+import { openEcho } from './engines/echo-studio.js'
+import { mapPng } from './engines/atlas.js'
+import { germinate, groveCopy, lineage, listenTo } from './engines/orpheus.js'
+import { treeRing } from './engines/orpheus-art.js'
+import { pondCopy } from './engines/tide.js'
+import { imprint } from './engines/nereid-art.js'
+import { midi, phrase } from './engines/midi.js'
+import {
+  bloomScore,
+  grow,
+  plate as treePrint,
+  readSeed,
+  seededCopy,
+  seedFrom,
+} from './engines/physis.js'
+import { cityCopy, cityProgram, glassOf } from './engines/amphion.js'
+import { scoredCopy, readScore } from './engines/score.js'
+import { enableMotion, withMotion } from './engines/motion.js'
+import { backup, readBackup, storeImport } from './engines/backup.js'
+import { journal, record, duration, timeline } from './engines/journal.js'
+import { orrery } from './engines/sky.js'
+import { plate } from './engines/plates.js'
 import { spells } from './spells.js'
-import { features, forward } from './rank.js'
-import weights from './weights.js'
-import { fixtures, parseChecks, frameSource, repairBrief } from './checks.js'
-import { clean, unpack } from './stream.js'
+import { features, forward } from './engines/rank.js'
+import weights from './engines/weights.js'
+import { fixtures, parseChecks, frameSource, repairBrief } from './engines/checks.js'
+import { clean, unpack } from './engines/stream.js'
 
 const kit = globalThis.athanorPortable
 const remote = kit?.remote === true
@@ -137,7 +145,9 @@ function go(hash) {
   if (location.hash === '#' + hash) render()
   else location.hash = hash
 }
+let closeEcho
 function render() {
+  closeEcho?.()
   const route = location.hash.slice(1) || 'forge'
   const r = byId(route.split('/')[1])
   if (dialog.open) dialog.close()
@@ -337,7 +347,7 @@ document.addEventListener('click', (e) => {
   if (!e.target.closest('#mode,#engine,#attach,.popover')) $('.popover')?.remove()
 })
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !dialog.open) {
+  if (e.key === 'Escape' && !dialog.open && !closeEcho) {
     $('.popover')?.remove()
     if ($('.drawing #draw')) $('#draw').click()
     else $('.expanded #expand')?.click()
@@ -933,6 +943,35 @@ window.addEventListener('message', (event) => {
   if ($('#stage iframe') && event.source === $('#stage iframe').contentWindow) {
     const error =
       typeof event.data?.fault === 'string' ? 'Script error · ' + event.data.fault.slice(0, 200) : ''
+    if (closeEcho) return
+    if (tab === 'Preview' && event.data?.echo && !dialog.open) {
+      const r = byId(location.hash.split('/')[1])
+      const state = lineage(event.data.echo)
+      if (!r || !state) return
+      // The frame can suggest a melody. Only an explicit tap in the host
+      // studio can start a microphone or choose a file.
+      const sessionClose = openEcho({
+        song: state.song,
+        onClose: () => {
+          closeEcho = undefined
+        },
+        onPlant: async (song) => {
+          const html = await readStarter('orpheus')
+          if (!html || closeEcho !== sessionClose || byId(location.hash.split('/')[1]) !== r)
+            throw Error()
+          const child = forkVersion(r)
+          child.title = 'Echo · A tree from a melody'
+          child.prompt = 'Grow a tree from these 48 musical steps.'
+          child.engine = 'Echo'
+          child.checks = fixtures.orpheus
+          child.code = groveCopy(html, { season: 1, song })
+          if (!child.code) throw Error()
+          playCopy(child)
+        },
+      })
+      closeEcho = sessionClose
+      return
+    }
     if (tab === 'Preview' && event.data?.orpheus && !dialog.open) {
       const r = byId(location.hash.split('/')[1])
       const state = lineage(event.data.orpheus)

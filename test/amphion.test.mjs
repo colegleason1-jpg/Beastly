@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { amphion, opening } from '../scripts/amphion.mjs'
-import { bells, glassOf, readRose, cityCopy, cityProgram } from '../web/amphion.js'
-import { phrase, midi } from '../web/midi.js'
-import { founder, grow, bloomScore } from '../web/physis.js'
+import { bells, glassOf, readRose, cityCopy, cityProgram } from '../web/engines/amphion.js'
+import { phrase, midi } from '../web/engines/midi.js'
+import { founder, grow, bloomScore } from '../web/engines/physis.js'
 const full = { start: 7, edges: Array.from({ length: 64 }, (_, i) => [i >> 3, i % 8, 1 + (i % 12), []]) }
 const empty = { start: 5, edges: [] }
 const sample = bloomScore(grow(founder))

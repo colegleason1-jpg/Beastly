@@ -640,3 +640,22 @@ install(state, false, true)
 new ResizeObserver(measure).observe(canvas)
 measure()
 redraw()
+
+$('hum').onclick = () => {
+  playing = sound = false
+  controls()
+  ac?.suspend().catch(() => {})
+  if (parent !== window) {
+    parent.postMessage({ echo: state }, '*')
+    return
+  }
+  openEcho({
+    song: state.song,
+    onPlant: (song) =>
+      plant({ season: 1, song }, 'Your melody grew this tree · Turn on Sound to hear it.', true),
+  })
+}
+if (location.hash === '#echo' || document.body.hasAttribute('data-echo')) {
+  document.body.removeAttribute('data-echo')
+  $('hum').click()
+}

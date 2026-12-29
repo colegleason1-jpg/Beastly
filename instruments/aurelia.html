@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aurelia · Athanor</title>
+<style>
+*{box-sizing:border-box}
+html,body{background:#060813;margin:0;color:#fff2d9;overflow:hidden;font:14px system-ui,sans-serif}
+canvas,main{position:absolute;inset:0;width:100%;height:100%}
+canvas{cursor:crosshair;touch-action:none}
+main{display:flex;flex-direction:column;justify-content:space-between;padding:clamp(16px,4vh,44px) 4vw;pointer-events:none}
+h1{font:normal clamp(40px,6vw,86px)/1.12 Georgia,serif;letter-spacing:-.067em;margin:.05em 0 .08em}
+small{color:#e5b888;font:11px monospace;letter-spacing:2px}
+header,nav,aside,button,footer,section{display:flex;align-items:center}
+header{justify-content:space-between;align-items:start}
+p{margin:0;color:#c9c4d6;font-size:13px;line-height:1.6}
+aside,nav{gap:7px}
+button{background:none;font:inherit;color:#cbc8dc;border:1px solid transparent;border-radius:99px;padding:11px 17px;cursor:pointer;justify-content:center;gap:8px;pointer-events:auto;transition:background .22s}
+button:hover{background:#ffffff1c;color:white}
+button:focus-visible{outline:2px solid #ffd97e}
+button[aria-pressed=true]{background:#59415d;color:#ffdae6;border-color:#ea96c666}
+aside button,section{background:#111122bd;backdrop-filter:blur(14px);border:1px solid #bfaadc44;border-radius:99px}
+aside button{padding:11px}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.5}
+section{padding:4px;gap:2px}
+footer{flex-direction:column;gap:14px}
+#disturb{background:#f5d2a2;color:#24192a;font-weight:600;padding:16px 22px}
+#disturb:hover{background:#fff2d8}
+#formula{color:#ffb7d2}
+#inertia{position:absolute;right:4vw;top:45%;width:114px;display:flex;flex-direction:column;gap:10px;text-align:right}
+#inertia b{font:28px Georgia;color:#f6ebdb}
+#inertia span{font-size:10px;letter-spacing:.16em;color:#cfc2d0}
+#bar{height:2px;border-radius:2px;background:#f2b2c0;transform-origin:right}
+#caption{color:#d5ccdb;text-align:center;letter-spacing:.02em;text-shadow:0 1px 5px black}
+@media(max-width:790px),(max-height:500px){
+ #inertia{top:calc(clamp(16px,4vh,44px) + 55px);width:106px;gap:5px}
+ #inertia b{font-size:19px}#inertia span{font-size:9px}
+ main{padding-inline:4vw}
+ h1{font-size:36px}
+ button{padding:10px 11px;font-size:13px}
+ #disturb{padding:15px 12px}
+ small{font-size:9px}
+ footer{gap:8px}
+ p{font-size:12px}
+}
+@media(max-width:400px){button{padding:9px}#disturb{padding:14px}#disturb svg{display:none}}
+@media(max-height:460px){h1{font-size:28px}#caption{display:none}nav{transform:scale(.9)}main{padding-block:8px}}
+</style>
+</head>
+<body>
+<canvas aria-label="A glowing, elastic disc of filaments. Pluck it by dragging, or press Disturb."></canvas>
+<main>
+<header>
+<div><small>✧  RESONANCE   /   01</small><h1>Aurelia</h1>
+<p id="formula">Pink · 1/f</p></div>
+<aside>
+<button id="reset" aria-label="Reset" title="Restore the original form"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></svg></button>
+<button id="pause" aria-label="Pause" title="Pause"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14" stroke-width="3"/></svg></button>
+<button id="sound" aria-label="Sound" aria-pressed="false" title="Turn sound on or off"><svg viewBox="0 0 24 24"><path d="M2 10v4m5-9v14m5-17v20m5-15v10m5-7v4"/></svg></button>
+</aside>
+</header>
+<div id="inertia"><span>RIPPLE ENERGY</span><b id="power">0%</b><div id="bar"></div></div>
+<footer><p id="caption">Drag through the light to leave a trace</p>
+<nav aria-label="Forcing spectrum">
+<section>
+<button id="white" aria-pressed="false">White</button>
+<button id="pink" aria-pressed="true">Pink</button>
+<button id="brown" aria-pressed="false">Brown</button>
+</section>
+<button id="disturb"><svg viewBox="0 0 24 24"><path d="M12 1Q12 12 23 12Q12 12 12 23Q12 12 1 12Q12 12 12 1Z" fill="currentColor"/></svg>Disturb</button>
+</nav></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s)
+const canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false})
+// ENGINE
+const modes=['White · 1/f⁰','Pink · 1/f','Brown · 1/f²']
+const vector=()=>new Float64Array(N)
+const ring=chain(), {N,angles,x,v,memory,step}=ring
+let dtCarry=0
+function pluck(angle,strength=1){
+  ring.pluck(angle,strength)
+  $('#caption').textContent='A new resting shape · '+ring.impulses+(ring.impulses===1?' impulse':' impulses')
+  chime(angle)
+}
+function reset(){
+  ring.reset();dtCarry=0
+  $('#caption').textContent='Drag through the light to leave a trace'
+  draw()
+}
+function point(ctx,X,Y,r,color){
+  ctx.fillStyle=color;ctx.beginPath();ctx.arc(X,Y,r,0,TAU);ctx.fill()
+}
+function light(ctx,X,Y,r,start){
+  const g=ctx.createRadialGradient(X,Y,0,X,Y,r)
+  g.addColorStop(0,start);g.addColorStop(1,'transparent')
+  ctx.fillStyle=g;ctx.fillRect(X-r,Y-r,r*2,r*2)
+}
+let width,height,R,CX,CY,back
+function resize(){
+  width=innerWidth;height=innerHeight
+  if(!width||!height)return
+  const scale=min(devicePixelRatio,2,2000/width)
+  R=min(width*.359,height*.304);CX=width*.5;CY=height*.467
+  if(width<650)CY=height*.483
+  canvas.width=Math.round(width*scale);canvas.height=Math.round(height*scale)
+  c.setTransform(scale,0,0,scale,0,0)
+  back=document.createElement('canvas');back.width=canvas.width;back.height=canvas.height
+  const ctx=back.getContext('2d');ctx.scale(scale,scale)
+  ctx.fillStyle='#050713';ctx.fillRect(0,0,width,height)
+  light(ctx,CX-R*.66,CY+R*.21,R*2.8,'#062e42')
+  light(ctx,CX+R*.85,CY-R*.26,R*2.45,'#351934')
+  const rand=random(7769)
+  for(let j=0;j<width*height/365;j++){
+    const X=rand()*width,Y=rand()*height
+    const radius=.25+1.23*rand()**9
+    point(ctx,X,Y,radius,rand()<.4?'#ffe4c67d':'#85cce84a')
+    if(radius>1.3)light(ctx,X,Y,8,'#ffe39a36')
+  }
+  ctx.translate(CX,CY)
+  for(let k=0;k<3;k++){
+    ctx.beginPath();ctx.arc(0,0,R*[1.13,1.16,1.48][k],0,TAU)
+    ctx.setLineDash(k===1?[1,6]:[]);ctx.strokeStyle=k===0?'#e4adc541':'#d8bad32a';ctx.stroke()
+  }
+  ctx.setLineDash([])
+  for(let i=0;i<120;i++){
+    const a=TAU*i/120
+    const r=R*(i%10?1.148:1.18)
+    ctx.strokeStyle=i%10?'#efc9ac49':'#f4c583c9'
+    ctx.beginPath();ctx.moveTo(R*1.13*cos(a),R*1.13*sin(a));ctx.lineTo(r*cos(a),r*sin(a));ctx.stroke()
+    if(!(i%30))point(ctx,r*cos(a),r*sin(a),2,'#ffe7ba')
+  }
+  draw()
+}
+function draw(){
+  if(!back)return
+  const t=ring.clock
+  c.drawImage(back,0,0,width,height)
+  c.save();c.translate(CX,CY)
+  c.globalCompositeOperation='lighter'
+  light(c,0,0,R*1.14,'#361336')
+  light(c,0,0,R*.45,'#b33e25')
+  const rad=vector(),swirl=vector()
+  for(let i=0;i<N;i++){
+    const p=angles[i]
+    rad[i]=.84+.117*cos(8*p+t*.22)+.065*sin(3*p-t*.47)+.036*sin(16*p+.8*t)+.45*Math.tanh(1.65*x[i])
+    swirl[i]=.14*sin(4*p-t*.32)+.08*sin(7*p+t*.66)+.22*x[i]
+  }
+  const gradient=c.createLinearGradient(-R,R*.17,R,-R*.42)
+  for(const [s,hue] of [[0,'#43f5f9'],[.23,'#49b7f6'],[.4,'#ac8afa'],[.55,'#f69bdc'],[.83,'#ff7a9b'],[1,'#ffca80']])gradient.addColorStop(s,hue)
+  c.strokeStyle=gradient
+  const px=vector(),py=vector()
+  // Fold a translucent membrane back through itself. Its rim is the vibrating chain.
+  for(let j=0;j<108;j++){
+    const u=j/107
+    const twist=.73*sin(u*PI)+.17*cos(9*u+.26*t)
+    for(let i=0;i<N;i++){
+      const p=angles[i],a=p+twist+swirl[i]*sin(PI*u)+t*.049
+      const folds=sin(8*p+7*u-.38*t)
+      const r=R*(.055+u*rad[i]+.195*sin(PI*u)*folds+.048*sin(8*PI*u+4*p+t*.37))
+      px[i]=r*cos(a)
+      py[i]=r*sin(a)*.97
+    }
+    c.lineWidth=j%11?.72:1.2
+    c.globalAlpha=j%11?.123:.37
+    c.beginPath()
+    for(let i=0;i<N;i++)c.lineTo(px[i],py[i])
+    c.closePath();c.stroke()
+    if(j%3===0||j===107){
+      c.globalAlpha=.64
+      const step=j===107?1:5
+      for(let i=0;i<N;i+=step){
+        const w=(1+sin(i*117+j*31+t*1.7))*.43
+        point(c,px[i],py[i],j===107?.7+w:.24+w*.62,gradient)
+      }
+    }
+  }
+  // The fine straight and curved filaments connect the same moving points.
+  for(let i=0;i<N;i++){
+    const p=angles[i],a=p+t*.049
+    c.globalAlpha=.13;c.lineWidth=.65
+    c.beginPath()
+    const b=(i+17)%N
+    c.moveTo(px[i],py[i]);c.quadraticCurveTo(0,0,px[b],py[b]);c.stroke()
+    const reach=R*(1.055+.21*sin(9*p+t*.35)+.13*cos(19*p+t*.7)+.3*x[i])
+    const bend=a+.12*sin(5*p+t*.36)
+    const X=reach*cos(bend),Y=reach*sin(bend)
+    c.globalAlpha=.28
+    c.beginPath();c.moveTo(px[i],py[i]);c.quadraticCurveTo(1.13*px[i],1.13*py[i],X,Y);c.stroke()
+    c.globalAlpha=.91
+    if(i%3===0)light(c,X,Y,7,'#ff965376')
+    point(c,X,Y,i%3===0?1.4:.65,'#ffe3be')
+  }
+  for(let i=0;i<1200;i++){
+    const p=i*2.399963+t*.08
+    const r=R*sqrt(i/1200)*(.42+.12*sin(8*p+t*.32)+.05*sin(t+i))+x[i%N]*R*.15
+    c.globalAlpha=.4+.34*cos(i*101+t*1.5)
+    point(c,r*cos(p),r*sin(p),.33+.62*(i%4)/3,'#ffba73')
+  }
+  c.globalAlpha=1
+  light(c,0,0,R*.19,'#ff9b37');light(c,0,0,R*.061,'#ffdd8e')
+  c.restore()
+  const load=Math.round(100*ring.energy/(ring.energy+.55))
+  $('#power').textContent=load+'%'
+  $('#bar').style.transform='scaleX('+load/100+')'
+}
+let ac,osc,amp
+function tune(){
+  if(!ac)return
+  const {re,im}=spectrum(ring.mode,67,4095)
+  osc.setPeriodicWave(ac.createPeriodicWave(re,im,{disableNormalization:true}))
+}
+function chime(p,now){
+  if(!ac||now===undefined&&ac.state!=='running')return
+  now??=ac.currentTime
+  const f=[146.83,220,261.63,329.63,392,440,587.33][Math.floor((p+TAU)%TAU/TAU*7)]
+  for(const ratio of [1,1.5,2,3.01]){
+    const tone=ac.createOscillator(),env=ac.createGain()
+    tone.frequency.value=f*ratio
+    env.gain.setValueAtTime(0,now);env.gain.linearRampToValueAtTime(.062/ratio,now+.025)
+    env.gain.exponentialRampToValueAtTime(.00005,now+4/ratio)
+    tone.connect(env).connect(ac.destination);tone.start(now);tone.stop(now+4.1)
+  }
+}
+$('#sound').onclick=async()=>{
+  if(!ac){
+    ac=new AudioContext();osc=ac.createOscillator();amp=ac.createGain()
+    osc.frequency.value=.9;amp.gain.value=.017
+    tune();osc.connect(amp).connect(ac.destination);osc.start()
+    await ac.resume()
+  }else if(ac.state==='running')await ac.suspend()
+  else await ac.resume()
+  $('#sound').setAttribute('aria-pressed',ac.state==='running')
+  chime(ring.clock)
+}
+const choices=[...document.querySelectorAll('section button')]
+choices.forEach((button,j)=>button.onclick=()=>{
+  ring.mode=j;tune();$('#formula').textContent=modes[j]
+  choices.forEach((b,i)=>b.setAttribute('aria-pressed',i===j))
+})
+let paused=matchMedia('(prefers-reduced-motion:reduce)').matches
+function setPause(value){
+  paused=value
+  $('#pause').setAttribute('aria-label',paused?'Play':'Pause')
+  $('#pause').title=paused?'Play':'Pause'
+  $('#pause path').setAttribute('d',paused?'M7 5L18 12 7 19Z':'M9 5v14M15 5v14')
+}
+setPause(paused)
+$('#pause').onclick=()=>setPause(!paused)
+$('#reset').onclick=reset
+$('#disturb').onclick=()=>{setPause(false);pluck((ring.impulses+1)*2.39996)}
+let lastStroke=-1
+function touch(e){
+  if(e.type==='pointermove'&&(!canvas.hasPointerCapture(e.pointerId)||ring.clock-lastStroke<.12))return
+  if(e.type==='pointerdown')canvas.setPointerCapture(e.pointerId)
+  setPause(false);lastStroke=ring.clock
+  pluck((Math.atan2(e.clientY-CY,e.clientX-CX)-ring.clock*.049)%TAU,e.type==='pointermove'?.44:1)
+}
+canvas.onpointerdown=canvas.onpointermove=touch
+let last=0
+function frame(t){
+  requestAnimationFrame(frame)
+  if(paused){last=t;return}
+  if(t-last<30)return
+  dtCarry+=min(.15,(t-last)/1000);last=t
+  while(dtCarry>=1/120){step(1/120);dtCarry-=1/120}
+  draw()
+}
+window.onresize=resize
+resize()
+requestAnimationFrame(frame)
+</script>
+</body>
+</html>

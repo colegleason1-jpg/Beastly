@@ -17,11 +17,11 @@ const flowerDyes = [
   '#74eff0',
   '#ff6992',
 ]
-function diceO(seed) {
+export function diceO(seed) {
   let x = seed % 2147483647 || 1
   return () => (x = (x * 16807) % 2147483647) / 2147483647
 }
-function brushO(c) {
+export function brushO(c) {
   function ink(inside, outline, weight) {
     if (inside) {
       c.fillStyle = inside
@@ -127,7 +127,7 @@ function planet(c) {
   c.restore()
 }
 
-function blade(c, x, y, a, len, r, deep, light, spine) {
+export function blade(c, x, y, a, len, r, deep, light, spine) {
   c.save()
   c.translate(x, y)
   c.rotate(a)
@@ -155,7 +155,7 @@ function blade(c, x, y, a, len, r, deep, light, spine) {
   c.restore()
 }
 
-function frond(c, x, y, a, r, size) {
+export function frond(c, x, y, a, r, size) {
   const { line } = brushO(c)
   c.save()
   c.translate(x, y)
@@ -331,7 +331,7 @@ export function gardenPlan(tree) {
   }
   return { sprigs, buds, key }
 }
-function bloomO(c, x, y, r, a, pitch) {
+export function bloomO(c, x, y, r, a, pitch) {
   const { dot, line, star } = brushO(c)
   const petal = flowerDyes[pitch]
   c.save()

@@ -1,2 +1,28 @@
-# Beastly
-Repository with nothin
+# Beastly · Athanor
+
+Athanor turns a gesture into an instrument. A line can become a tree, its branches can write music, and the music can grow a new tree. The art carries enough information to play again.
+
+**[Download the engine kit](https://github.com/colegleason1-jpg/Beastly/raw/refs/heads/athanor-gallery/gallery/Beastly-Engines.zip)** · **[Offline Athanor](https://github.com/colegleason1-jpg/Beastly/raw/refs/heads/athanor-gallery/gallery/Athanor.html)** · **[Offline Echo](https://github.com/colegleason1-jpg/Beastly/raw/refs/heads/athanor-gallery/gallery/Echo.html)**
+
+In Echo, sing a melody or play the synthesized call. Choose **Grow tree** to plant it. Try **Read art** in Orpheus with the [songbird print](https://github.com/colegleason1-jpg/Beastly/blob/athanor-gallery/gallery/Echo.png) or the [duet film](https://github.com/colegleason1-jpg/Beastly/blob/athanor-gallery/gallery/Echo.mp4) to recover both generations of music.
+
+- **[Engine library](web/engines/README.md)** for using individual pieces in your own applications
+- **[Working example](examples/song-to-city.mjs)** for going from a synthesized melody to MIDI, SVG and executable JavaScript
+- **[Athanor guide](ATHANOR.md)** for the instruments, editor and local inference
+- **[Gallery](https://github.com/colegleason1-jpg/Beastly/tree/athanor-gallery/gallery)** for the films, prints and recordings
+- **[Hosting notes](HOSTING.md)** for moving the lab to another machine
+
+## Build on Node 22.13+ or 24
+
+~~~sh
+npm ci
+npm test
+npm run engines
+npm run portable
+~~~
+
+Open `dist/Athanor.html` offline or copy a module from `dist/engines/`. The instruments and modules work without a model, network, or account. For the local AI editor, follow [the setup guide](ATHANOR.md).
+
+## Where to work
+
+Edit algorithms in [web/engines](web/engines), instrument templates and players in [instruments](instruments), and the editor in [web/app.js](web/app.js). Run `npm run portable` to regenerate the self-contained pages under `web/spells/` and the downloads under `dist/`. Commit the updated pages alongside the source. The local model adapter in [engine.mjs](engine.mjs) and Cloudflare adapter in [worker.mjs](worker.mjs) stay separate from the portable library.

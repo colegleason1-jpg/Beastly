@@ -1,0 +1,72 @@
+# Beastly engines
+
+Plain ES modules, zero runtime dependencies. No server startup, microphone access, networking or DOM work on import. Use Node 22.13+ or a modern browser. Canvas, Web Audio and editor adapters require the relevant browser APIs when called.
+
+## Use just one
+
+Build with `npm run engines` at the repository root, or unpack the engines ZIP. Copy any single `.mjs` into a project. It includes all of its own dependencies.
+
+~~~js
+import { day } from './solar.mjs'
+const { levels, unmet } = day(5, 12, 1)
+console.log(levels, unmet)
+~~~
+
+## Compose several
+
+For a bundled app, install the local package with `npm install /path/to/Beastly/web/engines` or `npm install ./beastly-engines-0.1.0.tgz`. The package is private and intended for local installation. Each filename is a subpath, for example `import { germinate } from '@beastly/engines/orpheus'`. In a browser you can also serve this entire folder and import `./index.js`. With the ZIP, import `./index.mjs`.
+
+~~~js
+import { echoVoice, orpheus, physis, midi } from '@beastly/engines'
+const song = echoVoice.exampleSong()
+const { tree, fruit } = orpheus.germinate(song)
+const svg = physis.plate(tree)
+const bytes = midi.midi(midi.phrase(fruit))
+~~~
+
+Try `node song-to-city.mjs` from the unpacked kit in a fresh directory. It creates a synthesized call, a botanical print, a MIDI answer, a rose window and an executable city. It refuses to overwrite files. In the source repository run `node /path/to/Beastly/examples/song-to-city.mjs` from an empty folder.
+
+## Engine map
+
+| Import path | Entry points and purpose |
+| --- | --- |
+| echo-voice | `humFrames(Float32Array)` at 12 kHz mono, `transcribe(frames)`, `answerTo(song, tones)`, `voiceWave(song)` |
+| echo-art, echo | `sunbird(ctx, seconds, power, altitude)`, `birdCard(ctx, song, size)`. Echo groups the voice and art exports |
+| physis | `seedFrom(points)`, `grow(seed)`, `bloomScore(tree)`, `successor(tree)`, `plate(tree)` for SVG |
+| orpheus | `listenTo(score)`, `germinate(song)`, `generations(song)`, `confluence(a,b)` for musical inheritance |
+| orpheus-art, atlas | `gardenPlan(tree)`, `canopy(ctx, plan, stage)`, `treeRing(ctx, season, size)`, `mapPng(state)` |
+| amphion, amphion-art | `bells(start, edges)`, `glassOf(score)`, `cityProgram(score)`, `survey(width, score)`, `cityPainting(ctx, width, plan)` |
+| tide, nereid-art, nereid | `cast(hits)`, `scanPrint(imageData)`, `readArtwork(file)`, `imprint(ctx, score, size)`. Nereid combines water and printmaking |
+| score, midi, vesper | `readScore(data)`, `phrase(score)`, `midi({chords})`, `sequencer()`, `instrument(audioContext)`, `voice(ctx, out, index, time, strength)` |
+| motion, thread | `capturePath(raw)`, `withMotion(html, score)`, `flight(points, seconds, width, height, index)` on normalized paths |
+| monsoon | `meanField(flies)` and `advancePhase(phase, speed, field, seconds)` for coupled oscillators |
+| aurelia | `table(alpha)` and `chain(mode)` for noise-driven springs with memory. Call `pluck(angle)` and `step(1/120)` on the chain |
+| solar, orbit, garden | `day(power, capacity, load)`, `step(x,y,vx,vy)`, `drawGarden(ctx, degrees, scale, depth)` |
+| sky, plates | `orrery()`, `plate(index)` for seeded decorative SVG |
+| rank, stream | `forward(features(query, item), weights)` for the small local ranker, `unpack(stream)` for streamed model output |
+| checks, journal, backup | `parseChecks(source)`, `frameSource(html, steps)`, `repairBrief(report, checks)`, `record(run, event)`, `backup(runs, saved)`, `readBackup(source, uid)` |
+
+The index uses camelCase for hyphenated paths, for example `echoVoice`. The source package shares imports. The separate bundles intentionally include their dependencies so each file travels alone.
+
+## Interchange
+
+A **song** is an array of 48 integers from 0 to 255, one every third of a second. A zero is a rest. Bit positions 0–7 are D3, A3, D4, A4, D5, B4, F♯4 and B3. A **score** is a graph `{start, edges}`. Each edge is `[from, to, delayInTicks, points]` with a delay of 1–12, and points are normalized coordinate pairs. Validate untrusted data with `orpheus.lineage({season: 1, song})` or `score.readScore(data)` before using it. Keep generated HTML in a sandbox.
+
+Echo expects one unaccompanied voice. A short, steady hum with separate notes works best. Transcription fits the pitches to eight bells and snaps attacks to the nearest available tick. Silence can yield no transcription. Practice compares the order of pitches after transposition, with one semitone of tolerance. It does not grade rhythm.
+
+## Add the instrument to another app
+
+Serve `echo-studio.mjs` in your project. The studio has its own styles inside a shadow root. Call the function from a button after the document body exists. The returned function closes it. The studio only asks for microphone access when the player chooses Record.
+
+~~~js
+import { openEcho } from './echo-studio.mjs'
+document.querySelector('#hum').onclick = () => {
+  openEcho({
+    onPlant(song) {
+      console.log('48 steps', song)
+    },
+  })
+}
+~~~
+
+Pass an optional `song` to offer its upper voice under Tree song. Only the numeric melody is passed to `onPlant`. Leave out the callback to use the studio for export alone. For a custom interface, use `echo-audio` for file decoding and recording and `echo-voice` for the pitch tracker. The combined `echo` entry includes these, the studio and the bird artwork.

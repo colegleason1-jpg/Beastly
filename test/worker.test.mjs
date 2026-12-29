@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import worker from '../worker.mjs'
-import { unpack } from '../web/stream.js'
+import { unpack } from '../web/engines/stream.js'
 
 const origin = 'https://lab.example'
 const secret = 'local-fixture-only-123'

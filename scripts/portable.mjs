@@ -1,20 +1,30 @@
 // Both builds embed all fonts, illustrations, examples and scripts. Only the Worker can call cloud AI.
+import { exampleSong, voiceWave } from '../web/engines/echo-voice.js'
 import { orpheus, firstOrchard } from './orpheus.mjs'
-import { germinate, groveCopy, listenTo } from '../web/orpheus.js'
+import { germinate, groveCopy, listenTo } from '../web/engines/orpheus.js'
 import { nereid, openingTide } from './nereid.mjs'
-import { pondCopy } from '../web/tide.js'
+import { pondCopy } from '../web/engines/tide.js'
 import { amphion, opening } from './amphion.mjs'
-import { cityCopy, cityProgram, glassOf } from '../web/amphion.js'
+import { cityCopy, cityProgram, glassOf } from '../web/engines/amphion.js'
 import { documentSource } from './physis.mjs'
-import { bloomScore, founder, grow, plate } from '../web/physis.js'
+import { bloomScore, founder, grow, plate } from '../web/engines/physis.js'
 import { build } from 'esbuild'
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
-import { scoredCopy } from '../web/score.js'
-import { midi, phrase } from '../web/midi.js'
+import { scoredCopy } from '../web/engines/score.js'
+import { midi, phrase } from '../web/engines/midi.js'
 import { spells } from '../web/spells.js'
 
 const read = (path) => readFileSync(path, 'utf8')
 const uri = (name, type) => 'data:' + type + ';base64,' + readFileSync(name).toString('base64')
+// Inline the same kernels imported by consumers into the editable, offline pages.
+for (const name of ['orbit', 'solar', 'garden', 'thread', 'monsoon', 'aurelia', 'vesper']) {
+  const engine = read('web/engines/' + name + '.js').replace(/^export /gm, '')
+  const template = read('instruments/' + name + '.html')
+  writeFileSync(
+    'web/spells/' + name + '.html',
+    template.replace('// ENGINE', () => engine.trimEnd()),
+  )
+}
 writeFileSync('web/spells/physis.html', documentSource)
 writeFileSync('web/spells/amphion.html', amphion)
 writeFileSync('web/spells/nereid.html', nereid)
@@ -89,6 +99,9 @@ writeFileSync('dist/Physis.html', kit.examples.physis)
 const tree = grow(founder)
 const song = bloomScore(tree)
 writeFileSync('dist/Orpheus.html', orpheus)
+writeFileSync('dist/Echo.html', orpheus.replace('<body>', '<body data-echo>'))
+writeFileSync('dist/Echo.wav', voiceWave(exampleSong()))
+writeFileSync('dist/Echo.mid', midi({ chords: exampleSong() }))
 const child = germinate(firstOrchard.song).fruit
 writeFileSync('dist/Orpheus.mid', midi({ chords: firstOrchard.song }))
 writeFileSync('dist/Orpheus-child.mid', midi({ chords: listenTo(child) }))

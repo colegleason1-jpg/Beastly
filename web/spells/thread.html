@@ -166,17 +166,27 @@ function bird(x,y,s,a,t,red){
  ctx.lineTo(-2,2);ctx.closePath();ctx.fill()
  ctx.restore()
 }
+// Sample one member of the flock on a normalized path at time t in seconds.
+function flight(points, t, w, h, j = 0, offset = 0, z = 1) {
+  const { floor, min, sin } = Math
+  if (points.length < 2) return
+  const u = (0.2 + 0.077 * t + offset * 0.22 + j * 0.041) % 1
+  const i = floor(u * (points.length - 1)),
+    f = u * (points.length - 1) - i
+  const [x, y] = points[i],
+    [X, Y] = points[i + 1],
+    a = Math.atan2((Y - y) * h, (X - x) * w)
+  const s = z * (0.45 + 1.2 * (1 - j / 10)) * min(1, u * 14, (1 - u) * 14)
+  return [(x + (X - x) * f) * w, (y + (Y - y) * f) * h + sin(j * 7.1 + t) * 13 * z, s, a, t, j % 3 === 0]
+}
 function thread(points,t,offset){
  for(let j=0;j<7;j++){
   const pts=points.map(([x,y],i)=>[x*w+sin(t*.33+i*.11)*j,y*h+j*1.7*cos(i*.16+t*.55)])
   stroke(ctx,pts,j===0?'#bd2316b5':j%2?'#f7ae625e':'#c4382340',j===0?1.3:.6)
  }
  for(let j=0;j<9;j++){
-  const u=(.2+.077*t+offset*.22+j*.041)%1
-  const i=floor(u*(points.length-1)), f=u*(points.length-1)-i
-  const [x,y]=points[i],[X,Y]=points[i+1],a=Math.atan2((Y-y)*h,(X-x)*w)
-  const s=z*(.45+1.2*(1-j/10))*min(1,u*14,(1-u)*14)
-  bird((x+(X-x)*f)*w,(y+(Y-y)*f)*h+sin(j*7.1+t)*13*z,s,a,t,j%3===0)
+  const pose=flight(points,t,w,h,j,offset,z)
+  if(pose)bird(...pose)
  }
 }
 function paint(now){

@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" href="data:," />
     <title>Orpheus · Saturn’s orchard</title>
     <style>
       :root {
@@ -370,6 +371,17 @@
         text-align: center;
         font-size: 13px;
       }
+      #hum { color: var(--teal) }
+      @media(max-width: 430px) {
+        header button {padding-inline:10px}
+        #wave {display:none}
+      }
+      @media(max-width: 370px) {
+        header {padding-inline:7px;gap:4px}
+        header button {padding-inline:7px}
+        header h1 {font-size:24px}
+        #era {font-size:10px}
+      }
     </style>
   </head>
   <body>
@@ -379,6 +391,7 @@
         <button id="era" title="Explore Saturn’s return"></button>
       </div>
       <button class="round" id="help" aria-label="How to play">?</button>
+      <button id="hum" title="Open Echo and sing to the tree">Hum</button>
       <button id="sound" aria-pressed="false">
         <svg viewBox="0 0 24 24" id="wave"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4" /></svg
         ><span id="audio">Sound</span>
@@ -1017,7 +1030,9 @@ async function readFilm(file) {
       video.src = url
     })
     if (!Number.isFinite(video.duration) || video.duration <= 0) return
-    for (const share of [0.5, 0.25, 0.75, 0.125, 0.375, 0.625, 0.875, 0.01, 0.99]) {
+    // Try the middle and transitions between acts first. Every seek
+    // may decode several seconds of video back to the last keyframe.
+    for (const share of [0.5, 1 / 3, 2 / 3, 0.25, 0.75, 0.125, 0.375, 0.625, 0.875, 0.01, 0.99]) {
       if (Date.now() > stop) return
       await waitFor('seeked', () => {
         video.currentTime = video.duration * share
@@ -2702,71 +2717,1362 @@ async function mapPng(state) {
   return new Promise((resolve) => cv.toBlob(resolve))
 }
 
-      function sequencer() {
-        let tick = 0
-        const flying = [],
-          next = new Set()
-        function fire(index) {
-          next.add(index)
-        }
-        function step(edges) {
-          tick++
-          for (let i = flying.length - 1; i >= 0; i--) {
-            if (flying[i].arrival === tick) {
-              next.add(flying[i].edge[1])
-              flying.splice(i, 1)
-            }
+// Monophonic transcription for short, unaccompanied melodies.
+// A frame is a 46 ms window. At 12 kHz even a 70 Hz hum spans three cycles.
+const bellMidi = [50, 57, 62, 69, 74, 71, 66, 59]
+const echoOrder = [0, 1, 7, 2, 6, 3, 5, 4]
+const echoRate = 12000
+const examplePitches = [1, 7, 2, 6, 3, 6, 2, 7, 1]
+function exampleSong() {
+  const song = Array(48).fill(0)
+  const steps = [0, 2, 4, 7, 9, 12, 14, 16, 19]
+  steps.forEach((t, j) => (song[t] = 1 << examplePitches[j]))
+  return song
+}
+function melodyOf(song) {
+  const line = []
+  song.forEach((chord, t) => {
+    const pitch = echoOrder.findLast((i) => chord & (1 << i))
+    if (pitch !== undefined) line.push({ t, pitch })
+  })
+  return line
+}
+
+// YIN cumulative mean normalized difference. The first deep valley
+// distinguishes one period from its integer multiples.
+function hearPitch(samples, rate, at = 0) {
+  const high = Math.ceil(rate / 68),
+    low = Math.floor(rate / 900)
+  const n = Math.min(samples.length - at - high - 1, Math.ceil(rate * 0.032))
+  if (n < rate * 0.02) return
+  let mean = 0,
+    energy = 0
+  for (let i = at; i < at + n; i++) {
+    mean += samples[i]
+    energy += samples[i] ** 2
+  }
+  const rms = Math.sqrt(Math.max(0, energy / n - (mean / n) ** 2))
+  if (!(rms > 0.002)) return
+  const norm = new Float64Array(high + 2)
+  let sum = 0
+  for (let lag = 1; lag <= high + 1; lag++) {
+    let d = 0
+    for (let i = at; i < at + n; i++) {
+      const delta = samples[i] - samples[i + lag]
+      d += delta * delta
+    }
+    sum += d
+    norm[lag] = sum ? (d * lag) / sum : 1
+    const k = lag - 1,
+      b = norm[k],
+      a = norm[k - 1]
+    if (k < low || b > 0.16 || a < b || b > norm[lag]) continue
+    const div = a - 2 * b + norm[lag]
+    const period = k + (div > 0 ? (0.5 * (a - norm[lag])) / div : 0)
+    const hz = rate / period
+    if (hz >= 68 && hz <= 900) return { note: 69 + 12 * Math.log2(hz / 440), rms, clarity: 1 - b }
+  }
+}
+
+function middleTone(data) {
+  const sorted = [...data].sort((a, b) => a - b)
+  return sorted[Math.floor(sorted.length / 2)]
+}
+function humFrames(samples) {
+  const frames = []
+  for (let at = 0; at + 560 <= samples.length; at += 240) {
+    const note = hearPitch(samples, echoRate, at)
+    frames.push(note ? note : null)
+  }
+  return frames
+}
+
+function phrasesFrom(frames) {
+  // Ignore quiet room tone, tolerate a 40 ms dropout, and reject short
+  // pitch excursions such as glides between two sustained notes.
+  const peak = frames.reduce((v, f) => Math.max(v, f?.rms || 0), 0)
+  const threshold = Math.max(0.003, peak * 0.064)
+  const runs = []
+  let active
+  for (const [index, f] of frames.entries()) {
+    if (!f || f.rms < threshold) continue
+    if (
+      !active ||
+      index - active.end > 3 ||
+      Math.abs(f.note - middleTone(active.notes.slice(-7))) > 1.18
+    ) {
+      active = { start: index, end: index, notes: [] }
+      runs.push(active)
+    }
+    active.notes.push(f.note)
+    active.end = index
+  }
+  return runs
+    .filter((r) => r.notes.length >= 5)
+    .map(({ start, end, notes }) => ({
+      start: start * 0.02,
+      length: (end - start + 1) * 0.02,
+      note: middleTone(notes),
+    }))
+}
+
+// Choose one transposition for the entire phrase. Favor nearby bells,
+// preserve interval sizes and avoid flattening a change in direction.
+function fitBells(tones) {
+  if (!tones.length) return
+  let best
+  for (let shift = -24; shift <= 28; shift++) {
+    let costs = bellMidi.map(() => 0)
+    const history = []
+    for (const [j, tone] of tones.entries()) {
+      const prior = []
+      const next = bellMidi.map((target) => {
+        const error = (tone.note + shift - target) ** 2
+        let low = Infinity,
+          choice = 0
+        for (const [i, m] of bellMidi.entries()) {
+          const move = j ? tone.note - tones[j - 1].note : 0
+          const change = j ? target - m : 0
+          const penalty = Math.abs(move) > 1.35 && Math.sign(change) !== Math.sign(move) ? 4 : 0
+          const cost = costs[i] + error + 0.38 * (change - move) ** 2 + penalty
+          if (cost < low) {
+            low = cost
+            choice = i
           }
-          const hits = [...next]
-          for (const edge of edges) if (next.has(edge[0])) flying.push({ edge, arrival: tick + edge[2] })
-          next.clear()
-          return hits
         }
-        return {
-          fire,
-          step,
-          flying,
-          get tick() {
-            return tick
-          },
-        }
+        prior.push(choice)
+        return low
+      })
+      history.push(prior)
+      costs = next
+    }
+    const minCost = Math.min(...costs)
+    const cost = minCost + 0.028 * Math.abs(shift) * tones.length
+    if (best && best.cost <= cost) continue
+    let id = costs.indexOf(minCost)
+    const ids = []
+    for (let j = tones.length - 1; j >= 0; j--) {
+      ids[j] = id
+      id = history[j][id]
+    }
+    best = { cost, shift, ids }
+  }
+  return best
+}
+function transcribe(frames) {
+  const tones = phrasesFrom(frames)
+  const mapping = fitBells(tones)
+  if (!mapping) return
+  const song = Array(48).fill(0)
+  let last = -1,
+    skipped = 0
+  for (const [j, tone] of tones.entries()) {
+    const t = Math.max(last + 1, Math.round(3 * (tone.start - tones[0].start)))
+    if (t >= 48) {
+      skipped++
+      continue
+    }
+    song[t] = 1 << mapping.ids[j]
+    last = t
+  }
+  return { song, shift: mapping.shift, tones, skipped }
+}
+
+// Compare pitches in order, in the singer's own key. No timing grade,
+// speaker identity or recording is needed. Extra notes count explicitly.
+function answerTo(song, tones) {
+  const expected = melodyOf(song).map((x) => bellMidi[x.pitch])
+  const count = Math.min(expected.length, tones.length)
+  if (!count) return
+  const shift = middleTone(tones.slice(0, count).map((f, i) => f.note - expected[i]))
+  const offsets = tones.slice(0, count).map((f, i) => f.note - shift - expected[i])
+  return {
+    shift,
+    matched: offsets.filter((x) => Math.abs(x) <= 1).length,
+    offsets,
+    total: expected.length,
+    heard: tones.length,
+  }
+}
+
+// A small deterministic singing instrument. Each note has breath, a
+// softly evolving vowel, a pitch scoop, vibrato and a short space to breathe.
+function vocalise(song, rate = 24000, transpose = 0) {
+  const melody = melodyOf(song)
+  const duration = melody.length ? Math.min(16, melody.at(-1).t / 3 + 0.91) : 0.5
+  const wave = new Float32Array(Math.ceil(duration * rate))
+  let random = 4589
+  for (const [j, { t, pitch }] of melody.entries()) {
+    const start = Math.round((t / 3) * rate)
+    const length = Math.min(0.75, (melody[j + 1]?.t - t || 3) / 3 - 0.085)
+    const freq = 440 * 2 ** ((bellMidi[pitch] + transpose - 69) / 12)
+    let phase = 0
+    for (let i = 0; i < length * rate && i + start < wave.length; i++) {
+      const u = i / rate
+      const env = Math.min(1, u / 0.043, (length - u) / 0.088) ** 1.55
+      const breath = 0.74 + 0.12 * Math.sin(8 * u + j) + 0.09 * Math.sin(4 * u)
+      const bend = 1 - 0.041 * Math.exp(-u * 36) + 0.009 * Math.sin(32 * u + j) * (1 - Math.exp(-u * 12))
+      phase += (2 * Math.PI * freq * bend) / rate
+      random = (random * 16807) % 2147483647
+      const air = (random / 2147483647 - 0.5) * (0.024 + 0.04 * Math.exp(-u * 15))
+      wave[i + start] =
+        env *
+        breath *
+        (0.61 * Math.sin(phase) +
+          (0.24 + 0.065 * Math.sin(u * 14)) * Math.sin(2 * phase + 0.4) +
+          0.1 * Math.sin(3 * phase) +
+          0.034 * Math.sin(5 * phase) +
+          air)
+    }
+  }
+  return wave
+}
+function voiceWave(song) {
+  const samples = vocalise(song),
+    file = new DataView(new ArrayBuffer(44 + 2 * samples.length))
+  const word = (i, v) => file.setUint16(i, v, true)
+  const dword = (i, v) => file.setUint32(i, v, true)
+  const text = (i, s) => {
+    for (const ch of s) file.setUint8(i++, ch.charCodeAt(0))
+  }
+  text(0, 'RIFF')
+  dword(4, file.byteLength - 8)
+  text(8, 'WAVEfmt ')
+  dword(16, 16)
+  word(20, 1)
+  word(22, 1)
+  dword(24, 24000)
+  dword(28, 48000)
+  word(32, 2)
+  word(34, 16)
+  text(36, 'data')
+  dword(40, file.byteLength - 44)
+  samples.forEach((x, i) =>
+    file.setInt16(44 + 2 * i, Math.round(31500 * Math.max(-1, Math.min(1, x))), true),
+  )
+  return new Uint8Array(file.buffer)
+}
+
+
+
+// Browser adapter. Only beginCapture requests a microphone. The caller owns
+// the AbortSignal so a late permission grant cannot re-open a closed session.
+async function decodeClip(file) {
+  if (!file?.size || file.size > 8 * 1024 * 1024) throw Error('Choose an audio clip under 8 MB.')
+  const decoder = new OfflineAudioContext(1, 1, echoRate)
+  const buffer = await decoder.decodeAudioData(await file.arrayBuffer())
+  return { samples: buffer.getChannelData(0).slice(0, 16 * echoRate), trimmed: buffer.duration > 16.1 }
+}
+
+async function beginCapture(signal, onEnd, onPitch) {
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder)
+    throw Error('Microphone unavailable. Try an audio file.')
+  signal.throwIfAborted()
+  const context = new AudioContext()
+  let stream,
+    recorder,
+    timer,
+    meter,
+    finished = false
+  function stopTracks() {
+    clearTimeout(timer)
+    clearInterval(meter)
+    stream?.getTracks().forEach((track) => track.stop())
+    if (context.state !== 'closed') context.close().catch(() => {})
+  }
+  function stop() {
+    if (finished) return
+    finished = true
+    if (recorder?.state === 'recording') recorder.stop()
+    stopTracks()
+  }
+  signal.addEventListener('abort', stop, { once: true })
+  try {
+    await context.resume()
+    signal.throwIfAborted()
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+    })
+    signal.throwIfAborted()
+    const analyser = context.createAnalyser()
+    analyser.fftSize = 4096
+    context.createMediaStreamSource(stream).connect(analyser)
+    const buffer = new Float32Array(analyser.fftSize)
+    const chunks = []
+    recorder = new MediaRecorder(stream)
+    recorder.ondataavailable = (e) => {
+      if (!signal.aborted) chunks.push(e.data)
+    }
+    recorder.onstop = () => {
+      stopTracks()
+      if (!signal.aborted) onEnd(new Blob(chunks, { type: recorder.mimeType }))
+    }
+    recorder.onerror = stop
+    recorder.start()
+    const started = performance.now()
+    timer = setTimeout(stop, 16000)
+    meter = setInterval(() => {
+      analyser.getFloatTimeDomainData(buffer)
+      const stride = Math.max(1, Math.floor(context.sampleRate / echoRate))
+      const frame = new Float32Array(Math.floor(buffer.length / stride))
+      for (let j = 0; j < frame.length; j++) frame[j] = buffer[j * stride]
+      onPitch?.(hearPitch(frame, context.sampleRate / stride), (performance.now() - started) / 1000)
+    }, 80)
+    return stop
+  } catch (error) {
+    stopTracks()
+    throw error
+  }
+}
+
+
+
+
+
+const echoGold = '#ffdc80',
+  pearl = '#fffbd0',
+  night = '#031426'
+const skyTurn = Math.PI * 2
+const plumage = ['#1de8e0', '#fed278', '#fc7e60', '#b1efff', '#ffdddd', '#ffd060', '#4ce6ab', '#f998aa']
+
+// A passionflower viewed from the moths' side.
+function corona(c, x, y, r, theta) {
+  const { line, dot, wash, star, light } = brushO(c)
+  c.save()
+  c.translate(x, y)
+  c.rotate(theta)
+  c.scale(r / 100, r / 100)
+  light(0, 0, 170, '#ff81398c')
+  for (let k = 0; k < 2; k++) {
+    for (let i = 0; i < 10; i++) {
+      c.rotate(skyTurn / 10)
+      const h = k ? 96 : 116
+      line(
+        [
+          [0, 0],
+          [-15, -17, -46, -48, 0, -h],
+          [30, -54, 50, -26, 0, 0],
+        ],
+        wash(0, 0, 0, -h, '#832364', '#fb2441', k ? '#ff983d' : '#ff4956', pearl),
+        '#ffa950',
+        1.4,
+      )
+      for (let j = -2; j < 3; j++)
+        line(
+          [
+            [0, -17],
+            [j * 13, -51, 0, -h + 6],
+          ],
+          null,
+          '#ffd69e9e',
+          1,
+        )
+    }
+    c.rotate(Math.PI / 10)
+  }
+  for (let i = 0; i < 64; i++) {
+    c.rotate(skyTurn / 64)
+    const h = i % 2 ? 72 : 55
+    line(
+      [
+        [0, 0],
+        [0, -h],
+      ],
+      null,
+      '#7c1e50',
+      3.2,
+    )
+    line(
+      [
+        [0, -39],
+        [0, -h],
+      ],
+      null,
+      pearl,
+      2.75,
+    )
+    dot(0, -h, 1.8, echoGold)
+  }
+  dot(0, 0, 31, night, echoGold, 2.3)
+  for (let i = 0; i < 10; i++) {
+    c.rotate(skyTurn / 10)
+    dot(0, -20, 6, '#ffba27', pearl, 1.1)
+  }
+  star(0, 0, 16)
+  c.restore()
+}
+
+function cloudForest(c, w, h) {
+  const { line, dot, light, wash, star } = brushO(c)
+  const random = diceO(289)
+  const top = -h / 2,
+    base = h / 2
+  c.save()
+  c.fillStyle = wash(
+    0,
+    Math.min(-340, top * 0.84),
+    0,
+    base,
+    '#03152d',
+    '#063764',
+    '#186788',
+    '#ffaf67',
+    '#ee7354',
+    '#055672',
+    '#042c42',
+    '#001728',
+  )
+  c.fillRect(-w / 2, top, w, h)
+  light(-110, -58, 450, '#ffd566df')
+  for (let j = 0; j < 630; j++) {
+    const x = w * (random() - 0.5),
+      y = top + random() * (80 - top)
+    const r = random() * 1.6
+    dot(x, y, 0.3 + r, j % 3 ? '#c5ffffbd' : echoGold)
+    if (j % 23 === 0) {
+      light(x, y, 25, '#ffa040ac')
+      star(x, y, 4 + random() * 5)
+    }
+  }
+  // A gilded solar dial, small fixed marks for the 48 usable notes.
+  c.save()
+  c.translate(-94, -50)
+  dot(0, 0, 183, wash(20, -180, 0, 180, '#fffac3', '#ffbf54', '#fb6441'), pearl, 2)
+  for (let j = 0; j < 49; j++) {
+    const y = 7 + j * 3.5,
+      dx = Math.sqrt(183 ** 2 - y ** 2)
+    line(
+      [
+        [-dx, y],
+        [dx, y],
+      ],
+      null,
+      '#ffeda0ae',
+      1.3,
+    )
+  }
+  for (const r of [194, 204, 241, 246]) dot(0, 0, r, null, echoGold, 1.1)
+  for (let j = 0; j < 96; j++) {
+    c.rotate(skyTurn / 96)
+    line(
+      [
+        [0, -204],
+        [0, j % 2 ? -215 : -232],
+      ],
+      null,
+      pearl,
+      1.15,
+    )
+    if (j % 4 === 0) star(0, -241, 7)
+    if (j % 8 === 0) dot(0, -241, 11, null, pearl, 0.95)
+  }
+  c.restore()
+  for (let j = 0; j < 4; j++) {
+    const color = ['#615080', '#3a5071', '#0b425d', '#02354a'][j]
+    const ridge = [[-w / 2, base]]
+    for (let x = -w / 2; x < w / 2 + 12; x += 10) {
+      const y =
+        144 +
+        52 * j +
+        42 * Math.cos(0.018 * x + j) +
+        25 * Math.sin(0.037 * x + j * 5) -
+        Math.abs(x) * 0.25
+      ridge.push([x, y + random() * 13])
+    }
+    ridge.push([w / 2 + 12, base])
+    line(ridge, color, '#ffb68d85', 2.1)
+  }
+  for (const [x, y, r] of [
+    [-329, 130, 61],
+    [290, 162, 39],
+    [331, 174, 23],
+    [-170, 217, 29],
+  ]) {
+    for (let i = 0; i < 48; i++) {
+      const u = x + r * (random() - 0.5),
+        b = y + random() * 11
+      line(
+        [
+          [u, b],
+          [u + 8, b + 25, u - 3, b + 50, u + 2, base + 40],
+        ],
+        null,
+        wash(0, b, 0, base + 10, '#93fff24a', '#34aeb645', '#13bdd500'),
+        1 + 2.5 * random(),
+      )
+    }
+    light(x, y, r, '#9bfbe07e')
+  }
+  for (let j = 0; j < 75; j++) {
+    const x = w * (random() - 0.5),
+      y = 180 + (base - 140) * random()
+    light(x, y, 110 * random() + 10, j % 2 ? '#6deacc26' : '#01152967')
+  }
+  for (const sign of [-1, 1]) {
+    for (let j = 0; j < 25; j++) {
+      const x = (w / 2 - random() * 240) * sign
+      const y = base + random() * 50
+      frond(c, x, y, -sign * (0.2 + random()), random(), 0.58 + random() * 1.22)
+    }
+    for (let j = 0; j < 25; j++) {
+      const x = (w / 2 + 12) * sign,
+        y = top + h * 0.55 * random()
+      blade(
+        c,
+        x,
+        y,
+        -sign * (0.75 + random() * 1.6),
+        40 + random() * 204,
+        10 + random() * 30,
+        '#042139',
+        '#055563',
+        '#51bba7',
+      )
+    }
+    for (let j = 0; j < 9; j++) {
+      const x = sign * (w / 2 - random() * 205),
+        y = top + random() * 104
+      line(
+        [
+          [x, top],
+          [x + 5, y, x - 16, y + 71],
+        ],
+        null,
+        '#c1a759',
+        1.4,
+      )
+      for (let t = top + 13; t < y + 72; t += 18) {
+        blade(
+          c,
+          x - (13 * (t - top)) / (y + 72 - top),
+          t,
+          2.2 * sign,
+          33,
+          8,
+          '#075669',
+          '#25826b',
+          '#86c096',
+        )
       }
-      const notes = [146.83, 220, 293.66, 440, 587.33, 493.88, 369.99, 246.94]
+      dot(x - 16, y + 71, 4, echoGold)
+    }
+  }
+  for (let j = 0; j < 20; j++) {
+    const t = random()
+    blade(
+      c,
+      -355 + 46 * t,
+      234 - 165 * t,
+      random() * 2.1 - 1.35,
+      60 + random() * 152,
+      14 + random() * 31,
+      '#003c40',
+      '#078660',
+      '#d2ce6e',
+    )
+  }
+  line(
+    [
+      [-370, base],
+      [-360, 152, -336, 47, -273, -5],
+    ],
+    null,
+    '#947437',
+    8,
+  )
+  corona(c, -344, 139, 62, 0.31)
+  corona(c, -252, 158, 39, 0.73)
+  corona(c, -290, 27, 101, 0.1)
+  for (let i = 0; i < 2000; i++) {
+    c.fillStyle = i % 2 ? '#05152838' : '#fff5c02d'
+    c.fillRect((random() - 0.5) * w, (random() - 0.5) * h, 1.4, 1.4)
+  }
+  c.restore()
+}
+
+function quill(c, x, y, a, length, r, shades, eye = false) {
+  const { line, dot, wash, star } = brushO(c)
+  c.save()
+  c.translate(x, y)
+  c.rotate(a)
+  const n = length
+  line(
+    [
+      [0, 0],
+      [-r * 0.53, -n * 0.14, -r * 1.7, -0.74 * n, 0, -n],
+      [r * 1.4, -0.67 * n, r * 0.66, -0.45 * n, 0, 0],
+    ],
+    wash(0, 0, 0, -n, ...shades),
+    echoGold,
+    1.1,
+  )
+  line(
+    [
+      [0, 0],
+      [-r * 0.31, -n * 0.52, 0, -n],
+    ],
+    null,
+    '#fcf5ae',
+    1,
+  )
+  for (let i = 1; i < 19; i++) {
+    const s = i / 20,
+      off = r * 0.65 * Math.sin(s * Math.PI)
+    line(
+      [
+        [0, -n * s],
+        [-off, -n * s - n * 0.06],
+      ],
+      null,
+      '#c4ffff66',
+      0.9,
+    )
+    line(
+      [
+        [0, -n * s],
+        [off, -n * s - n * 0.06],
+      ],
+      null,
+      '#0c206975',
+      1,
+    )
+  }
+  if (eye) {
+    const b = -n * 0.78
+    dot(0, b, r * 0.61, '#031b3a', echoGold, 1.6)
+    dot(0, b, r * 0.38, '#17e7b2')
+    star(0, b, r * 0.32)
+  }
+  c.restore()
+}
+
+function wing(c, beat, back) {
+  // Humerus rotates the elbow. The leading edge extends on the downstroke.
+  c.save()
+  c.translate(40, -4)
+  c.rotate((back ? -0.27 : 0.27) + beat * 0.44)
+  c.scale(back ? 0.81 : 1, 1)
+  const shades = back
+    ? ['#172455', '#2f5d88', '#4466ac', '#a3fada']
+    : ['#671c55', '#282e70', '#0b6b9c', '#4af7e1', '#fff3a8']
+  for (let j = 12; j >= 0; j--) {
+    const t = j / 12
+    quill(c, 61 - 42 * t, -63 * (1 - t), 0.16 + t * 1.59, 293 - 135 * t - 24 * beat, 26 - 5 * t, shades)
+  }
+  for (let j = 0; j < 10; j++) {
+    const t = j / 9
+    quill(c, 20, -7, 0.18 + t * 1.72, 176 - 59 * t, 23, ['#031d49', '#008586', '#79f7d7', '#ffdb56'])
+  }
+  for (let j = 0; j < 8; j++) quill(c, 0, -4, j * 0.264, 87, 16, ['#12315d', '#17acac', '#83e36f'])
+  c.restore()
+}
+
+function sunbird(c, t, power = 0, altitude = 0) {
+  const { dot, line, light, star, wash } = brushO(c)
+  const S = Math.sin,
+    C = Math.cos
+  const beat = S(t * 11.8 + 0.18 * S(t * 3))
+  c.save()
+  c.translate(99 + 8 * C(t * 1.1), 19 + 9 * S(t * 2) - altitude * 66)
+  c.rotate(-0.042 + 0.027 * S(t * 1.9))
+  const tail = ['#0d3942', '#07558e', '#1462ab', '#75ede7', '#fcdf61']
+  for (let i = 0; i < 8; i++) {
+    const a = 2.15 + i * 0.118 + 0.06 * S(t * 2 + i * 0.3)
+    quill(
+      c,
+      75,
+      72,
+      a,
+      185 + 23 * Math.cos(i) + (65 * Math.abs(i - 3.5)) / 3.5,
+      20,
+      tail,
+      i === 0 || i === 7,
+    )
+  }
+  wing(c, -beat, true)
+  // Body, throat and belly are covered in overlapping iridescent feathers.
+  const shape = [
+    [139, 133],
+    [44, 112, -35, 87, -69, 36],
+    [-109, -14, -82, -92, -22, -78],
+    [60, -76, 66, 29, 139, 133],
+  ]
+  line(shape, wash(-40, 60, 73, -15, '#ffe985', '#159980', '#006382', '#002c58'), echoGold, 2.4)
+  c.save()
+  c.clip()
+  for (let j = 13; j >= 0; j--) {
+    for (let k = -4; k <= 6; k++) {
+      const x = k * 16 + j * 7,
+        y = j * 14 - k * 5 - 27
+      const color =
+        k <= -2
+          ? ['#f82b49', '#f0731f', '#fdad2e']
+          : k <= 0
+            ? ['#f6bb36', '#79dc68', '#5ed49a']
+            : ['#29b4b8', '#19ded2', '#01768b']
+      line(
+        [
+          [x - 13, y - 6],
+          [x + 11, y - 24, x + 10, y + 6],
+          [x + 4, y + 22, x - 13, y - 6],
+        ],
+        color[(j + k + 9) % 3],
+        '#102e51',
+        1.32,
+      )
+      line(
+        [
+          [x - 7, y - 3],
+          [x + 5, y + 9],
+        ],
+        null,
+        pearl,
+        1.05,
+      )
+    }
+  }
+  c.restore()
+  wing(c, beat, false)
+  line(
+    [
+      [-94, -39],
+      [-71, -111, -7, -100, 34, -36],
+      [46, 5, -32, 35, -75, 30],
+      [-88, 8, -91, -19, -94, -39],
+    ],
+    wash(-18, -85, -18, 12, '#ffcf3d', '#31d582', '#016957', '#042c43'),
+    echoGold,
+    2,
+  )
+  for (let j = 0; j < 6; j++) {
+    quill(c, -26, -57, 1.05 + 0.26 * j, 67 - 6 * j, 11, ['#075379', '#09a17d', '#d2ee66'])
+  }
+  for (let j = 0; j < 9; j++) {
+    quill(c, -77 + j * 8, -9, 2.65 - j * 0.096, 38 + 23 * C((j - 3) * 0.4), 11, [
+      '#51094b',
+      '#ee1946',
+      '#f46944',
+      '#fff07f',
+    ])
+  }
+  line(
+    [
+      [-94, -39],
+      [-52, -58, -33, -36, 20, -29],
+      [-3, -21, -51, -1, -89, -17],
+    ],
+    '#062036',
+    pearl,
+    1.6,
+  )
+  // The beak opens by a few degrees with the voice.
+  line(
+    [
+      [-85, -40],
+      [-153, -37, -225, -23, -292, 11],
+      [-200, -16, -151, -21, -84, -24],
+    ],
+    night,
+    echoGold,
+    1.65,
+  )
+  line(
+    [
+      [-86, -27],
+      [-200, -13, -292, 11 + power * 10],
+      [-204, -10, -89, -19],
+    ],
+    '#cb5733',
+    echoGold,
+    1.2,
+  )
+  dot(-58, -36, 15, night, pearl, 2.1)
+  dot(-58, -36, 9, '#814221', echoGold, 1.3)
+  dot(-56, -36, 7, '#001229')
+  dot(-59, -40, 3.8, '#ffffff')
+  star(-39, -17, 5)
+  if (power > 0.01) {
+    light(-289, 11, 85, '#ffb43cca')
+    star(-289, 11, 7 + power * 10)
+    light(-46, 22, 70, '#ffb14090')
+  }
+  c.restore()
+}
+
+function songStars(c, song, t, progress = -1) {
+  const { star, line, dot, light } = brushO(c)
+  const notes = melodyOf(song)
+  const end = Math.max(9, notes.at(-1)?.t || 0)
+  const p = notes.map(({ pitch, t }) => [-295 + (590 * t) / end, 336 - (bellMidi[pitch] - 50) * 2.8])
+  if (p.length > 1) line(p, null, '#ffe197af', 2.2)
+  p.forEach(([x, y], j) => {
+    const lit = progress >= notes[j].t && progress < (notes[j + 1]?.t ?? end + 3)
+    const dye = plumage[notes[j].pitch]
+    light(x, y, lit ? 45 : 21, dye + 'c2')
+    dot(x, y, lit ? 10 : 6, dye, pearl, 1.6)
+    star(x, y, lit ? 21 : 7 + Math.sin(t * 3 + j))
+  })
+}
+
+function birdCard(c, song, size) {
+  treeRing(c, germinate(song), size)
+  c.save()
+  c.scale(size / 1000, size / 1000)
+  c.translate(500, 500)
+  c.beginPath()
+  c.arc(0, 0, 353, 0, skyTurn)
+  c.clip()
+  c.scale(0.79, 0.79)
+  cloudForest(c, 940, 940)
+  sunbird(c, 0.26, 0.9)
+  songStars(c, song, 0)
+  c.restore()
+}
+
+
+
+
+
+
+
+
+// Optional, self-contained instrument. The owner receives only a fresh
+// array of 48 integers after the player explicitly chooses Grow tree.
+function openEcho({ song: input, onPlant, onClose } = {}) {
+  const seed = lineage({ season: 1, song: input })
+  const host = document.createElement('ath-echo')
+  const root = host.attachShadow({ mode: 'open' })
+  root.innerHTML = `<style>
+ :host{all:initial;color-scheme:dark}
+ *{box-sizing:border-box}
+ [hidden]{display:none!important}
+ dialog{padding:0;margin:0;border:0;background:#061728;color:#fff4df;max-width:none;max-height:none;width:100%;height:100%;height:100dvh;font:15px/1.4 system-ui,sans-serif;overflow:auto;overscroll-behavior:contain}
+ dialog[open]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(200px,1fr) auto}
+ header,footer{background:linear-gradient(112deg,#071326,#102c40 54%,#0b182e);padding:14px 4vw}
+ header,.row,nav,#roll,.choices{display:flex;align-items:center;gap:9px}
+ header{border-bottom:1px solid #dbb5766b;padding-top:max(12px,env(safe-area-inset-top))}
+ h1{outline:none;margin:0;font:normal 36px/1 Georgia,serif;color:#ffedc4;letter-spacing:-1px}
+ .sub{font:italic 17px Georgia,serif;color:#bce0e4}
+ #keep{margin-left:auto}
+ button,a{font:600 14px/1.1 system-ui,sans-serif;color:#e6f6fa;padding:0 15px;min-height:42px;border:1px solid #afd7ec50;background:#183956ae;border-radius:24px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;gap:7px;cursor:pointer;text-decoration:none;touch-action:manipulation}
+ button:hover:enabled,a:hover{border-color:#ffe299}
+ button:focus-visible,a:focus-visible{outline:2px solid #ffdd79;outline-offset:-3px}
+ button[aria-pressed=true],button.current{color:#afffea;border-color:#71e4c9;background:#145051}
+ button:disabled{opacity:.48;cursor:default}
+ #dismiss{width:42px;padding:0;font-weight:400;font-size:24px}
+ figure{margin:0;position:relative;background:#021328;min-height:0;overflow:hidden}
+ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+ aside{position:absolute;right:4vw;top:10px;border:1px solid #d0b07680;border-radius:15px;background:#091b32f7;padding:14px;display:grid;gap:9px;max-width:92vw;max-height:calc(100% - 20px);overflow:auto;box-shadow:0 8px 25px #020b16aa}
+ aside small{max-width:205px;text-align:center;color:#b7d5e1}
+ footer{border-top:1px solid #dbb5766b;text-align:center;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+ .row,nav,#roll,.choices{justify-content:center}
+ .row{gap:4px}
+ .row button{font-size:13px;min-height:34px;color:#c3ddec;background:none;border-color:transparent}
+ .row button[aria-pressed=true]{background:#175258;border-color:#54ae9f;color:#bcffed}
+ #roll{overflow-x:auto;padding:6px 1px;gap:5px;scrollbar-width:thin;justify-content:safe center;margin:4px auto;max-width:780px}
+ #roll button{flex:none;padding:0 8px;min-width:37px;height:41px;border-radius:9px;font-size:13px;font-variant-numeric:tabular-nums}
+ #roll .playing{background:#ffdb8d;color:#071425;border-color:white}
+ #roll .miss{border-color:#ff8c74;color:#ffbea8}
+ #status{font-size:14px;color:#ffdf9f;min-height:1.45em;margin:5px auto 14px}
+ #hear:before{content:"";border-left:9px solid currentColor;border-block:6px solid transparent}
+ #hear.busy:before{border:5px solid currentColor}
+ #record:before{content:"";width:11px;height:11px;background:#ff957d;border-radius:100%;display:block}
+ #record.busy:before{border-radius:1px}
+ #plant{color:#142238;background:#ffcf7e;border-color:#ffe1a4}
+ .choices button{min-height:35px;font-size:13px}
+ .privacy{margin-top:11px;color:#abd1dc;font-size:12px}
+ @media(max-width:610px){
+  header,footer{padding-inline:12px}
+  header,nav,.row,.choices{gap:5px}
+  button,a,.row button,.choices button{font-size:13px;padding:0 10px}
+  .sub{font-size:14px}
+  #roll{gap:4px}
+  #roll button{min-width:0;width:calc((100% - 32px)/9);padding:0 2px;font-size:12px}
+  #status{font-size:13px;min-height:2.8em;margin:3px auto 8px;max-width:380px;text-wrap:balance}
+  .privacy{font-size:11px}
+ }
+ @media(max-width:370px){
+  .sub{display:none}
+  button,a,.row button,.choices button{font-size:12px;padding-inline:7px}
+  #roll button{font-size:11px}
+ }
+ @media(max-height:610px){
+  header, footer{padding-block:5px}
+  h1{font-size:25px}
+  button,#roll button,#dismiss{min-height:34px;height:34px}
+  #roll,#status,.privacy{margin:0}
+  #status{min-height:1.5em}
+  dialog[open]{grid-template-rows:auto minmax(155px,1fr) auto}
+ }
+ </style>
+ <dialog aria-labelledby="title">
+  <header><h1 id="title" tabindex="-1" autofocus>Echo</h1><span class="sub">Call &amp; response</span>
+   <button id="keep" aria-expanded="false">Keep</button><button id="dismiss" aria-label="Close Echo">×</button>
+  </header>
+  <figure><canvas aria-label="A hummingbird follows the pitches of the song"></canvas>
+   <aside hidden><a id="print" download="Echo.png">Songbird · PNG</a><a id="wave" download="Echo.wav">Synthesized hum · WAV</a><a id="mid" download="Echo.mid">Melody · MIDI</a><small>Read the picture in Orpheus to hear its song again.</small></aside>
+  </figure>
+  <footer>
+   <div class="row" id="modes"><button id="compose" aria-pressed="true">New song</button><button id="practice" aria-pressed="false">Sing back</button><button id="tree">Tree song</button><button id="undo" disabled>Undo</button></div>
+   <div class="choices" hidden><button id="lower">↓ Lower</button><button id="higher">↑ Raise</button><button id="remove">Remove</button><button id="done">Done</button></div>
+   <div id="roll" aria-label="Tap a note to edit"></div>
+   <div id="status" role="status"></div>
+   <nav><button id="hear">Hear</button><button id="record">Record</button><button id="choose">Audio file</button><button id="plant">Grow tree</button></nav>
+   <input id="clip" type="file" accept="audio/*,.m4a,.wav,.mp3" hidden>
+   <div class="privacy">One voice · 16 seconds · Audio stays on this device</div>
+  </footer>
+ </dialog>`
+  const get = (selector) => root.querySelector(selector)
+  const dialog = get('dialog'),
+    roll = get('#roll'),
+    view = get('canvas')
+  const bg = document.createElement('canvas'),
+    ctx = view.getContext('2d')
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  let song = exampleSong(),
+    selected = -1,
+    practice = false,
+    closed = false,
+    busy = false
+  let audio,
+    source,
+    begin = 0,
+    frame,
+    scale,
+    last = 0,
+    live,
+    level = 0,
+    pitch = 0,
+    playing = -1
+  let session, finish
+  const undo = [],
+    urls = []
+  const say = (message) => (get('#status').textContent = message)
+  const treeSong = seed?.song.map((mask) => (mask ? 1 << melodyOf([mask])[0].pitch : 0))
+  get('#tree').hidden = !treeSong?.some(Boolean)
+  get('#plant').hidden = !onPlant
+  const listenHint = 'Hear the call, then sing it back in any key. Only pitch order counts.'
+  const demoHint = 'Synthesized example · Tap a note to change it, or hum your own melody.'
+  const hint = () => say(practice ? listenHint : 'Hum a few notes with a little space between them.')
+  function paint(t) {
+    if (!scale) return
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.drawImage(bg, 0, 0)
+    ctx.setTransform(scale, 0, 0, scale, view.width / 2, view.height / 2)
+    let tick = -1,
+      current = -1,
+      power = 0,
+      alt = 0
+    if (source) {
+      tick = (audio.currentTime - begin) * 3
+      const notes = melodyOf(song)
+      current = notes.findLastIndex((n) => n.t <= tick)
+      if (current >= 0) {
+        const note = notes[current]
+        power = Math.max(0, Math.min(1, (2.45 + note.t - tick) * 1.7))
+        alt = (bellMidi[note.pitch] - 62) / 14
+      }
+    } else if (live) {
+      power = Math.min(1, live.rms * 8)
+      alt = Math.max(-1, Math.min(1, (live.note - 62) / 16))
+    }
+    if (playing !== current) {
+      roll.children[playing]?.classList.remove('playing')
+      playing = current
+      const el = roll.children[playing]
+      if (el) {
+        el.classList.add('playing')
+        if (roll.scrollWidth > roll.clientWidth)
+          roll.scrollLeft +=
+            el.getBoundingClientRect().left - roll.getBoundingClientRect().left - roll.clientWidth / 2
+      }
+    }
+    level += (power - level) * 0.58
+    pitch += (alt - pitch) * 0.26
+    sunbird(ctx, reduced.matches ? 0.26 : t, level, reduced.matches ? 0 : pitch)
+    songStars(ctx, song, t, tick)
+  }
+  function refresh(time = performance.now()) {
+    cancelAnimationFrame(frame)
+    if (closed || document.hidden) return
+    if (time - last >= 40 || reduced.matches) {
+      paint(time / 1000)
+      last = time
+    }
+    if (!reduced.matches || source || finish) frame = requestAnimationFrame(refresh)
+  }
+  function resize() {
+    const d = Math.min(devicePixelRatio || 1, 2, 2048 / Math.max(1, view.clientWidth, view.clientHeight))
+    view.width = bg.width = Math.max(1, Math.round(view.clientWidth * d))
+    view.height = bg.height = Math.max(1, Math.round(view.clientHeight * d))
+    scale = Math.min(view.width / 930, view.height / 780)
+    const c = bg.getContext('2d')
+    c.setTransform(scale, 0, 0, scale, view.width / 2, view.height / 2)
+    cloudForest(c, view.width / scale, view.height / scale)
+    paint(0.26)
+  }
+  function stop() {
+    if (source) {
+      source.onended = null
+      source.stop()
+      source.disconnect()
+      source = null
+    }
+    get('#hear').classList.remove('busy')
+    get('#hear').textContent = 'Hear'
+    level = pitch = 0
+    paint(0.26)
+  }
+  function play() {
+    if (source) return stop()
+    try {
+      audio ??= new AudioContext()
+      audio.resume().catch(() => {
+        if (!closed) {
+          stop()
+          say('Playback unavailable. Try the WAV in Keep.')
+        }
+      })
+      const pcm = vocalise(song)
+      const buffer = audio.createBuffer(1, pcm.length, 24000)
+      buffer.copyToChannel(pcm, 0)
+      source = audio.createBufferSource()
+      source.buffer = buffer
+      source.connect(audio.destination)
+      source.onended = stop
+      begin = audio.currentTime
+      source.start()
+      get('#hear').classList.add('busy')
+      get('#hear').textContent = 'Stop'
+      refresh()
+    } catch {
+      stop()
+      say('Playback unavailable. Try the WAV in Keep.')
+    }
+  }
+  function collapse() {
+    get('aside').hidden = true
+    get('#keep').setAttribute('aria-expanded', 'false')
+    for (const url of urls) URL.revokeObjectURL(url)
+    urls.length = 0
+  }
+  function showFiles() {
+    if (!get('aside').hidden) return collapse()
+    function link(id, bytes, mime) {
+      const url = URL.createObjectURL(new Blob([bytes], { type: mime }))
+      urls.push(url)
+      get(id).href = url
+    }
+    const card = document.createElement('canvas')
+    card.width = card.height = 1600
+    birdCard(card.getContext('2d'), song, 1600)
+    get('#print').href = card.toDataURL('image/png')
+    link('#wave', voiceWave(song), 'audio/wav')
+    link('#mid', midi({ chords: song }), 'audio/midi')
+    get('aside').hidden = false
+    get('#keep').setAttribute('aria-expanded', 'true')
+  }
+
+  function edit(index = -1) {
+    selected = index
+    const notes = melodyOf(song)
+    get('#modes').hidden = selected >= 0
+    get('.choices').hidden = selected < 0
+    if (selected >= 0) {
+      const position = echoOrder.indexOf(notes[index].pitch)
+      get('#lower').disabled = position === 0
+      get('#higher').disabled = position === 7
+      get('#remove').disabled = notes.length === 1
+      say('Note ' + (index + 1) + ' of ' + notes.length + ' · ' + roomNames[notes[index].pitch])
+    }
+    for (const [i, button] of Array.from(roll.children).entries())
+      button.classList.toggle('current', i === index)
+  }
+  function controls() {
+    for (const button of root.querySelectorAll('button:not(#dismiss,#record)')) button.disabled = busy
+    get('#undo').disabled = busy || !undo.length
+    get('#record').classList.toggle('busy', busy)
+    get('#record').textContent = busy ? (finish ? 'Stop' : 'Cancel') : 'Record'
+    get('#practice').setAttribute('aria-pressed', practice)
+    get('#compose').setAttribute('aria-pressed', !practice)
+    if (!busy) edit(selected)
+  }
+  function update(next, message, index = -1, remember = true) {
+    stop()
+    collapse()
+    if (remember) {
+      undo.push(song)
+      if (undo.length > 32) undo.shift()
+    }
+    song = next
+    const buttons = melodyOf(song).map(({ pitch, t }, i) => {
+      const button = document.createElement('button')
+      button.textContent = roomNames[pitch]
+      button.title = 'Note ' + (i + 1) + ' · Step ' + (t + 1)
+      button.onclick = () => {
+        stop()
+        collapse()
+        edit(i)
+        roll.children[i].focus()
+      }
+      return button
+    })
+    roll.replaceChildren(...buttons)
+    selected = index
+    say(message)
+    controls()
+    paint(0.26)
+  }
+  function adjust(delta) {
+    const { pitch, t } = melodyOf(song)[selected]
+    const next = song.slice()
+    next[t] = delta ? 1 << echoOrder[echoOrder.indexOf(pitch) + delta] : 0
+    update(next, 'Note removed.', delta ? selected : -1)
+  }
+  function compare(tones) {
+    const answer = answerTo(song, tones)
+    const { total, heard, offsets, matched } = answer
+    const error = offsets.findIndex((d) => Math.abs(d) > 1)
+    const extra =
+      heard > total
+        ? ' · ' + (heard - total) + ' extra'
+        : heard < total
+          ? ' · ' + (total - heard) + ' missing'
+          : ''
+    const tip =
+      error < 0 ? '' : ' · Try note ' + (error + 1) + (offsets[error] > 0 ? ' lower' : ' higher')
+    say(matched + ' of ' + total + ' pitches matched' + extra + tip)
+    for (const [i, button] of Array.from(roll.children).entries())
+      button.classList.toggle('miss', i >= heard || Math.abs(offsets[i]) > 1)
+  }
+  function resetSession() {
+    session?.abort()
+    session = finish = live = undefined
+    busy = false
+    controls()
+    if (!closed) paint(0.26)
+  }
+  function startSession() {
+    stop()
+    collapse()
+    edit()
+    for (const button of roll.children) button.classList.remove('miss')
+    busy = true
+    controls()
+    session = new AbortController()
+    return session.signal
+  }
+  async function read(file, signal) {
+    finish = live = undefined
+    controls()
+    say('Listening for the notes…')
+    try {
+      const { samples, trimmed } = await decodeClip(file)
+      if (signal.aborted) return
+      const result = transcribe(humFrames(samples))
+      resetSession()
+      if (!result) return say('No clear notes. Try humming one sustained pitch at a time.')
+      if (practice) return compare(result.tones)
+      const count = melodyOf(result.song).length
+      const fit = trimmed || result.skipped ? ' · Shortened to fit 16 seconds' : ' · Tap a note to edit'
+      update(result.song, count + (count === 1 ? ' note' : ' notes') + ' fitted to eight bells' + fit)
+    } catch (e) {
+      if (signal.aborted) return
+      resetSession()
+      say(
+        file.size > 8 * 1024 * 1024
+          ? 'Choose an audio clip under 8 MB.'
+          : 'Could not read that clip. Try a WAV file.',
+      )
+    }
+  }
+  async function record() {
+    if (finish) return finish()
+    if (busy) {
+      resetSession()
+      return hint()
+    }
+    const signal = startSession()
+    say('Waiting for microphone access…')
+    try {
+      const end = await beginCapture(
+        signal,
+        (file) => read(file, signal),
+        (f, seconds) => {
+          live = f
+          const note = f ? Math.round(f.note) : 0
+          const name = f
+            ? ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'][note % 12] +
+              (Math.floor(note / 12) - 1)
+            : 'Listening'
+          say(name + ' · ' + Math.ceil(16 - seconds) + 's left · Stop when ready')
+        },
+      )
+      if (signal.aborted) return
+      finish = end
+      controls()
+      refresh()
+    } catch {
+      if (signal.aborted) return
+      resetSession()
+      say('Microphone unavailable. Choose Audio file to try a saved recording.')
+    }
+  }
+  function visibility() {
+    if (document.hidden) {
+      stop()
+      if (busy) {
+        resetSession()
+        say('Recording cancelled when the page was hidden.')
+      }
+    }
+    refresh()
+  }
+  function close() {
+    if (closed) return
+    closed = true
+    resetSession()
+    stop()
+    audio?.close().catch(() => {})
+    collapse()
+    cancelAnimationFrame(frame)
+    observer.disconnect()
+    document.removeEventListener('visibilitychange', visibility)
+    reduced.removeEventListener('change', refreshMotion)
+    dialog.close()
+    host.remove()
+    onClose?.()
+  }
+  function refreshMotion() {
+    last = 0
+    refresh()
+  }
+  get('#dismiss').onclick = close
+  dialog.oncancel = (e) => {
+    e.preventDefault()
+    close()
+  }
+  dialog.onclose = close
+  get('#keep').onclick = showFiles
+  get('canvas').onclick = collapse
+  get('#lower').onclick = () => adjust(-1)
+  get('#higher').onclick = () => adjust(1)
+  get('#remove').onclick = () => adjust(0)
+  get('#done').onclick = () => {
+    edit()
+    hint()
+  }
+  get('#hear').onclick = play
+  get('#record').onclick = record
+  get('#choose').onclick = () => get('#clip').click()
+  get('#clip').onchange = (e) => {
+    const file = e.target.files[0]
+    e.target.value = ''
+    if (file && !busy && !closed) read(file, startSession())
+  }
+  function mode(isPractice) {
+    practice = isPractice
+    controls()
+    hint()
+    for (const button of roll.children) button.classList.remove('miss')
+  }
+  get('#practice').onclick = () => mode(true)
+  get('#compose').onclick = () => mode(false)
+  get('#undo').onclick = () => update(undo.pop(), 'Previous melody restored.', -1, false)
+  get('#tree').onclick = () => {
+    update(treeSong.slice(), '')
+    mode(true)
+  }
+  get('#plant').onclick = async () => {
+    stop()
+    get('#plant').disabled = true
+    try {
+      await onPlant(song.slice())
+      close()
+    } catch {
+      say('Could not plant the song. Keep a copy or try again.')
+      get('#plant').disabled = false
+    }
+  }
+  const observer = new ResizeObserver(resize)
+  document.body.append(host)
+  dialog.showModal()
+  observer.observe(view)
+  document.addEventListener('visibilitychange', visibility)
+  reduced.addEventListener('change', refreshMotion)
+  update(song, demoHint, -1, false)
+  resize()
+  refresh()
+  return close
+}
+
+      function sequencer() {
+  let tick = 0
+  const flying = [],
+    next = new Set()
+  function fire(index) {
+    next.add(index)
+  }
+  function step(edges) {
+    tick++
+    for (let i = flying.length - 1; i >= 0; i--) {
+      if (flying[i].arrival === tick) {
+        next.add(flying[i].edge[1])
+        flying.splice(i, 1)
+      }
+    }
+    const hits = [...next]
+    for (const edge of edges) if (next.has(edge[0])) flying.push({ edge, arrival: tick + edge[2] })
+    next.clear()
+    return hits
+  }
+  return {
+    fire,
+    step,
+    flying,
+    get tick() {
+      return tick
+    },
+  }
+}
+
+const notes = [146.83, 220, 293.66, 440, 587.33, 493.88, 369.99, 246.94]
+
 function voice(ac, out, n, when, strength) {
-        const freq = notes[n]
-        for (const [ratio, volume, decay] of [
-          [1, 0.134, 3.8],
-          [2.006, 0.052, 1.73],
-          [3.004, 0.03, 1.45],
-          [5.012, 0.013, 0.61],
-          [0.5, 0.045, 3.1],
-        ]) {
-          const tone = ac.createOscillator(),
-            gain = ac.createGain()
-          tone.frequency.value = freq * ratio
-          gain.gain.setValueAtTime(0, when)
-          gain.gain.linearRampToValueAtTime(volume * strength, when + 0.012)
-          gain.gain.exponentialRampToValueAtTime(0.00003, when + decay)
-          tone.connect(gain).connect(out)
-          tone.start(when)
-          tone.stop(when + decay + 0.02)
-        }
-      }
-      function instrument(ac) {
-        const input = ac.createGain(),
-          echo = ac.createDelay(1),
-          wet = ac.createGain()
-        const filter = ac.createBiquadFilter(),
-          compress = ac.createDynamicsCompressor()
-        filter.frequency.value = 2800
-        wet.gain.value = 0.31
-        echo.delayTime.value = 0.5
-        input.connect(echo).connect(filter).connect(wet).connect(echo)
-        wet.connect(compress)
-        input.connect(compress)
-        compress.connect(ac.destination)
-        return input
-      }
+  const freq = notes[n]
+  for (const [ratio, volume, decay] of [
+    [1, 0.134, 3.8],
+    [2.006, 0.052, 1.73],
+    [3.004, 0.03, 1.45],
+    [5.012, 0.013, 0.61],
+    [0.5, 0.045, 3.1],
+  ]) {
+    const tone = ac.createOscillator(),
+      gain = ac.createGain()
+    tone.frequency.value = freq * ratio
+    gain.gain.setValueAtTime(0, when)
+    gain.gain.linearRampToValueAtTime(volume * strength, when + 0.012)
+    gain.gain.exponentialRampToValueAtTime(0.00003, when + decay)
+    tone.connect(gain).connect(out)
+    tone.start(when)
+    tone.stop(when + decay + 0.02)
+  }
+}
+function instrument(ac) {
+  const input = ac.createGain(),
+    echo = ac.createDelay(1),
+    wet = ac.createGain()
+  const filter = ac.createBiquadFilter(),
+    compress = ac.createDynamicsCompressor()
+  filter.frequency.value = 2800
+  wet.gain.value = 0.31
+  echo.delayTime.value = 0.5
+  input.connect(echo).connect(filter).connect(wet).connect(echo)
+  wet.connect(compress)
+  input.connect(compress)
+  compress.connect(ac.destination)
+  return input
+}
       const $ = (id) => document.getElementById(id)
 const canvas = $('sky'),
   ctx = canvas.getContext('2d')
@@ -3409,6 +4715,25 @@ install(state, false, true)
 new ResizeObserver(measure).observe(canvas)
 measure()
 redraw()
+
+$('hum').onclick = () => {
+  playing = sound = false
+  controls()
+  ac?.suspend().catch(() => {})
+  if (parent !== window) {
+    parent.postMessage({ echo: state }, '*')
+    return
+  }
+  openEcho({
+    song: state.song,
+    onPlant: (song) =>
+      plant({ season: 1, song }, 'Your melody grew this tree · Turn on Sound to hear it.', true),
+  })
+}
+if (location.hash === '#echo' || document.body.hasAttribute('data-echo')) {
+  document.body.removeAttribute('data-echo')
+  $('hum').click()
+}
 
     </script>
   </body>

@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
-import { scoredCopy } from '../web/score.js'
-import { capturePath, withMotion } from '../web/motion.js'
+import { scoredCopy } from '../web/engines/score.js'
+import { capturePath, withMotion } from '../web/engines/motion.js'
 
 const html = readFileSync(new URL('../web/spells/vesper.html', import.meta.url), 'utf8')
 const parse = (source) => JSON.parse(source.match(/id="vesper-score">([^<]+)<\/script>/)[1])
@@ -84,7 +84,7 @@ test('the hand-drawn fork stores both numeric element paths and timing', () => {
   assert.ok(html.endsWith('</body>'))
 })
 
-import { phrase, midi } from '../web/midi.js'
+import { phrase, midi } from '../web/engines/midi.js'
 
 test('the MIDI phrase compiler and live player agree on every step', () => {
   for (const graph of [

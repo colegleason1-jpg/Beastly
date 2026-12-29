@@ -12,7 +12,8 @@
     "test": "node --test test/*.test.mjs",
     "train": "node scripts/train.mjs",
     "portable": "node scripts/portable.mjs",
-    "cloud:check": "npm run portable && wrangler deploy --dry-run --outdir dist/worker"
+    "cloud:check": "npm run portable && wrangler deploy --dry-run --outdir dist/worker",
+    "engines": "node scripts/engines.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",
