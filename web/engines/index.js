@@ -1,3 +1,5 @@
+export * as reef from './reef.js'
+export * as reefArt from './reef-art.js'
 export * as galaxy from './galaxy.js'
 export * as galaxyArt from './galaxy-art.js'
 export * as descent from './descent.js'
