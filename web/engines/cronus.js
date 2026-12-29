@@ -85,7 +85,7 @@ function cell(w, id) {
     map: array(zones, () => 0),
   }
 }
-function spawn(w, at, parent) {
+function spawn(w, at, parent, pedigree) {
   const id = ++w.serial
   if (!parent) {
     w.totals.condensed++
@@ -106,13 +106,14 @@ function spawn(w, at, parent) {
     }
   }
   const mutate = (x, lo = 0, hi = 1) => clip(x + (draw(w) - 0.5) * 0.17, lo, hi)
+  const learned = pedigree?.learned !== false
   const cells = parent.cells.map((c) => ({
     kin: c.kin,
     speed: mutate(c.speed, 0.18, 1),
     read: mutate(c.read),
-    link: mutate(c.link, -0.85, 0.85),
+    link: mutate(learned ? c.link : pedigree.natal(c), -0.85, 0.85),
     pulse: 0,
-    map: c.map.map((x) => 0.22 * x),
+    map: c.map.map((x) => (learned ? 0.22 * x : 0)),
   }))
   if (cells.length > 1 && draw(w) < 0.17) cells.splice(pick(w, cells.length), 1)
   w.totals.births++
@@ -132,7 +133,7 @@ function spawn(w, at, parent) {
     age: 0,
     energy: 1.65 * cells.length,
     drift: parent.drift,
-    rule: parent.rule.slice(),
+    rule: learned ? parent.rule.slice() : blank(),
     cells,
     trace: [],
     horizon: mutate(parent.horizon),
@@ -170,7 +171,7 @@ export function survey(w) {
 
 // Counter-rotating waves drive the charge. Dust flows uphill in its own
 // density, then condenses locally. There is no lookup of population targets.
-function weather(w) {
+function weather(w, pedigree) {
   const t = w.time,
     m = w.medium
   // Two drifting shadows multiply. During their conjunction available
@@ -181,7 +182,7 @@ function weather(w) {
     if (t % 17 === 0) m.climate[k] = 3.94 * m.climate[k] * (1 - m.climate[k])
   }
   for (let z = 0; z < zones; z++) {
-    if (draw(w) < 0.014) m.polarity[z] *= -1
+    if (draw(pedigree?.wind ?? w) < 0.014) m.polarity[z] *= -1
     if (m.tablets[z] && t - m.tablets[z].at > 190) m.tablets[z] = null
   }
   const next = []
@@ -203,6 +204,7 @@ function weather(w) {
       next[i] -= 0.95
       m.charge[i] -= 0.8
       const a = spawn(w, i)
+      pedigree?.born(a, null, w.time)
       w.life.push(a)
       if (w.quiet !== null) {
         event(
@@ -322,7 +324,7 @@ function act(w, a, options) {
   a.at = move(at, d)
   const intake = Math.min(0.55 * n, m.charge[a.at]) * (correct ? 1 : 0.18)
   m.charge[a.at] -= intake
-  a.energy += intake - 0.174 * n - 0.012 * a.horizon
+  a.energy += intake - 0.174 * n - (options.pedigree?.freePlanning ? 0 : 0.012) * a.horizon
   a.age++
   a.last = { from: at, sign: m.polarity[z], correct, intake, ...decision }
   observe(a, z, m.polarity[z])
@@ -353,7 +355,7 @@ function act(w, a, options) {
 }
 export function advance(w, options = {}) {
   w.time++
-  weather(w)
+  weather(w, options.pedigree)
   const order = w.life
   for (let i = order.length - 1; i > 0; i--) {
     const j = pick(w, i + 1)
@@ -389,10 +391,11 @@ export function advance(w, options = {}) {
     if (a.energy > 3.85 * a.cells.length && next.length < 180) {
       let site = move(a.at, draw(w) < 0.5 ? -1 : 1)
       if (draw(w) < 0.08) site = (site + span) % size
-      const child = spawn(w, site, a)
+      const child = spawn(w, site, a, options.pedigree)
+      options.pedigree?.born(child, a, w.time)
       a.energy -= 1.84 * child.cells.length
       next.push(child)
-      if (a.edits)
+      if (a.edits && options.pedigree?.learned !== false)
         event(
           w,
           'teaching',

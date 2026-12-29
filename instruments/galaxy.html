@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Asteria · A galaxy of Cronus worlds</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060b17"><link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--sky:#060b17;--cream:#fff3dc;--aqua:#9bead8;--gold:#f3c888;--sub:#b3c3d6;--line:#aec8e32d;font:15px/1.5 system-ui,sans-serif;color:var(--cream);background:var(--sky)}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+button,select{font:500 14px/1.3 system-ui,sans-serif;padding:10px 14px;cursor:pointer;border:1px solid var(--line);background:#111c2db3;color:inherit;border-radius:8px;min-height:42px}
+button:hover,select:hover{border-color:var(--gold);color:var(--gold)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--aqua);outline-offset:4px}
+[hidden]{display:none!important}
+header,.actions,footer,.row,.brand,.legend,nav{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+main{width:min(1500px,94%);margin:auto}
+header,footer,.row{justify-content:space-between}
+header{padding:23px 0;border-bottom:1px solid var(--line)}
+.logo{width:46px;height:46px;color:var(--gold)}
+h1,h2,.value{font:normal 38px/1.12 Georgia,serif;letter-spacing:-.036em}
+.brand small{display:block;margin-top:3px}
+small,.over{font:500 11px/1.5 system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+#list{color:var(--aqua)}
+#field{display:grid;grid-template-columns:minmax(0,1fr) minmax(375px,32%);align-items:center;gap:3%}
+#sky{position:relative;isolation:isolate;aspect-ratio:1.315;min-height:480px}
+#stars{width:100%;height:100%;position:absolute;inset:0;z-index:-1;mask-image:radial-gradient(ellipse closest-side,#000 73%,transparent 132%)}
+#markers{position:absolute;inset:0}
+.orb{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);border:none;color:#e9f6fb;background:none;border-radius:50%;width:64px;height:64px;padding:0}
+.orb i{width:var(--d);height:var(--d);border-radius:100%;position:relative;background:radial-gradient(circle at 22% 19%,#fff7d7 0,#ffffff42 13%,#17202400 29%,#080d1db5 62%,#050814ed 78%,#829abe 110%),repeating-linear-gradient(158deg,transparent,#f9edd62b 9%,#36294037 17%,transparent 26%),var(--tone);box-shadow:0 0 0 1px #ffe7bd7d,0 0 24px var(--tone),0 4px 12px #000}
+.orb:nth-child(3n+1) i:before{content:'';position:absolute;inset:33% -39%;transform:rotate(-26deg);border:2px solid #ffe4b989;border-top-color:#ffe4b942;border-radius:50%}
+.orb b{font:500 12px system-ui;letter-spacing:.11em;color:inherit;text-shadow:0 2px 3px black,0 0 5px black;position:absolute;top:calc(56% + var(--d)/2);padding:1px 4px;background:#040917ab;border-radius:3px}
+.orb:is([aria-pressed=true],:hover) i:after{content:'';position:absolute;inset:-11px;border-radius:50%;border:1.5px solid var(--gold);box-shadow:0 0 10px #ffcd7770}
+.orb[aria-pressed=true] b{background:var(--gold);color:var(--sky);text-shadow:none;top:calc(68% + var(--d)/2)}
+.orb.dark i{filter:grayscale(1);opacity:.6}
+.map{padding:25px 0}
+.map .row{padding:0 1%} #evolve{color:var(--gold)}
+#census{color:var(--sub);font-size:14px}
+#census b{color:var(--cream);font-weight:500}
+aside{padding:32px 0;}
+h2{font-size:clamp(40px,4.3vw,64px);margin:9px 0 5px}
+#tag{color:var(--aqua)}
+.pager{border-radius:50%;padding:0;width:42px;font-size:19px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:20px 0;border-block:1px solid var(--line);margin:18px 0}
+.value{display:block;font-size:30px;letter-spacing:0}
+.metrics small{letter-spacing:.085em;color:var(--sub);font-size:10px}
+#trend{display:block;width:100%;height:85px;margin:8px 0}
+.legend{font-size:12px;color:var(--sub);gap:14px}
+.legend span:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--aqua)}
+.legend span+span:before{background:var(--gold)}.legend span+span+span:before{background:#ed847e}
+#note{font:normal 20px/1.42 Georgia,serif;margin:10px 0 20px;min-height:112px;text-wrap:pretty}
+#note b{font-weight:normal;color:var(--gold)}
+#visit{background:var(--gold);color:#201909;border-color:transparent;flex:1;padding-inline:10px}
+#visit:hover{background:#ffe3af}
+#notehead{display:block;margin-top:24px}
+footer{border-top:1px solid var(--line);padding:18px 0;color:var(--sub);font-size:13px}
+#time{color:var(--cream);font-variant-numeric:tabular-nums}
+#start{color:var(--aqua)}
+.sub{font-size:13px;color:var(--sub)}
+#backbar{position:sticky;top:0;z-index:20;background:var(--sky);padding:10px 3%;box-shadow:0 1px var(--line)}
+dialog{background:#0d1828;color:inherit;max-width:min(96vw,750px);border:1px solid var(--line);border-radius:12px;padding:20px}
+dialog::backdrop{background:#040813cf;backdrop-filter:blur(8px)}
+table{width:100%;text-align:right;font-variant-numeric:tabular-nums;border-collapse:collapse;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:6px}
+th{color:var(--gold);font-weight:normal}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+td button{border:none;color:var(--aqua);padding:5px;min-height:33px}
+dialog p{color:var(--sub);margin:12px 0}
+#status{min-height:18px;color:var(--gold);font-size:13px}
+@media(max-width:1050px){#field{grid-template-columns:minmax(0,1fr) 340px;gap:2%}.orb{width:46px;height:46px}#sky{min-height:395px}.brand small{display:none}.map .row{gap:5px}#census{font-size:12px}.orb i{width:calc(var(--d)*.8);height:calc(var(--d)*.8)}}
+@media(max-width:850px){#field{display:block}.map{padding:15px 0 9px}#sky{aspect-ratio:1.28;min-height:0}aside{border-top:1px solid var(--line);padding:15px 0}header{padding:16px 0}h2{margin:5px 0 0}#note{min-height:0}.metrics{padding:11px 0;margin:13px 0}.map .row{padding:0}header .actions{width:100%;gap:6px}header .actions>*{flex:1}.brand small{display:block}.logo{width:35px;height:35px}main{width:92%}h1{font-size:31px}#trend{height:64px}nav{gap:7px}}
+@media(max-width:520px){#sky{aspect-ratio:1.13}.orb{width:42px;height:42px}.orb i{width:calc(var(--d)*.64);height:calc(var(--d)*.64)}.orb b{font-size:10px;top:calc(52% + var(--d)*.32)}.orb[aria-pressed=true] b{top:calc(76% + var(--d)*.32)}.orb:is([aria-pressed=true],:hover) i:after{inset:-7px}header button,header select,#compare,#evolve{font-size:12px;padding:7px;min-height:38px}.sub{font-size:12px}#field .map .row{font-size:12px}.metrics small{font-size:9px}#list{max-width:35%}.actions{gap:7px}td,th{font-size:11px;padding:3px}td button{font-size:12px;padding:4px}dialog{padding:12px}#census{max-width:100%}.value{font-size:25px}footer .actions{gap:6px}footer button,footer select{font-size:13px;padding:7px}#note{font-size:19px}#notehead{margin-top:16px}}
+#descent{width:min(94vw,680px);max-height:89dvh;overflow:auto;padding:clamp(13px,3vw,27px)}
+#descent h3{font:normal 32px Georgia,serif;letter-spacing:-.03em;margin:12px 0}
+#descent summary{color:var(--gold);cursor:pointer}
+#descent td{font-variant-numeric:tabular-nums;padding-block:12px}
+#descent td.pos{color:var(--aqua)}#descent td.neg{color:#efb29b}
+#descent .actions select{font-size:13px;padding:7px}
+#results strong{color:var(--cream)}
+#results table{margin:10px 0}
+#descent p{font-size:14px}
+@media(max-width:520px){#descent p{font-size:13px}#descent td,#descent th{font-size:11px;padding-inline:2px}#descent .actions{gap:4px}#descent .actions select{font-size:12px;max-width:50%}#field .map .row:first-child{gap:8px}#census{font-size:13px}}
+</style>
+</head>
+<body>
+<main id="atlas">
+<header>
+<div class="brand"><svg class="logo" viewBox="-28 -28 56 56" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle r="24" stroke-dasharray="1 3"/><ellipse rx="26" ry="10" transform="rotate(-40)"/><ellipse rx="26" ry="10" transform="rotate(40)"/><path d="M0 -19L3 -3L16 0L3 3L0 19L-3 3L-16 0L-3 -3Z" fill="#060b17"/></svg>
+<div><h1>Asteria</h1><small>Athanor &nbsp; / &nbsp; Galactic observatory</small></div></div>
+<div class="actions"><select aria-label="Current galaxy" id="list"></select><button id="new">New galaxy</button><button id="save">Save</button><button id="open">Open</button><input type="file" accept=".json" id="file" hidden></div>
+</header>
+<div id="field">
+<section class="map">
+<div class="row"><span id="census">Reading the first survey…</span><div class="actions"><button id="compare">Compare all</button><button id="evolve">Heredity</button></div></div>
+<div id="sky"><canvas id="stars" aria-hidden="true"></canvas><div id="markers" role="group" aria-label="Select a world"></div></div>
+<div class="row sub"><span>Choose a planet to read its history.</span><span id="age"></span></div>
+</section>
+<aside>
+<div class="row"><div><small id="tag"></small><h2 id="name"></h2></div><nav><button class="pager" id="prev" aria-label="Previous planet">←</button><button class="pager" id="next" aria-label="Next planet">→</button></nav></div>
+<div class="metrics"><div><span id="bodies" class="value"></span><small>Bodies</small></div><div><span id="families" class="value"></span><small>Lineages</small></div><div><span class="value" id="returns"></span><small>Returns</small></div></div>
+<div class="legend"><span>Bodies</span><span>Joined bodies</span><span>Extinction</span></div>
+<svg id="trend" viewBox="0 0 400 85" preserveAspectRatio="none" role="img" aria-label="Population through time"></svg>
+<div class="row sub"><span>Origin</span><span id="now"></span></div>
+<small id="notehead"></small><p id="note"></p>
+<div class="actions"><button id="visit">Visit in Cronus &nbsp; →</button><button id="export">Save planet</button></div>
+</aside>
+</div>
+<footer>
+<div class="actions"><button id="start">Run galaxy</button><select id="speed" aria-label="Ticks per second for each planet"><option value="4">4 ticks/s</option><option value="24" selected>24 ticks/s</option><option value="0">Full speed</option></select><span id="time"></span></div>
+<span>Time moves in the active galaxy only. Save it before closing.</span>
+</footer><p role="status" id="status"></p>
+<dialog id="dialog"><div class="row"><small>Planetary census</small><button id="close">Close</button></div><div id="report"></div></dialog>
+<dialog id="descent"><div class="row"><small>Inheritance &nbsp; / &nbsp; Three generations</small><button id="leave">Close</button></div>
+<h3>Who leaves descendants?</h3>
+<p>Each founder has a trait between 0 and 1. The higher it is, the more weight a traveler gives the second step of a journey. Their young inherit it with small variations.</p>
+<div class="actions"><select id="where" aria-label="Scope of heredity experiment"></select><select id="cost" aria-label="Planning cost"><option value="0">Normal cost</option><option value="1">Free planning</option></select></div>
+<div id="results" aria-live="polite"></div>
+<details><summary>How the experiment works</summary>
+<p>Four fresh runs start from the same seed, with the same external currents. All four allow mutation and lifetime learning. Birth traits include sensitivity, affinity and planning. Family memory adds the learned rule, a fraction of each map and changes to the cell links. Public marks are shared outside the body and cost energy to write.</p>
+<p>Normal planning costs an extra 0.012 energy times the trait each tick. Free planning removes this charge. We count founders formed by tick 256 and follow their children, grandchildren and great-grandchildren through tick 502. At a fusion we follow the body whose planning trait remains in control.</p>
+<p>The table measures selection. Each descendant counts once toward its founder’s weight. Compare those weighted traits with the mean across all founders, including those without descendants. A change can reflect chance or other linked traits. Pooling adds all founders from the selected planets together.</p>
+</details></dialog>
+</main>
+<section id="visitpage" hidden><div class="row" id="backbar"><button id="back">← Return to galaxy</button><span class="sub">Exploring a copy. The original galaxy is paused.</span></div><div id="planet"></div></section>
+<script type="application/json" id="experiments">__DESCENT__</script>
+<script id="data" type="application/octet-stream">__SURVEY__</script>
+<script>__CODE__</script>
+</body></html>

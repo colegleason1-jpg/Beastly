@@ -1,5 +1,7 @@
 # Beastly · Athanor
 
+**[Asteria](ASTERIA.md)** lets you visit twelve Cronus worlds, start another galaxy and compare how inherited traits, family memories and public records travel across generations. [Download the offline observatory](https://github.com/colegleason1-jpg/Beastly/raw/refs/heads/athanor-gallery/gallery/Asteria.html).
+
 **[Cronus · Saturn Observatory](CRONUS.md)** follows a message across a total extinction. [Download the offline observatory](https://github.com/colegleason1-jpg/Beastly/raw/refs/heads/athanor-gallery/gallery/Cronus.html) or [run the world continuously on a ThinkPad](THINKPAD.md).
 
 **[Aeon](AEON.md)** starts with one instruction per creature. [Fold space and fork time](https://github.com/colegleason1-jpg/Beastly/raw/refs/heads/athanor-gallery/gallery/Aeon.html) in a world where bodies can merge and pass on their combined scores.

@@ -1,3 +1,6 @@
+export * as galaxy from './galaxy.js'
+export * as galaxyArt from './galaxy-art.js'
+export * as descent from './descent.js'
 export * as cronus from './cronus.js'
 export * as cronusArt from './cronus-art.js'
 export * as cronusMind from './cronus-mind.js'
