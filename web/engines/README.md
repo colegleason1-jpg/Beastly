@@ -32,9 +32,11 @@ Try `node song-to-city.mjs` from the unpacked kit in a fresh directory. It creat
 | --- | --- |
 | anima | `hatch(song, options)`, `tick(world)`, `measure(world)`, `melody(world, solo)`, `twinGardens(world, shared)`, `changeSeason(world)`, `saveWorld(world)`, `loadWorld(text)` |
 | anima-art | `lagoon(ctx)`, `procession(ctx, world, seconds, fraction, solo)` on a 1000-unit square, `portrait(ctx, world, song, size)` for a readable print |
-| binah | `sow(song, options)`, `dawn(world)`, `census(world)`, `twoSkies(world, 96, change)`, `intervene(world, plot)`, `encode(world)`, `restore(bytes)` |
+| binah | `sow(song, options)`, `dawn(world)`, `census(world)`, `twoSkies(world, 96, change)`, `intervene(world, plot)`, `waterGrove(world, index, units)`, `encode(world)`, `restore(bytes)` |
 | binah-art | `scene(ctx, world)`, `tapestry(ctx, world)`, `readTapestry(imageData)` for a forest in a woven border |
-| hermes, ensemble | `plan(text)` for 35 specialists, `perform(steps, options)` for their adapters, `drawFrame(ctx, frame, size)` for a square canvas |
+| noesis | `infer(pairs, goal)` for 0–18 observations, `trial({seed, goal, wind, turn, reconsider})` for paired action and replay, `bequest(world, settings)` for three Binah futures |
+| noesis-art | `render(ctx, run, step, phase, cache)` on a 1000-unit square. Pass a 1-based beat, a fraction in [0,1] and an optional canvas prepared by `backdrop(ctx, run.seed)` |
+| hermes, ensemble | `plan(text)` for 37 specialists, `perform(steps, options)` for their adapters, `drawFrame(ctx, frame, size)` for a square canvas |
 | echo-voice | `humFrames(Float32Array)` at 12 kHz mono, `transcribe(frames)`, `answerTo(song, tones)`, `voiceWave(song)` |
 | echo-art, echo | `sunbird(ctx, seconds, power, altitude)`, `birdCard(ctx, song, size)`. Echo groups the voice and art exports |
 | physis | `seedFrom(points)`, `grow(seed)`, `bloomScore(tree)`, `successor(tree)`, `plate(tree)` for SVG |
@@ -112,3 +114,19 @@ console.log(replay.length, changed, track.length)
 ~~~
 
 Input points are normalized to the unit square. Plot numbers in code are 0–14. Use `'shuffle'` in place of `'nudge'` to permute rainfall in 48-day blocks, or a plot number to compare a clearing with an undisturbed copy. The returned worlds can continue independently. The 144-byte replay stores initial conditions and up to 24 interventions during 24,000 dawns. Reconstruct with the same engine revision. The visual module draws onto a 1000-unit square. Scale the context before drawing to change resolution. Pass the whole, uncropped print as ImageData to `readTapestry` to recover a world.
+
+## Give a future grove the water
+
+~~~js
+import { bequest } from './noesis.mjs'
+import { sow, encode } from './binah.mjs'
+import { exampleSong } from './echo-voice.mjs'
+import { midi } from './midi.mjs'
+
+const now = sow(exampleSong())
+const run = bequest(now, {goal: 1, wind: 30, turn: true, reconsider: true})
+const seed = encode(run.heirs.linked.world)
+const track = midi({chords: run.linked.song})
+~~~
+
+The original world stays at its original dawn. Choose `heirs.linked`, `heirs.echo` or `heirs.even` to continue at dawn +156. Each uses at most three of the 24 events in a Binah archive. Updated readers accept older forests. Use the current reader for a forest that has received water. A trial seed controls the pipes and wind independently of the forest seed.

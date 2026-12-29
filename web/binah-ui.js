@@ -1,3 +1,4 @@
+import { duration as studyDawns } from './engines/noesis.js'
 import {
   sow,
   dawn,
@@ -123,7 +124,7 @@ dialog canvas{background:#0b1123;border-radius:9px;margin-top:12px}
 <canvas id="curve" width="900" height="174" aria-label="A tree’s forecast of tomorrow’s rain for each value of today’s rain"></canvas>
 <div class="row" id="axis"><span></span><small></small></div>
 <p id="bank"></p>
-<div class="actions"><button class="hot" id="twins">Two skies</button><button id="burn">Burn here</button><button id="send">To Anima</button><button id="undo" hidden>Undo</button></div>
+<div class="actions"><button class="hot" id="twins">Two skies</button><button id="burn">Burn here</button><button id="send">To Anima</button><button id="study" hidden>Noesis</button><button id="undo" hidden>Undo</button></div>
 <div id="memory"></div>
 </section></main>
 <dialog aria-labelledby="heading"><div class="row"><h3 id="heading"></h3><button id="close">Close</button></div><div id="body"></div></dialog>
@@ -256,7 +257,7 @@ async function readImage(file) {
   }
 }
 
-export function mountBinah(container, { song = exampleSong(), replay, send, template } = {}) {
+export function mountBinah(container, { song = exampleSong(), replay, send, study, template } = {}) {
   const el = document.createElement('div')
   const root = el.attachShadow({ mode: 'open' })
   root.innerHTML = layout
@@ -309,6 +310,7 @@ export function mountBinah(container, { song = exampleSong(), replay, send, temp
     $('#place').value = String(focus)
     $('#undo').hidden = !undo
     for (const key of ['#play', '#next', '#skip']) $(key).disabled = w.time >= maxDawns
+    $('#study').disabled = w.changes.length > maxEvents - 3 || w.time + studyDawns > maxDawns
     $('#twins').disabled = $('#burn').disabled = w.changes.length >= maxEvents || w.time >= maxDawns
     const s = w.sites[focus],
       t = s.tree
@@ -713,6 +715,13 @@ export function mountBinah(container, { song = exampleSong(), replay, send, temp
     stop()
     send(chorus(w), encode(w))
   })
+  if (study) {
+    $('#study').hidden = false
+    on('#study', () => {
+      stop()
+      study(structuredClone(w), encode(w))
+    })
+  }
   on('#read', () => {
     stop()
     $('#file').click()

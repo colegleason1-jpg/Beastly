@@ -221,11 +221,31 @@ function fire(w, center, radius) {
     die(w, i, 'fire')
   }
 }
+// Above the original plot and sky codes, three ranges of thirty codes
+// carry the size of a delayed gift in the same one-byte event field.
+const irrigation = plots + 2
+const endCode = irrigation + 90
+export function waterGrove(w, group, units) {
+  if (
+    !Number.isInteger(group) ||
+    group < 0 ||
+    group >= 3 ||
+    !Number.isInteger(units) ||
+    units < 1 ||
+    units > 30
+  )
+    throw Error('Choose one of three groves and one to thirty measures.')
+  intervene(w, irrigation + 30 * group + units - 1)
+}
 export function intervene(w, site) {
-  if (w.changes.length >= maxEvents || !Number.isInteger(site) || site < 0 || site > plots + 1)
+  if (w.changes.length >= maxEvents || !Number.isInteger(site) || site < 0 || site >= endCode)
     throw Error('Choose a plot or save this history and begin another.')
   w.changes.push([w.time, site])
-  if (site === plots + 1) {
+  if (site >= irrigation) {
+    const first = 5 * Math.floor((site - irrigation) / 30)
+    const units = 1 + ((site - irrigation) % 30)
+    for (let i = first; i < first + 5; i++) w.sites[i].soil = clip(w.sites[i].soil + 0.02 * units)
+  } else if (site === plots + 1) {
     w.scrambled = !w.scrambled
     forecastSeason(w)
   } else if (site === plots) {
@@ -448,7 +468,7 @@ export function restore(data) {
   const changes = Array.from({ length: data[59] }, (_, i) => {
     const time = view.getUint16(60 + i * 3),
       site = data[62 + i * 3]
-    if (time < last || time > end || site > plots + 1) throw Error('Invalid intervention.')
+    if (time < last || time > end || site >= endCode) throw Error('Invalid intervention.')
     last = time
     return [time, site]
   })

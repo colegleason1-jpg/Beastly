@@ -18,6 +18,8 @@ const examples = {
   atlas: 'chart the seasons of the orchard|find the repeating cycles',
   aurelia: 'show a membrane under pink noise|pluck a vibrating spring',
   backup: 'keep a backup of this session|archive my creation',
+  noesis: 'learn to control the water|a lesson in irrigation',
+  'noesis-art': 'paint an enormous winged eye|draw the mirror of rain',
   binah: 'let my forest come to life|grow a woodland from ash',
   'binah-art': 'make this garden a tapestry|a woven picture',
   checks: 'check these notes for errors|please verify the score',

@@ -19,6 +19,10 @@ const lessons = {
     'aurelia|resonance|pink noise|white noise|springs|membrane|pluck|ring of springs|brown noise|pluck the ring|ripples|a noise spectrum|pink|pluck a spring',
   backup:
     'backup|archive|a snapshot|copy my workspace|save the project|backup my work|export archive|restore a project|workspace|project|export workspace history|preserve project',
+  noesis:
+    'noesis|route the rainfall|irrigate the grove|agency|rainfall|irrigation|teach the rainmaker|learn control|control the rain|a water bequest|direct rainfall|which key controls the rain|causal|causality|control a grove|bequest',
+  'noesis-art':
+    'rain mirror|eye|a winged eye|paint the rain mirror|mirror|draw an iris|a golden eye|mirror of rain|a mirror print|paint the eye|draw the winged eye|iris|eyelid|the eye of rain|a winged mirror|paint an eye',
   binah:
     'forest|binah|living forest|grow a forest|woodland|forest rebirth|rainstorm|house of binah|wildfire|forest from the ashes|growing forest|learn the rain in a forest|compost|trees of the forest|burn the forest|understory',
   'binah-art':

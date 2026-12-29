@@ -10,6 +10,7 @@ const recipes = [
   ['Fireflies', 'Gather fireflies at 72%'],
   ['Celestial city', 'Trace an orbit → Grow a tree → Paint a city → Write MIDI'],
   ['Lantern moths', 'Raise lantern moths → Make a moth portrait → Write MIDI'],
+  ['Rain mirror', 'Guide the rainfall → Paint the rain mirror → Weave a tapestry → Write MIDI'],
   ['Living forest', 'Grow a learning forest → Weave a tapestry → Write MIDI'],
   ['A glass garden', 'Pluck pink noise → Grow a tree → Build a rose'],
   ['Songbird', 'Hum the melody → Make a songbird print'],

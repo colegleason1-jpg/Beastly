@@ -133,6 +133,8 @@ const binah = await build({
 })
 kit.binah = head + binah.outputFiles[0].text.replace(/<\/script/gi, '<\\/script') + foot
 for (const path of ['dist/Binah.html', 'web/binah.html']) writeFileSync(path, kit.binah)
+const noesis = await tiny('Noesis')
+for (const path of ['dist/Noesis.html', 'web/noesis.html']) writeFileSync(path, noesis)
 const anima = await tiny('Anima')
 writeFileSync('dist/Anima.html', anima)
 writeFileSync('web/anima.html', anima)

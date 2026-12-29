@@ -49,6 +49,18 @@ const vocabulary = [
     'save export copy offline preserve history json',
   ],
   [
+    'noesis',
+    'Guide the rainfall',
+    'noesis agency causality causal bequest irrigation control rainfall rainmaker',
+    'key water grove direct rain wind',
+  ],
+  [
+    'noesis-art',
+    'Paint the rain mirror',
+    'mirror eye iris eyelid',
+    'rain winged wing eyes golden print painting',
+  ],
+  [
     'binah',
     'Grow a learning forest',
     'binah forest compost wildfire ash rebirth understory woodland rainstorm',
