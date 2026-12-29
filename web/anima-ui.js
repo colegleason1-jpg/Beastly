@@ -111,7 +111,7 @@ dialog p{margin:14px 0}
 <div class="line"><span>Richest flower visits</span><strong id="hits"></strong></div>
 <div class="line"><span>Nectar gathered</span><strong id="harvest"></strong></div>
 <p id="feed"></p>
-<div class="acts"><button id="beat">One beat</button><button id="solo">Hear chorus</button><button id="twins">Twin gardens</button><button class="primary" id="grow">Grow in Orpheus</button></div>
+<div class="acts"><button id="beat">One beat</button><button id="solo">Hear chorus</button><button id="twins">Twin gardens</button><button class="primary" id="grow">Grow in Orpheus</button><button id="forest">Plant in Binah</button></div>
 </section>
 </main>
 <input type="file" hidden id="read" accept=".json,.png,.jpg,.jpeg,.mp4,.svg">
@@ -121,7 +121,7 @@ const pct = (v) => Math.round(v * 100) + '%'
 const sites = ['Amber', 'Jade', 'Violet']
 const skiesByName = ['copper', 'sea green', 'violet']
 
-export function mountAnima(container, { song = exampleSong(), replay, plant } = {}) {
+export function mountAnima(container, { song = exampleSong(), replay, plant, forest } = {}) {
   const host = document.createElement('div'),
     root = host.attachShadow({ mode: 'open' })
   root.innerHTML = ui
@@ -161,6 +161,11 @@ export function mountAnima(container, { song = exampleSong(), replay, plant } = 
     timeout,
     stroke,
     removed = false
+  $('#forest').hidden = !forest
+  click('#forest', () => {
+    pause()
+    forest(melody(w, solo), saveWorld(w))
+  })
   $('#home').hidden = $('#grow').hidden = !plant
   if (!replay) tick(w)
   else set('note', 'Continuing the brood from Hermes.')

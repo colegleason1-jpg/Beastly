@@ -1,8 +1,10 @@
 # Beastly · Athanor
 
+**[House of Binah](BINAH.md)** grows a forest that learns the weather. Draw a melody. Compare two skies, burn a clearing or save the entire garden in a woven border. [Download the offline garden](https://github.com/colegleason1-jpg/Beastly/raw/refs/heads/athanor-gallery/gallery/Binah.html) and use **Read** with [the film](https://github.com/colegleason1-jpg/Beastly/raw/refs/heads/athanor-gallery/gallery/Binah.mp4) to resume at dawn 96.
+
 **[Anima · twin gardens](ANIMA.md)** gives eight lantern moths a melody. Choose a moth to see what it learns. Listen to two copies of the same brood, then feed the [film](https://github.com/colegleason1-jpg/Beastly/raw/refs/heads/athanor-gallery/gallery/Anima.mp4) to Orpheus. Its final portrait carries a song.
 
-**[Hermes · pocket Athanor](HERMES.md)** uses tiny CPU models to select from 33 local engines in one offline HTML file. Try “Raise lantern moths then make a moth portrait then write MIDI.”
+**[Hermes · pocket Athanor](HERMES.md)** uses tiny CPU models to select from 35 local engines in one offline HTML file. Try “Raise lantern moths then make a moth portrait then write MIDI.”
 
 Athanor turns a gesture into an instrument. A line can become a tree, its branches can write music, and the music can grow a new tree. The art carries enough information to play again.
 

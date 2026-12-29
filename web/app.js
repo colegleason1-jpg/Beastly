@@ -1,3 +1,4 @@
+import { mountBinah } from './binah-ui.js'
 import { mountAnima } from './anima-ui.js'
 import { mountHermes } from './hermes-ui.js'
 import { openEcho } from './engines/echo-studio.js'
@@ -147,7 +148,7 @@ function go(hash) {
   if (location.hash === '#' + hash) render()
   else location.hash = hash
 }
-let closeEcho, unmountLab, founderSong, founderReplay
+let closeEcho, unmountLab, founderSong, founderReplay, forestSong, forestReplay
 function render() {
   unmountLab?.()
   unmountLab = undefined
@@ -159,15 +160,41 @@ function render() {
   main.className = ''
   window.scrollTo(0, 0)
   if (route === 'hermes')
-    unmountLab = mountHermes(main, prompt, (song, replay) => {
-      founderReplay = replay
-      founderSong = song.slice()
-      go('anima')
+    unmountLab = mountHermes(
+      main,
+      prompt,
+      (song, replay) => {
+        founderReplay = replay
+        founderSong = song.slice()
+        go('anima')
+      },
+      (replay) => {
+        forestReplay = replay
+        go('binah')
+      },
+    )
+  else if (route === 'binah')
+    unmountLab = mountBinah(main, {
+      song: forestSong,
+      replay: forestReplay,
+      template: async () => kit?.binah ?? (await fetch('/binah.html')).text(),
+      send: (song, archive) => {
+        forestReplay = archive
+        founderSong = song
+        founderReplay = undefined
+        go('anima')
+      },
     })
   else if (route === 'anima')
     unmountLab = mountAnima(main, {
       song: founderSong,
       replay: founderReplay,
+      forest: (song, archive) => {
+        founderReplay = archive
+        forestSong = song
+        forestReplay = undefined
+        go('binah')
+      },
       plant: async (song) => {
         const html = await readStarter('orpheus')
         if (!html || location.hash !== '#anima') throw Error()
@@ -227,7 +254,7 @@ function forge() {
      </div>
    </div>
    <div class="tips"></div>
-   <a class="hermes-link" href="#hermes"><span aria-hidden="true">☿</span> Open Hermes <small>33 local engines</small> →</a> <a class="hermes-link" href="#anima">Anima</a>
+   <a class="hermes-link" href="#hermes"><span aria-hidden="true">☿</span> Open Hermes <small>35 local engines</small> →</a> <a class="hermes-link" href="#anima">Anima</a> <a class="hermes-link" href="#binah">House of Binah</a>
    <div class="section row"><h2><span>✧</span>Starter spells</h2><div class="shortcuts"><button class="link accent" aria-label="Play Orpheus" id="orpheus">${icon('play')}Orpheus</button><button class="link accent" aria-label="Play Nereid" id="nereid">${icon('play')}Nereid</button><button class="link accent" aria-label="Play Amphion" id="amphion">${icon('play')}Amphion</button><button class="link accent" aria-label="Play Physis" id="physis">${icon('play')}Physis</button><button class="link accent" aria-label="Play Vesper" id="vesper">${icon('play')}Vesper</button><button class="link accent" aria-label="Play Red Thread" id="thread-play">${icon('play')}Red Thread</button><button class="link accent" aria-label="Play Aurelia" id="aurelia">${icon('play')}Aurelia</button><button class="link accent" aria-label="Play Monsoon" id="play">${icon('play')}Monsoon</button><a href="#grimoire" aria-label="View grimoire" class="link"><span>View grimoire</span> ${icon('arrow-right')}</a></div></div>
    <div class="cards">${spells
      .slice(0, 3)

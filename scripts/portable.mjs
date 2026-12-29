@@ -111,6 +111,28 @@ async function tiny(name) {
 <style>body{margin:0;background:#061721}main{min-height:100vh}</style></head>
 <body><main></main><script>${pocket.outputFiles[0].text.replace(/<\/script/gi, '<\\/script')}</script></body></html>`
 }
+// A pocket page can carry its own numeric world into another offline copy.
+// Only its bundled script and the known shell are copied, never the live DOM.
+const head = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>House of Binah · Athanor</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a0f20"><link rel="icon" href="data:,">
+<style>body{margin:0;background:#0a0f20}</style></head><body><main data-binah=""></main><script>`
+const foot = '</script></body></html>'
+const binah = await build({
+  stdin: {
+    contents: `import {mountBinah} from './web/binah-ui.js'
+    const source=${JSON.stringify(head)}+document.currentScript.textContent+${JSON.stringify(foot)}
+    const main=document.querySelector("main"), saved=main.dataset.binah
+    mountBinah(main,{replay:saved?Uint8Array.from(atob(saved),s=>s.charCodeAt(0)):undefined,template:()=>source})`,
+    resolveDir: process.cwd(),
+  },
+  bundle: true,
+  format: 'iife',
+  minify: true,
+  write: false,
+})
+kit.binah = head + binah.outputFiles[0].text.replace(/<\/script/gi, '<\\/script') + foot
+for (const path of ['dist/Binah.html', 'web/binah.html']) writeFileSync(path, kit.binah)
 const anima = await tiny('Anima')
 writeFileSync('dist/Anima.html', anima)
 writeFileSync('web/anima.html', anima)

@@ -19,6 +19,10 @@ const lessons = {
     'aurelia|resonance|pink noise|white noise|springs|membrane|pluck|ring of springs|brown noise|pluck the ring|ripples|a noise spectrum|pink|pluck a spring',
   backup:
     'backup|archive|a snapshot|copy my workspace|save the project|backup my work|export archive|restore a project|workspace|project|export workspace history|preserve project',
+  binah:
+    'forest|binah|living forest|grow a forest|woodland|forest rebirth|rainstorm|house of binah|wildfire|forest from the ashes|growing forest|learn the rain in a forest|compost|trees of the forest|burn the forest|understory',
+  'binah-art':
+    'tapestry|woven garden|a tapestry of trees|weave my tapestry|weave a forest tapestry|stitch a forest|an embroidery|woven landscape|a tapestry|print a tapestry|stitch|textile|fabric|woven|make a textile',
   checks:
     'test|verify|check the score|validate|audit|test the song|integrity|inspect the graph|run checks|check timings|verify notes|validate score|validation|check',
   echo: 'echo|postcard|songbird|a songbird picture|save a songbird print|echo card|paint a songbird|songbird postcard|a print with a songbird|make a songbird|songbird wings|print the bird',
