@@ -34,6 +34,10 @@ Try `node song-to-city.mjs` from the unpacked kit in a fresh directory. It creat
 | anima-art | `lagoon(ctx)`, `procession(ctx, world, seconds, fraction, solo)` on a 1000-unit square, `portrait(ctx, world, song, size)` for a readable print |
 | binah | `sow(song, options)`, `dawn(world)`, `census(world)`, `twoSkies(world, 96, change)`, `intervene(world, plot)`, `waterGrove(world, index, units)`, `encode(world)`, `restore(bytes)` |
 | binah-art | `scene(ctx, world)`, `tapestry(ctx, world)`, `readTapestry(imageData)` for a forest in a woven border |
+| cronus | `universe(seed)`, `advance(world, {records, coupled, look, rewrite})` and `survey(world)` run the Saturn ecology. |
+| cronus-mind | `decide(body, medium, time, options)` compares four paths. `observe(body, zone, sign)` and `revise(body, draw)` teach an individual. |
+| cronus-archive | `freeze(world)` and `thaw(text)` round-trip the full numerical world and validate checkpoints. |
+| cronus-art | `render(ctx, world)` paints the rings and returns hit positions. Call `firmament(cacheCtx)` once per size and supply its canvas as the fifth argument for animation. |
 | aeon, aeon-art | `create(seed)`, `tick(world, {fold, join, retain, resonance})`, `census(world)`. Render with `plate(ctx, world, organism)` at 1000 units. |
 | wild, wild-art | `seedWild(seed)`, `seasonWild(world)`, `scorch(world, pool)`, `censusWild(world)`. Draw at 1000 units with `paintWild(ctx, world, pool)`. |
 | pneuma, pneuma-art | `hatch(seed)`, `beat(world, {test, dream, culture, shift, cut})`, `imagine(map, food)`, `sky(seed, beat)`. Draw with `paint(ctx, world, phase, cache)` at 1000 units. |
