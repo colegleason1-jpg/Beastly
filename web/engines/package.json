@@ -38,6 +38,8 @@
     "./orpheus-art": "./orpheus-art.js",
     "./pneuma": "./pneuma.js",
     "./pneuma-art": "./pneuma-art.js",
+    "./wild": "./wild.js",
+    "./wild-art": "./wild-art.js",
     "./physis": "./physis.js",
     "./plates": "./plates.js",
     "./rank": "./rank.js",
