@@ -1113,3 +1113,19 @@ main:has(.expanded) {
     height: 11px;
   }
 }
+
+.hermes-link {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--gold);
+  line-height: 1.4;
+  padding: 6px 16px;
+  border: 1px solid #e3cbb033;
+  border-radius: 24px;
+  background: #121827bf;
+}
+.hermes-link span { font: 24px/1 Georgia,serif; }
+.hermes-link small { color: #a9d8ce; }
+.hermes-link:hover { border-color: var(--gold); }

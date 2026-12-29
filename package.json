@@ -13,7 +13,9 @@
     "train": "node scripts/train.mjs",
     "portable": "node scripts/portable.mjs",
     "cloud:check": "npm run portable && wrangler deploy --dry-run --outdir dist/worker",
-    "engines": "node scripts/engines.mjs"
+    "engines": "node scripts/engines.mjs",
+    "teach": "node scripts/teach-hermes.mjs && node scripts/teach-swarm.mjs",
+    "measure": "node scripts/measure-hermes.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",

@@ -70,3 +70,7 @@ document.querySelector('#hum').onclick = () => {
 ~~~
 
 Pass an optional `song` to offer its upper voice under Tree song. Only the numeric melody is passed to `onPlant`. Leave out the callback to use the studio for export alone. For a custom interface, use `echo-audio` for file decoding and recording and `echo-voice` for the pitch tracker. The combined `echo` entry includes these, the studio and the bird artwork.
+
+## Pocket controller
+
+Use `hermes.mjs` to propose a sequence of engine IDs with `plan(text)`, and `ensemble.mjs` to call `await perform(steps, {points})` after review. For a closed-loop controller use `swarm(seed)`, `steer(flies, target)` and `advance(flies, coupling)` from Hermes. See HERMES.md in the source tree for the model card.

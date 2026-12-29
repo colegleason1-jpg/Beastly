@@ -1,5 +1,7 @@
 # Beastly · Athanor
 
+**[Hermes · pocket Athanor](HERMES.md)** uses tiny CPU models for 31 engines in one offline HTML file. Try “Trace an orbit then grow a tree then paint a city then write MIDI.”
+
 Athanor turns a gesture into an instrument. A line can become a tree, its branches can write music, and the music can grow a new tree. The art carries enough information to play again.
 
 **[Download the engine kit](https://github.com/colegleason1-jpg/Beastly/raw/refs/heads/athanor-gallery/gallery/Beastly-Engines.zip)** · **[Offline Athanor](https://github.com/colegleason1-jpg/Beastly/raw/refs/heads/athanor-gallery/gallery/Athanor.html)** · **[Offline Echo](https://github.com/colegleason1-jpg/Beastly/raw/refs/heads/athanor-gallery/gallery/Echo.html)**
