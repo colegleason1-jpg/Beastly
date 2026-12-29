@@ -31,6 +31,8 @@
     "./motion": "./motion.js",
     "./nereid": "./nereid.js",
     "./nereid-art": "./nereid-art.js",
+    "./noesis": "./noesis.js",
+    "./noesis-art": "./noesis-art.js",
     "./orbit": "./orbit.js",
     "./orpheus": "./orpheus.js",
     "./orpheus-art": "./orpheus-art.js",

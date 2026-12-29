@@ -60,6 +60,10 @@ Learning with inherited weights improved recovery over resetting the weights in 
 
 At dawn 336, duplicate the full garden and burn only the second copy's center. Both then receive 96 identical weather observations. Only 2 of 64 burned worlds had more average canopy during those 96 days. At the end, however, 57 had richer soil and 40 held more seeds. More families were standing in 14 burned worlds, fewer in 16, with 34 ties. A fuller seed bank and a flourishing canopy describe different moments in recovery.
 
+## Send a forest to Noesis
+
+In the full editor, **Noesis** pauses the forest and starts an experiment from a copy of it. After 156 dawns you can choose between three possible gardens and return to Binah. The [rain mirror](NOESIS.md) uses up to three intervention slots. This reader accepts original forests and the new grove watering events. Use the latest Binah page to open irrigated forests.
+
 ## Carrying a world
 
 The [engine](web/engines/binah.js) encodes a version, settings, seed, original melody, elapsed time and up to 24 ordered interventions in 144 bytes. The [print renderer](web/engines/binah-art.js) maps these to 576 four-color tiles around the perimeter. Two running sums check for accidental damage. The image carries data only. Recovery replays the events, using the same engine revision and arithmetic. Nothing is read from image metadata.

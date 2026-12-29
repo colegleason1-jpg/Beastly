@@ -9,10 +9,10 @@ import { midi } from '../web/engines/midi.js'
 import { train } from '../scripts/teach-hermes.mjs'
 import { trainSwarm } from '../scripts/teach-swarm.mjs'
 
-test('all 36 tiny networks reproduce byte-for-byte from deterministic training', () => {
+test('all 38 tiny networks reproduce byte-for-byte from deterministic training', () => {
   assert.deepEqual(train().packed, packed)
   assert.equal(trainSwarm().encoded, steering)
-  assert.equal(specialists.length, 35)
+  assert.equal(specialists.length, 37)
   for (const encoded of [...Object.values(packed), steering]) {
     const w = unpackModel(encoded)
     assert.equal(w.length, 85)

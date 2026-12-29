@@ -2,6 +2,8 @@
 // The suggested plan is separate from execution. Text is never evaluated.
 import { hatch, lifespan, tick, melody as mothSong, saveWorld, measure } from './anima.js'
 import { lagoon, procession, portrait } from './anima-art.js'
+import { bequest } from './noesis.js'
+import { render as rainMirror, names } from './noesis-art.js'
 import { sow, dawn, intervene, census, chorus, encode } from './binah.js'
 import { scene, tapestry } from './binah-art.js'
 import { specialists, steer, swarm, advance } from './hermes.js'
@@ -138,7 +140,7 @@ export async function perform(steps, { points, clip, signal } = {}) {
     .join(' → ')
     .slice(0, 5000)
   const frames = []
-  let family, performanceSong, woodland, forestSong
+  let family, performanceSong, woodland, forestSong, rain, rainSong
   let line = path.map((p) => p.slice()),
     song = exampleSong(),
     tree = germinate(song).tree,
@@ -196,6 +198,30 @@ export async function perform(steps, { points, clip, signal } = {}) {
         const music = song
         draw = (c) => portrait(c, w, music, 1000)
         note = 'Eight lantern moths · two rings of music'
+        break
+      }
+      case 'noesis':
+      case 'noesis-art': {
+        if (id === 'noesis' || rainSong !== song) {
+          const start = forestSong === song ? woodland : sow(song)
+          const goal = /west/i.test(text) ? 0 : /east/i.test(text) ? 2 : 1
+          rain = bequest(start, { goal, wind: amount(text, 30, 0, 100) })
+          woodland = rain.heirs.linked.world
+          song = forestSong = rainSong = rain.linked.song
+          tree = germinate(song).tree
+          score = bloomScore(tree)
+        }
+        const trial = rain
+        draw = (c) => rainMirror(c, trial)
+        note =
+          names[trial.goal] +
+          ' · ' +
+          trial.linked.water[trial.goal] +
+          ' of 30 drops · echo ' +
+          trial.echo.water[trial.goal] +
+          ' · dawn ' +
+          woodland.time
+        files.push(file('bin', 'application/octet-stream', encode(woodland)))
         break
       }
       case 'binah':
