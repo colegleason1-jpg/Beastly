@@ -34,6 +34,8 @@ Try `node song-to-city.mjs` from the unpacked kit in a fresh directory. It creat
 | anima-art | `lagoon(ctx)`, `procession(ctx, world, seconds, fraction, solo)` on a 1000-unit square, `portrait(ctx, world, song, size)` for a readable print |
 | binah | `sow(song, options)`, `dawn(world)`, `census(world)`, `twoSkies(world, 96, change)`, `intervene(world, plot)`, `waterGrove(world, index, units)`, `encode(world)`, `restore(bytes)` |
 | binah-art | `scene(ctx, world)`, `tapestry(ctx, world)`, `readTapestry(imageData)` for a forest in a woven border |
+| galaxy, galaxy-art | `cluster(number)`, `step(group)`, `pack(group)`, `unpack(text)`. Use `spiral(ctx, number)` to draw the galaxy. |
+| descent | `experiment(seed, freePlanning)` yields between ticks. Use `combine(results)` and `measure(rows, generation)` to separate selection from changes during inheritance. |
 | cronus | `universe(seed)`, `advance(world, {records, coupled, look, rewrite})` and `survey(world)` run the Saturn ecology. |
 | cronus-mind | `decide(body, medium, time, options)` compares four paths. `observe(body, zone, sign)` and `revise(body, draw)` teach an individual. |
 | cronus-archive | `freeze(world)` and `thaw(text)` round-trip the full numerical world and validate checkpoints. |
