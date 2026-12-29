@@ -53,3 +53,20 @@ The index uses camelCase for hyphenated paths, for example `echoVoice`. The sour
 A **song** is an array of 48 integers from 0 to 255, one every third of a second. A zero is a rest. Bit positions 0–7 are D3, A3, D4, A4, D5, B4, F♯4 and B3. A **score** is a graph `{start, edges}`. Each edge is `[from, to, delayInTicks, points]` with a delay of 1–12, and points are normalized coordinate pairs. Validate untrusted data with `orpheus.lineage({season: 1, song})` or `score.readScore(data)` before using it. Keep generated HTML in a sandbox.
 
 Echo expects one unaccompanied voice. A short, steady hum with separate notes works best. Transcription fits the pitches to eight bells and snaps attacks to the nearest available tick. Silence can yield no transcription. Practice compares the order of pitches after transposition, with one semitone of tolerance. It does not grade rhythm.
+
+## Add the instrument to another app
+
+Serve `echo-studio.mjs` in your project. The studio has its own styles inside a shadow root. Call the function from a button after the document body exists. The returned function closes it. The studio only asks for microphone access when the player chooses Record.
+
+~~~js
+import { openEcho } from './echo-studio.mjs'
+document.querySelector('#hum').onclick = () => {
+  openEcho({
+    onPlant(song) {
+      console.log('48 steps', song)
+    },
+  })
+}
+~~~
+
+Pass an optional `song` to offer its upper voice under Tree song. Only the numeric melody is passed to `onPlant`. Leave out the callback to use the studio for export alone. For a custom interface, use `echo-audio` for file decoding and recording and `echo-voice` for the pitch tracker. The combined `echo` entry includes these, the studio and the bird artwork.

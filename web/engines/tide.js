@@ -251,7 +251,9 @@ async function readFilm(file) {
       video.src = url
     })
     if (!Number.isFinite(video.duration) || video.duration <= 0) return
-    for (const share of [0.5, 0.25, 0.75, 0.125, 0.375, 0.625, 0.875, 0.01, 0.99]) {
+    // Try the middle and transitions between acts first. Every seek
+    // may decode several seconds of video back to the last keyframe.
+    for (const share of [0.5, 1 / 3, 2 / 3, 0.25, 0.75, 0.125, 0.375, 0.625, 0.875, 0.01, 0.99]) {
       if (Date.now() > stop) return
       await waitFor('seeked', () => {
         video.currentTime = video.duration * share

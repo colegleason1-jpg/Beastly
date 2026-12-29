@@ -3,7 +3,7 @@ import { synth } from './physis.mjs'
 const read = (path) => readFileSync(path, 'utf8')
 const inline = (path) =>
   read(path)
-    .replace(/^import .*$/gm, '')
+    .replace(/^import \{[^}]*\} from '[^']+'$/gm, '')
     .replace(/^export /gm, '')
     .replace(/<\/script/gi, '<\\/script')
 import { openingTide } from './nereid.mjs'
@@ -21,6 +21,10 @@ export const orpheus = read('instruments/orpheus.html')
       'web/engines/orpheus.js',
       'web/engines/orpheus-art.js',
       'web/engines/atlas.js',
+      'web/engines/echo-voice.js',
+      'web/engines/echo-audio.js',
+      'web/engines/echo-art.js',
+      'web/engines/echo-studio.js',
     ]
       .map(inline)
       .join('\n'),

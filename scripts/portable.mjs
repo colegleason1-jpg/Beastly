@@ -1,4 +1,5 @@
 // Both builds embed all fonts, illustrations, examples and scripts. Only the Worker can call cloud AI.
+import { exampleSong, voiceWave } from '../web/engines/echo-voice.js'
 import { orpheus, firstOrchard } from './orpheus.mjs'
 import { germinate, groveCopy, listenTo } from '../web/engines/orpheus.js'
 import { nereid, openingTide } from './nereid.mjs'
@@ -98,6 +99,9 @@ writeFileSync('dist/Physis.html', kit.examples.physis)
 const tree = grow(founder)
 const song = bloomScore(tree)
 writeFileSync('dist/Orpheus.html', orpheus)
+writeFileSync('dist/Echo.html', orpheus.replace('<body>', '<body data-echo>'))
+writeFileSync('dist/Echo.wav', voiceWave(exampleSong()))
+writeFileSync('dist/Echo.mid', midi({ chords: exampleSong() }))
 const child = germinate(firstOrchard.song).fruit
 writeFileSync('dist/Orpheus.mid', midi({ chords: firstOrchard.song }))
 writeFileSync('dist/Orpheus-child.mid', midi({ chords: listenTo(child) }))
