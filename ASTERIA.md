@@ -3,6 +3,7 @@
 [Download the offline galaxy](https://github.com/colegleason1-jpg/Beastly/raw/refs/heads/athanor-gallery/gallery/Asteria.html) and open it in a current browser. The first twelve [Cronus](CRONUS.md) planets are paused at tick 6,000. Every point you can select contains the full state of a world.
 
 - **Compare all** lists the living population, deepest generation observed, returns after extinction and first decision changed by a record from a previous era. Select a planet number to go there.
+- **[Glass reef](REEF.md)** starts a separate ecology from the inhabitants of the selected planet. Compare families that can fold, regain or lose their sails, and replay a history with one ancestral pane removed.
 - **Heredity** runs separate experiments with different routes for transmitting information. Switch between all planets and one planet. Compare **Normal cost** and **Free planning**.
 - **Visit in Cronus** opens an independent copy. Read the journal or resume it and export a branch. Returning leaves the galaxy intact.
 - **Run galaxy** advances its twelve planets together. **New galaxy** creates twelve new skies from dust. Use the selector to go back. The map illustrates locations. Planets do not interact or exchange inhabitants.

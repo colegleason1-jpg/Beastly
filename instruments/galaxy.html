@@ -34,7 +34,7 @@ small,.over{font:500 11px/1.5 system-ui;letter-spacing:.14em;text-transform:uppe
 .orb[aria-pressed=true] b{background:var(--gold);color:var(--sky);text-shadow:none;top:calc(68% + var(--d)/2)}
 .orb.dark i{filter:grayscale(1);opacity:.6}
 .map{padding:25px 0}
-.map .row{padding:0 1%} #evolve{color:var(--gold)}
+.map .row{padding:0 1%} #evolve{color:var(--gold)} #glassReef{color:var(--aqua)}
 #census{color:var(--sub);font-size:14px}
 #census b{color:var(--cream);font-weight:500}
 aside{padding:32px 0;}
@@ -69,7 +69,7 @@ dialog p{color:var(--sub);margin:12px 0}
 #status{min-height:18px;color:var(--gold);font-size:13px}
 @media(max-width:1050px){#field{grid-template-columns:minmax(0,1fr) 340px;gap:2%}.orb{width:46px;height:46px}#sky{min-height:395px}.brand small{display:none}.map .row{gap:5px}#census{font-size:12px}.orb i{width:calc(var(--d)*.8);height:calc(var(--d)*.8)}}
 @media(max-width:850px){#field{display:block}.map{padding:15px 0 9px}#sky{aspect-ratio:1.28;min-height:0}aside{border-top:1px solid var(--line);padding:15px 0}header{padding:16px 0}h2{margin:5px 0 0}#note{min-height:0}.metrics{padding:11px 0;margin:13px 0}.map .row{padding:0}header .actions{width:100%;gap:6px}header .actions>*{flex:1}.brand small{display:block}.logo{width:35px;height:35px}main{width:92%}h1{font-size:31px}#trend{height:64px}nav{gap:7px}}
-@media(max-width:520px){#sky{aspect-ratio:1.13}.orb{width:42px;height:42px}.orb i{width:calc(var(--d)*.64);height:calc(var(--d)*.64)}.orb b{font-size:10px;top:calc(52% + var(--d)*.32)}.orb[aria-pressed=true] b{top:calc(76% + var(--d)*.32)}.orb:is([aria-pressed=true],:hover) i:after{inset:-7px}header button,header select,#compare,#evolve{font-size:12px;padding:7px;min-height:38px}.sub{font-size:12px}#field .map .row{font-size:12px}.metrics small{font-size:9px}#list{max-width:35%}.actions{gap:7px}td,th{font-size:11px;padding:3px}td button{font-size:12px;padding:4px}dialog{padding:12px}#census{max-width:100%}.value{font-size:25px}footer .actions{gap:6px}footer button,footer select{font-size:13px;padding:7px}#note{font-size:19px}#notehead{margin-top:16px}}
+@media(max-width:520px){#sky{aspect-ratio:1.13}.orb{width:42px;height:42px}.orb i{width:calc(var(--d)*.64);height:calc(var(--d)*.64)}.orb b{font-size:10px;top:calc(52% + var(--d)*.32)}.orb[aria-pressed=true] b{top:calc(76% + var(--d)*.32)}.orb:is([aria-pressed=true],:hover) i:after{inset:-7px}header button,header select,#compare,#evolve,#glassReef{font-size:12px;padding:7px;min-height:38px}.sub{font-size:12px}#field .map .row{font-size:12px}.metrics small{font-size:9px}#list{max-width:35%}.actions{gap:7px}td,th{font-size:11px;padding:3px}td button{font-size:12px;padding:4px}dialog{padding:12px}#census{max-width:100%}.value{font-size:25px}footer .actions{gap:6px}footer button,footer select{font-size:13px;padding:7px}#note{font-size:19px}#notehead{margin-top:16px}}
 #descent{width:min(94vw,680px);max-height:89dvh;overflow:auto;padding:clamp(13px,3vw,27px)}
 #descent h3{font:normal 32px Georgia,serif;letter-spacing:-.03em;margin:12px 0}
 #descent summary{color:var(--gold);cursor:pointer}
@@ -91,7 +91,7 @@ dialog p{color:var(--sub);margin:12px 0}
 </header>
 <div id="field">
 <section class="map">
-<div class="row"><span id="census">Reading the first survey…</span><div class="actions"><button id="compare">Compare all</button><button id="evolve">Heredity</button></div></div>
+<div class="row"><span id="census">Reading the first survey…</span><div class="actions"><button id="compare">Compare all</button><button id="evolve">Heredity</button><button id="glassReef">Glass reef</button></div></div>
 <div id="sky"><canvas id="stars" aria-hidden="true"></canvas><div id="markers" role="group" aria-label="Select a world"></div></div>
 <div class="row sub"><span>Choose a planet to read its history.</span><span id="age"></span></div>
 </section>
@@ -121,6 +121,7 @@ dialog p{color:var(--sub);margin:12px 0}
 <p>The table measures selection. Each descendant counts once toward its founder’s weight. Compare those weighted traits with the mean across all founders, including those without descendants. A change can reflect chance or other linked traits. Pooling adds all founders from the selected planets together.</p>
 </details></dialog>
 </main>
+<div id="lagoon" hidden></div>
 <section id="visitpage" hidden><div class="row" id="backbar"><button id="back">← Return to galaxy</button><span class="sub">Exploring a copy. The original galaxy is paused.</span></div><div id="planet"></div></section>
 <script type="application/json" id="experiments">__DESCENT__</script>
 <script id="data" type="application/octet-stream">__SURVEY__</script>

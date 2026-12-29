@@ -1,3 +1,4 @@
+import { mountReef } from './reef-ui.js'
 import { laws, experiment, combine, measure } from './engines/descent.js'
 import { cluster, step, pack, unpack, lastGalaxy } from './engines/galaxy.js'
 import { spiral } from './engines/galaxy-art.js'
@@ -299,6 +300,34 @@ async function boot() {
   on('prev', () => choose(selected - 1))
   on('next', () => choose(selected + 1))
   on('start', () => run(!running))
+  let closeReef
+  function toggleReef() {
+    if (location.hash === '#reef') {
+      if (closeReef) return
+      if (!$('visitpage').hidden) $('back').click()
+      run(false)
+      $('atlas').hidden = true
+      $('lagoon').hidden = false
+      closeReef = mountReef($('lagoon'), g, selected, (i) => {
+        selected = i
+        location.hash = ''
+      })
+      scrollTo(0, 0)
+    } else if (closeReef) {
+      closeReef()
+      closeReef = null
+      $('lagoon').hidden = true
+      $('atlas').hidden = false
+      show()
+      scrollTo(0, 0)
+      $('glassReef').focus({ preventScroll: true })
+    }
+  }
+  on('glassReef', () => {
+    location.hash = 'reef'
+  })
+  window.addEventListener('hashchange', toggleReef)
+  toggleReef()
   on('evolve', heredity)
   on('leave', () => $('descent').close())
   $('where').onchange = $('cost').onchange = renderTrials
