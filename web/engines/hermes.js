@@ -19,6 +19,18 @@ const vocabulary = [
     'sky bridges arches paint architecture build landscape',
   ],
   [
+    'anima',
+    'Raise lantern moths',
+    'anima moths moth brood hatch foraging larvae offspring evolving',
+    'garden raise lantern fly gather nectar sleep seeds learn generation',
+  ],
+  [
+    'anima-art',
+    'Make a moth portrait',
+    'portrait portraits mothprint medallion cameo',
+    'moth moths lantern family album print image paint picture',
+  ],
+  [
     'atlas',
     'Map the seasons',
     'atlas cycles cycle seasons descendants genealogy family map generations',

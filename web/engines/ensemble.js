@@ -1,5 +1,7 @@
 // Numeric data passes between steps. Each adapter calls a known engine.
 // The suggested plan is separate from execution. Text is never evaluated.
+import { hatch, lifespan, tick, melody as mothSong, saveWorld, measure } from './anima.js'
+import { lagoon, procession, portrait } from './anima-art.js'
 import { specialists, steer, swarm, advance } from './hermes.js'
 import { founder, seedFrom, grow, bloomScore, plate } from './physis.js'
 import { listenTo, germinate, generations } from './orpheus.js'
@@ -134,6 +136,7 @@ export async function perform(steps, { points, clip, signal } = {}) {
     .join(' → ')
     .slice(0, 5000)
   const frames = []
+  let family, performanceSong
   let line = path.map((p) => p.slice()),
     song = exampleSong(),
     tree = germinate(song).tree,
@@ -162,6 +165,37 @@ export async function perform(steps, { points, clip, signal } = {}) {
       studio = false
     const files = []
     switch (id) {
+      case 'anima': {
+        const generation = Math.round(amount(text, 1, 1, 32))
+        const w = hatch(song)
+        for (let i = 0; i < (generation - 1) * lifespan + 72; i++) tick(w)
+        family = w
+        song = performanceSong = mothSong(w)
+        tree = germinate(song).tree
+        score = bloomScore(tree)
+        draw = (c) => {
+          lagoon(c)
+          procession(c, w, w.ticks / 2, 1)
+        }
+        const stats = measure(w)
+        note =
+          'Brood ' +
+          w.generation +
+          ' · ' +
+          stats.weights +
+          ' weights · ' +
+          stats.harvest.toFixed(1) +
+          ' nectar'
+        files.push(file('json', 'application/json', saveWorld(w)))
+        break
+      }
+      case 'anima-art': {
+        const w = performanceSong === song ? family : hatch(song)
+        const music = song
+        draw = (c) => portrait(c, w, music, 1000)
+        note = 'Eight lantern moths · two rings of music'
+        break
+      }
       case 'orbit': {
         const speed = amount(text, 1.12, 0.7, 1.28)
         let p = [1, 0, 0, speed]
@@ -479,7 +513,8 @@ export async function perform(steps, { points, clip, signal } = {}) {
       default:
         throw Error('Missing adapter')
     }
-    frames.push({ id, title, note, draw, art, files, song, score, live, play, studio })
+    const replay = performanceSong === song ? saveWorld(family) : undefined
+    frames.push({ id, title, note, draw, art, files, song, score, live, play, studio, replay })
   }
   return frames
 }

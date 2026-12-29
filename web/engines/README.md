@@ -30,6 +30,9 @@ Try `node song-to-city.mjs` from the unpacked kit in a fresh directory. It creat
 
 | Import path | Entry points and purpose |
 | --- | --- |
+| anima | `hatch(song, options)`, `tick(world)`, `measure(world)`, `melody(world, solo)`, `twinGardens(world, shared)`, `changeSeason(world)`, `saveWorld(world)`, `loadWorld(text)` |
+| anima-art | `lagoon(ctx)`, `procession(ctx, world, seconds, fraction, solo)` on a 1000-unit square, `portrait(ctx, world, song, size)` for a readable print |
+| hermes, ensemble | `plan(text)` for 33 specialists, `perform(steps, options)` for their adapters, `drawFrame(ctx, frame, size)` for a square canvas |
 | echo-voice | `humFrames(Float32Array)` at 12 kHz mono, `transcribe(frames)`, `answerTo(song, tones)`, `voiceWave(song)` |
 | echo-art, echo | `sunbird(ctx, seconds, power, altitude)`, `birdCard(ctx, song, size)`. Echo groups the voice and art exports |
 | physis | `seedFrom(points)`, `grow(seed)`, `bloomScore(tree)`, `successor(tree)`, `plate(tree)` for SVG |
@@ -74,3 +77,19 @@ Pass an optional `song` to offer its upper voice under Tree song. Only the numer
 ## Pocket controller
 
 Use `hermes.mjs` to propose a sequence of engine IDs with `plan(text)`, and `ensemble.mjs` to call `await perform(steps, {points})` after review. For a closed-loop controller use `swarm(seed)`, `steer(flies, target)` and `advance(flies, coupling)` from Hermes. See HERMES.md in the source tree for the model card.
+
+## Learn in a garden
+
+~~~js
+import { hatch, tick, changeSeason, twinGardens, saveWorld, loadWorld } from './anima.mjs'
+const song = Array.from({length: 48}, (_, i) => i % 4 ? 0 : 1 << ((i / 4) % 8))
+const world = hatch(song, {seed: 193})
+for (let i = 0; i < 36; i++) tick(world)
+changeSeason(world)
+const {awake, dreams} = twinGardens(world)
+console.log(awake.harvest, dreams.harvest)
+const copy = loadWorld(saveWorld(world))
+console.log(tick(world) === tick(copy))
+~~~
+
+The simulation has its own fixed clock. One call to `tick` advances one decision and returns the current eight-bit chord. For all 96 beats of a projected brood, use `dreams.music`. To plant its last 48 beats in Orpheus, use `dreams.song`. Projections leave the original world untouched. A replay stores initial conditions and scheduled changes. For export stay within 48,000 beats, use the same engine revision to load it, and change the world only via the public operations. See ANIMA.md in the source tree.

@@ -13,6 +13,8 @@ import { train } from './teach-hermes.mjs'
 const examples = {
   amphion: 'make stained glass for my melody|build the rose window',
   'amphion-art': 'raise a city from these notes|paint a skyline of golden towers',
+  anima: 'let my lantern moths learn|hatch a new brood',
+  'anima-art': 'a family medallion|paint a portrait of my moths',
   atlas: 'chart the seasons of the orchard|find the repeating cycles',
   aurelia: 'show a membrane under pink noise|pluck a vibrating spring',
   backup: 'keep a backup of this session|archive my creation',

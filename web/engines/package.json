@@ -9,6 +9,8 @@
     ".": "./index.js",
     "./amphion": "./amphion.js",
     "./amphion-art": "./amphion-art.js",
+    "./anima": "./anima.js",
+    "./anima-art": "./anima-art.js",
     "./atlas": "./atlas.js",
     "./aurelia": "./aurelia.js",
     "./backup": "./backup.js",

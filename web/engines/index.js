@@ -1,3 +1,5 @@
+export * as anima from './anima.js'
+export * as animaArt from './anima-art.js'
 export * as amphion from './amphion.js'
 export * as amphionArt from './amphion-art.js'
 export * as atlas from './atlas.js'

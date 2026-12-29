@@ -9,6 +9,10 @@ const lessons = {
     'amphion|glass|rose|stained glass window|playable rose window|city code|architecture|turn my song into glass|executable city program|cathedral|javascript|arches of stained glass|rose made from a score',
   'amphion-art':
     'city|paint the city|city skyline|town|build a city|towers|a metropolis of bells|cityscape|build buildings|picture of a city|arcade|paint a village|a skyline of towers|city with bridges|city made of music',
+  anima:
+    'anima|moth|moths|a brood|hatch|moths learning|larvae|raise the brood|lantern moths|raise moths|hatch some moths|foraging|teach my moth|offspring|evolving moths|moths gathering nectar|brood 3',
+  'anima-art':
+    'portrait|a moth portrait|mothprint|family portrait|paint a portrait|a medallion|cameo|print a portrait|a portrait of moths|make portraits|moth medallion|lantern portrait|paint the family portrait|portraits|moth portraits',
   atlas:
     'atlas|map|season map|descendants|map the cycles|genealogy|show the repeating cycle|family tree|map the generations of a tree|map the orbit of my song|cycles|draw an atlas|lineage map|my seasons',
   aurelia:

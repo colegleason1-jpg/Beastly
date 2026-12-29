@@ -9,6 +9,7 @@ import { brushO } from './engines/orpheus-art.js'
 const recipes = [
   ['Fireflies', 'Gather fireflies at 72%'],
   ['Celestial city', 'Trace an orbit → Grow a tree → Paint a city → Write MIDI'],
+  ['Lantern moths', 'Raise lantern moths → Make a moth portrait → Write MIDI'],
   ['A glass garden', 'Pluck pink noise → Grow a tree → Build a rose'],
   ['Songbird', 'Hum the melody → Make a songbird print'],
   ['Water music', 'Cast a canon → Make a koi print → Play the bells'],
@@ -122,11 +123,11 @@ footer{flex-wrap:wrap}
   <div class="actions"><button class="primary" id="run">Run locally <span>→</span></button><button id="listen">Listen</button><button id="clear" hidden>Clear line</button></div>
 </section>
 </div>
-<footer><strong>31 specialists · 1 swarm controller</strong><span>2,720 parameters · No network required</span></footer>
+<footer><strong>${specialists.length} specialists · 1 swarm controller</strong><span>${((specialists.length + 1) * 85).toLocaleString('en-US')} parameters · No network required</span></footer>
 </div>
 <dialog aria-label="How Hermes works">
 <h2>Small minds, shared work</h2>
-<p>Each of 31 tiny networks scores one step for its own engine. They recognize a limited English vocabulary. The numbers are match scores. Check a choice or change it in the menu before running.</p>
+<p>Each of ${specialists.length} tiny networks scores one step for its own engine. They recognize a limited English vocabulary. The numbers are match scores. Check a choice or change it in the menu before running.</p>
 <p>Try “Trace an orbit then grow a tree then paint a city”. The orbit shapes the tree. Its branches write the music. Each musical delay sets the length of a bridge. Select a result to keep its files.</p>
 <p>In Fireflies, a separate model watches the phases of 64 simulated insects and adjusts how strongly they follow each other. Aim sets their target synchrony. Scatter disrupts the swarm.</p>
 <p>A drawing seeds the next run. A new orbit or wave replaces the path. Audio stays here. Downloads can carry the melody. The archive step only saves the text recipe.</p>
@@ -135,7 +136,7 @@ footer{flex-wrap:wrap}
 
 // Attach to the host editor or to the tiny standalone page. No global listeners
 // or sound survive unmounting the instrument.
-export function mountHermes(container, initial = '', embedded = false) {
+export function mountHermes(container, initial = '', seedAnima) {
   const host = document.createElement('div'),
     root = host.attachShadow({ mode: 'open' })
   root.innerHTML = markup
@@ -156,7 +157,7 @@ export function mountHermes(container, initial = '', embedded = false) {
     ctx = live.getContext('2d')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const hidden = () => document.hidden || !host.isConnected
-  $('#back').hidden = !embedded
+  $('#back').hidden = !seedAnima
 
   let planSteps = [],
     frames = [],
@@ -414,6 +415,10 @@ export function mountHermes(container, initial = '', embedded = false) {
         a.href = cv.toDataURL('image/png')
         a.click()
       })
+    if (seedAnima && frame.song.some(Boolean))
+      button(files, frame.replay ? 'Continue Anima' : 'Seed Anima', () =>
+        seedAnima(frame.song, frame.replay),
+      )
     if (frame.studio)
       button(files, 'Open Echo', () => {
         silence()
