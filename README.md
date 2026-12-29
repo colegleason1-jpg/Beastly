@@ -1,5 +1,9 @@
 # Beastly · Athanor
 
+**[Anima · twin gardens](ANIMA.md)** gives eight lantern moths a melody. Choose a moth to see what it learns. Listen to two copies of the same brood, then feed the [film](https://github.com/colegleason1-jpg/Beastly/raw/refs/heads/athanor-gallery/gallery/Anima.mp4) to Orpheus. Its final portrait carries a song.
+
+**[Hermes · pocket Athanor](HERMES.md)** uses tiny CPU models to select from 33 local engines in one offline HTML file. Try “Raise lantern moths then make a moth portrait then write MIDI.”
+
 Athanor turns a gesture into an instrument. A line can become a tree, its branches can write music, and the music can grow a new tree. The art carries enough information to play again.
 
 **[Download the engine kit](https://github.com/colegleason1-jpg/Beastly/raw/refs/heads/athanor-gallery/gallery/Beastly-Engines.zip)** · **[Offline Athanor](https://github.com/colegleason1-jpg/Beastly/raw/refs/heads/athanor-gallery/gallery/Athanor.html)** · **[Offline Echo](https://github.com/colegleason1-jpg/Beastly/raw/refs/heads/athanor-gallery/gallery/Echo.html)**

@@ -67,7 +67,7 @@ function inks(c) {
   const line = (p, q, s, w = 1) => trace([p, q], null, s, w)
   return { blend, pool, trace, line, circle, spark, glow }
 }
-function flower(c, x, y, r, style = 0) {
+export function flower(c, x, y, r, style = 0) {
   c.save()
   c.translate(x, y)
   c.scale(r / 100, r / 100)
@@ -128,7 +128,7 @@ function flower(c, x, y, r, style = 0) {
   glow(0, 0, 45, '#ffda5f66')
   c.restore()
 }
-function lily(c, x, y, r, angle) {
+export function lily(c, x, y, r, angle) {
   c.save()
   c.translate(x, y)
   c.rotate(angle)
@@ -179,7 +179,7 @@ function lily(c, x, y, r, angle) {
   }
   c.restore()
 }
-function water(c, W, H) {
+export function water(c, W, H) {
   const { pool, trace, circle, spark, glow } = inks(c)
   const rng = stream(317)
   c.fillStyle = pool(

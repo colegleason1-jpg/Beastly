@@ -91,6 +91,32 @@ function render(remote = false) {
     )
 }
 mkdirSync('dist/cloud', { recursive: true })
+mkdirSync('dist/pocket', { recursive: true })
+// A separate static entry point has no model server, editor, fonts or image assets.
+async function tiny(name) {
+  const pocket = await build({
+    stdin: {
+      contents: `import {mount${name}} from './web/${name.toLowerCase()}-ui.js';mount${name}(document.querySelector('main'))`,
+      resolveDir: process.cwd(),
+    },
+    bundle: true,
+    format: 'iife',
+    minify: true,
+    write: false,
+  })
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>${name} · Pocket Athanor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08191e"><link rel="icon" href="data:,">
+<style>body{margin:0;background:#061721}main{min-height:100vh}</style></head>
+<body><main></main><script>${pocket.outputFiles[0].text.replace(/<\/script/gi, '<\\/script')}</script></body></html>`
+}
+const anima = await tiny('Anima')
+writeFileSync('dist/Anima.html', anima)
+writeFileSync('web/anima.html', anima)
+const hermes = await tiny('Hermes')
+for (const path of ['web/hermes.html', 'dist/Hermes.html', 'dist/pocket/index.html'])
+  writeFileSync(path, hermes)
 writeFileSync('dist/Athanor.html', render())
 writeFileSync('dist/cloud/index.html', render(true))
 writeFileSync('dist/Aurelia.html', kit.examples.aurelia)
