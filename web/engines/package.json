@@ -40,6 +40,8 @@
     "./pneuma-art": "./pneuma-art.js",
     "./wild": "./wild.js",
     "./wild-art": "./wild-art.js",
+    "./aeon": "./aeon.js",
+    "./aeon-art": "./aeon-art.js",
     "./physis": "./physis.js",
     "./plates": "./plates.js",
     "./rank": "./rank.js",

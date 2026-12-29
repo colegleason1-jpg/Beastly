@@ -34,6 +34,7 @@ Try `node song-to-city.mjs` from the unpacked kit in a fresh directory. It creat
 | anima-art | `lagoon(ctx)`, `procession(ctx, world, seconds, fraction, solo)` on a 1000-unit square, `portrait(ctx, world, song, size)` for a readable print |
 | binah | `sow(song, options)`, `dawn(world)`, `census(world)`, `twoSkies(world, 96, change)`, `intervene(world, plot)`, `waterGrove(world, index, units)`, `encode(world)`, `restore(bytes)` |
 | binah-art | `scene(ctx, world)`, `tapestry(ctx, world)`, `readTapestry(imageData)` for a forest in a woven border |
+| aeon, aeon-art | `create(seed)`, `tick(world, {fold, join, retain, resonance})`, `census(world)`. Render with `plate(ctx, world, organism)` at 1000 units. |
 | wild, wild-art | `seedWild(seed)`, `seasonWild(world)`, `scorch(world, pool)`, `censusWild(world)`. Draw at 1000 units with `paintWild(ctx, world, pool)`. |
 | pneuma, pneuma-art | `hatch(seed)`, `beat(world, {test, dream, culture, shift, cut})`, `imagine(map, food)`, `sky(seed, beat)`. Draw with `paint(ctx, world, phase, cache)` at 1000 units. |
 | noesis | `infer(pairs, goal)` for 0–18 observations, `trial({seed, goal, wind, turn, reconsider})` for paired action and replay, `bequest(world, settings)` for three Binah futures |

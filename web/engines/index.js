@@ -1,3 +1,5 @@
+export * as aeon from './aeon.js'
+export * as aeonArt from './aeon-art.js'
 export * as wild from './wild.js'
 export * as wildArt from './wild-art.js'
 export * as pneuma from './pneuma.js'
