@@ -1,5 +1,7 @@
 # Beastly · Athanor
 
+**[Aeon](AEON.md)** starts with one instruction per creature. [Fold space and fork time](https://github.com/colegleason1-jpg/Beastly/raw/refs/heads/athanor-gallery/gallery/Aeon.html) in a world where bodies can merge and pass on their combined scores.
+
 **[The Wild](WILD.md)** puts four life forms into twelve shared pools. [Play offline](https://github.com/colegleason1-jpg/Beastly/raw/refs/heads/athanor-gallery/gallery/Wild.html) and watch the cost of memory across generations.
 
 **[Pneuma](PNEUMA.md)** gives a lantern moth two memories and a dream. Fork a life, change one ability and listen to both paths. [Play offline](https://github.com/colegleason1-jpg/Beastly/raw/refs/heads/athanor-gallery/gallery/Pneuma.html).
