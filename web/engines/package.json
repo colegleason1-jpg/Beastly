@@ -14,6 +14,8 @@
     "./atlas": "./atlas.js",
     "./aurelia": "./aurelia.js",
     "./backup": "./backup.js",
+    "./binah": "./binah.js",
+    "./binah-art": "./binah-art.js",
     "./checks": "./checks.js",
     "./echo": "./echo.js",
     "./echo-art": "./echo-art.js",

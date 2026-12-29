@@ -32,7 +32,9 @@ Try `node song-to-city.mjs` from the unpacked kit in a fresh directory. It creat
 | --- | --- |
 | anima | `hatch(song, options)`, `tick(world)`, `measure(world)`, `melody(world, solo)`, `twinGardens(world, shared)`, `changeSeason(world)`, `saveWorld(world)`, `loadWorld(text)` |
 | anima-art | `lagoon(ctx)`, `procession(ctx, world, seconds, fraction, solo)` on a 1000-unit square, `portrait(ctx, world, song, size)` for a readable print |
-| hermes, ensemble | `plan(text)` for 33 specialists, `perform(steps, options)` for their adapters, `drawFrame(ctx, frame, size)` for a square canvas |
+| binah | `sow(song, options)`, `dawn(world)`, `census(world)`, `twoSkies(world, 96, change)`, `intervene(world, plot)`, `encode(world)`, `restore(bytes)` |
+| binah-art | `scene(ctx, world)`, `tapestry(ctx, world)`, `readTapestry(imageData)` for a forest in a woven border |
+| hermes, ensemble | `plan(text)` for 35 specialists, `perform(steps, options)` for their adapters, `drawFrame(ctx, frame, size)` for a square canvas |
 | echo-voice | `humFrames(Float32Array)` at 12 kHz mono, `transcribe(frames)`, `answerTo(song, tones)`, `voiceWave(song)` |
 | echo-art, echo | `sunbird(ctx, seconds, power, altitude)`, `birdCard(ctx, song, size)`. Echo groups the voice and art exports |
 | physis | `seedFrom(points)`, `grow(seed)`, `bloomScore(tree)`, `successor(tree)`, `plate(tree)` for SVG |
@@ -93,3 +95,20 @@ console.log(tick(world) === tick(copy))
 ~~~
 
 The simulation has its own fixed clock. One call to `tick` advances one decision and returns the current eight-bit chord. For all 96 beats of a projected brood, use `dreams.music`. To plant its last 48 beats in Orpheus, use `dreams.song`. Projections leave the original world untouched. A replay stores initial conditions and scheduled changes. For export stay within 48,000 beats, use the same engine revision to load it, and change the world only via the public operations. See ANIMA.md in the source tree.
+
+## A gesture, a forest and a score
+
+~~~js
+import { fromStroke, sow, dawn, intervene, chorus, encode, restore, twoSkies } from './binah.mjs'
+import { midi } from './midi.mjs'
+
+const garden = sow(fromStroke([[0, .25], [.3, .8], [.6, .4], [1, .5]]))
+for (let n = 0; n < 24; n++) dawn(garden)
+intervene(garden, 7)
+const replay = encode(garden)
+const { a, b, changed } = twoSkies(restore(replay), 96, 'nudge')
+const track = midi({ chords: chorus(b) })
+console.log(replay.length, changed, track.length)
+~~~
+
+Input points are normalized to the unit square. Plot numbers in code are 0–14. Use `'shuffle'` in place of `'nudge'` to permute rainfall in 48-day blocks, or a plot number to compare a clearing with an undisturbed copy. The returned worlds can continue independently. The 144-byte replay stores initial conditions and up to 24 interventions during 24,000 dawns. Reconstruct with the same engine revision. The visual module draws onto a 1000-unit square. Scale the context before drawing to change resolution. Pass the whole, uncropped print as ImageData to `readTapestry` to recover a world.

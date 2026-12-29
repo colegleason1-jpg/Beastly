@@ -22,7 +22,7 @@ with sync_playwright() as pw:
     get("#brief").fill("teach me philosophy")
     expect(get("#run")).to_be_disabled()
     options=get('#steps select option').evaluate_all('items=>items.slice(1).map(o=>o.value)')
-    assert len(options)==33
+    assert len(options)==35
     for id in options:
         get('#steps select').select_option(id)
         if id=='echo-audio':
@@ -51,5 +51,5 @@ with sync_playwright() as pw:
         get('#files a').click()
     assert dl.value.path().read_bytes()[:4]==b'MThd'
     assert not errors, errors
-    print('33 local adapters, live target, voice studio, SVG, city and MIDI passed.')
+    print('35 local adapters, live target, voice studio, SVG, city and MIDI passed.')
     b.close()

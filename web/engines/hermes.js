@@ -49,6 +49,18 @@ const vocabulary = [
     'save export copy offline preserve history json',
   ],
   [
+    'binah',
+    'Grow a learning forest',
+    'binah forest compost wildfire ash rebirth understory woodland rainstorm',
+    'grow trees living garden learning rain remember fire prediction roots',
+  ],
+  [
+    'binah-art',
+    'Weave a tapestry',
+    'tapestry textile woven embroidery fabric stitch',
+    'forest landscape picture weave loom weaving pattern print',
+  ],
+  [
     'checks',
     'Check the score',
     'checks verify test validate inspect audit integrity validation',

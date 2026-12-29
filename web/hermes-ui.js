@@ -10,6 +10,7 @@ const recipes = [
   ['Fireflies', 'Gather fireflies at 72%'],
   ['Celestial city', 'Trace an orbit → Grow a tree → Paint a city → Write MIDI'],
   ['Lantern moths', 'Raise lantern moths → Make a moth portrait → Write MIDI'],
+  ['Living forest', 'Grow a learning forest → Weave a tapestry → Write MIDI'],
   ['A glass garden', 'Pluck pink noise → Grow a tree → Build a rose'],
   ['Songbird', 'Hum the melody → Make a songbird print'],
   ['Water music', 'Cast a canon → Make a koi print → Play the bells'],
@@ -136,7 +137,7 @@ footer{flex-wrap:wrap}
 
 // Attach to the host editor or to the tiny standalone page. No global listeners
 // or sound survive unmounting the instrument.
-export function mountHermes(container, initial = '', seedAnima) {
+export function mountHermes(container, initial = '', seedAnima, seedForest) {
   const host = document.createElement('div'),
     root = host.attachShadow({ mode: 'open' })
   root.innerHTML = markup
@@ -419,6 +420,7 @@ export function mountHermes(container, initial = '', seedAnima) {
       button(files, frame.replay ? 'Continue Anima' : 'Seed Anima', () =>
         seedAnima(frame.song, frame.replay),
       )
+    if (seedForest && frame.forest) button(files, 'Continue Binah', () => seedForest(frame.forest))
     if (frame.studio)
       button(files, 'Open Echo', () => {
         silence()

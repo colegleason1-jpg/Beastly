@@ -18,6 +18,8 @@ const examples = {
   atlas: 'chart the seasons of the orchard|find the repeating cycles',
   aurelia: 'show a membrane under pink noise|pluck a vibrating spring',
   backup: 'keep a backup of this session|archive my creation',
+  binah: 'let my forest come to life|grow a woodland from ash',
+  'binah-art': 'make this garden a tapestry|a woven picture',
   checks: 'check these notes for errors|please verify the score',
   echo: 'give me the songbird print|put my tune in a postcard',
   'echo-art': 'draw a golden hummingbird|paint a sunbird with blue wings',

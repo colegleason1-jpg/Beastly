@@ -2,6 +2,8 @@
 // The suggested plan is separate from execution. Text is never evaluated.
 import { hatch, lifespan, tick, melody as mothSong, saveWorld, measure } from './anima.js'
 import { lagoon, procession, portrait } from './anima-art.js'
+import { sow, dawn, intervene, census, chorus, encode } from './binah.js'
+import { scene, tapestry } from './binah-art.js'
 import { specialists, steer, swarm, advance } from './hermes.js'
 import { founder, seedFrom, grow, bloomScore, plate } from './physis.js'
 import { listenTo, germinate, generations } from './orpheus.js'
@@ -136,7 +138,7 @@ export async function perform(steps, { points, clip, signal } = {}) {
     .join(' → ')
     .slice(0, 5000)
   const frames = []
-  let family, performanceSong
+  let family, performanceSong, woodland, forestSong
   let line = path.map((p) => p.slice()),
     song = exampleSong(),
     tree = germinate(song).tree,
@@ -194,6 +196,27 @@ export async function perform(steps, { points, clip, signal } = {}) {
         const music = song
         draw = (c) => portrait(c, w, music, 1000)
         note = 'Eight lantern moths · two rings of music'
+        break
+      }
+      case 'binah':
+      case 'binah-art': {
+        if (id === 'binah' || forestSong !== song) {
+          const days = Math.round(amount(text, 96, 1, 480))
+          const w = sow(song)
+          while (w.time < days) {
+            dawn(w)
+            if (w.time === 24) intervene(w, 7)
+          }
+          woodland = w
+          song = forestSong = chorus(w)
+          tree = germinate(song).tree
+          score = bloomScore(tree)
+        }
+        const garden = woodland
+        const stats = census(garden)
+        draw = id === 'binah' ? (c) => scene(c, garden) : (c) => tapestry(c, garden)
+        note = 'Dawn ' + garden.time + ' · ' + stats.alive + ' trees · ' + stats.families + ' families'
+        files.push(file('bin', 'application/octet-stream', encode(garden)))
         break
       }
       case 'orbit': {
@@ -514,7 +537,8 @@ export async function perform(steps, { points, clip, signal } = {}) {
         throw Error('Missing adapter')
     }
     const replay = performanceSong === song ? saveWorld(family) : undefined
-    frames.push({ id, title, note, draw, art, files, song, score, live, play, studio, replay })
+    const forest = forestSong === song ? encode(woodland) : undefined
+    frames.push({ id, title, note, draw, art, files, song, score, live, play, studio, replay, forest })
   }
   return frames
 }
