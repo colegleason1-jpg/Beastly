@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { synth } from './physis.mjs'
-import { readScore } from '../web/score.js'
+import { readScore } from '../web/engines/score.js'
 const read = (path) => readFileSync(path, 'utf8')
 const inline = (path) =>
   read(path)
@@ -25,9 +25,9 @@ export const opening = readScore({
 export const amphion = read('instruments/amphion.html')
   .replace(/\s*SCORE_JSON\s*/, () => JSON.stringify(opening))
   .replace('// ENGINE', () =>
-    ['web/score.js', 'web/amphion.js', 'web/tide.js', 'web/midi.js'].map(inline).join('\n'),
+    ['web/engines/score.js', 'web/engines/amphion.js', 'web/engines/tide.js', 'web/engines/midi.js'].map(inline).join('\n'),
   )
   .replace('// SOUND', () => synth)
-  .replace('// ART', () => inline('instruments/amphion-art.js'))
+  .replace('// ART', () => inline('web/engines/amphion-art.js').trimStart())
   .replace('// PLAYER', () => inline('instruments/amphion-player.js'))
 if (process.argv[1]?.endsWith('/amphion.mjs')) writeFileSync('web/spells/amphion.html', amphion)

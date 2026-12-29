@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { unpack, clean } from '../web/stream.js'
-import { parseChecks, frameSource, fixtures } from '../web/checks.js'
-import { forward, features } from '../web/rank.js'
+import { unpack, clean } from '../web/engines/stream.js'
+import { parseChecks, frameSource, fixtures } from '../web/engines/checks.js'
+import { forward, features } from '../web/engines/rank.js'
 import { spells } from '../web/spells.js'
-import weights from '../web/weights.js'
+import weights from '../web/engines/weights.js'
 
 test('NDJSON stream reassembles fragmented lines and UTF-8 code points', async () => {
   const bytes = new TextEncoder().encode('{"text":"α🌱"}\n{"text":"β"}\n{"done":true}')
@@ -77,7 +77,7 @@ test('retrieval regression examples and abstention below suggestion threshold', 
   }
 })
 
-import { journal, record, timeline, duration } from '../web/journal.js'
+import { journal, record, timeline, duration } from '../web/engines/journal.js'
 test('the journal separates waiting, editing bursts, failures and acceptance', () => {
   const run = { time: 100, journal: journal() }
   for (const [event, t] of [

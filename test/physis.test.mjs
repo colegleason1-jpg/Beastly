@@ -10,9 +10,9 @@ import {
   seededCopy,
   seedFrom,
   successor,
-} from '../web/physis.js'
-import { phrase } from '../web/midi.js'
-import { scoredCopy } from '../web/score.js'
+} from '../web/engines/physis.js'
+import { phrase } from '../web/engines/midi.js'
+import { scoredCopy } from '../web/engines/score.js'
 import { documentSource } from '../scripts/physis.mjs'
 
 test('the standalone and the editor use the same current instrument', () => {

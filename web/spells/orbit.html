@@ -15,6 +15,13 @@ button{cursor:pointer;padding:10px 16px;background:#342655;border:none;border-ra
 <label>Launch speed <input type="range" min=".55" max="1.25" step=".01" value="1"><output></output></label>
 <p><button id="pause">Pause</button><button id="reset">Reset</button></p>
 <script>
+// Symplectic Euler step in normalized units with GM=1.
+function step(x, y, vx, vy, dt = 0.0025) {
+  const r3 = Math.hypot(x, y) ** 3
+  vx -= (dt * x) / r3
+  vy -= (dt * y) / r3
+  return [x + vx * dt, y + vy * dt, vx, vy]
+}
 const g=document.querySelector('canvas').getContext('2d')
 const input=document.querySelector('input'), pause=document.querySelector('#pause')
 let x,y,vx,vy,playing=true
@@ -33,9 +40,7 @@ function draw(){
     g.fillRect(0,0,680,680)
     g.beginPath()
     for(let i=0;i<8;i++){
-      const dt=.0025, r3=Math.hypot(x,y)**3
-      vx-=dt*x/r3;vy-=dt*y/r3
-      x+=vx*dt;y+=vy*dt
+      ;[x,y,vx,vy]=step(x,y,vx,vy)
       g.lineTo(340+x*166,340+y*166)
     }
     g.strokeStyle='#ac90ec'

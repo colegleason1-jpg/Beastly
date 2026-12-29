@@ -3,10 +3,10 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { firstOrchard, orpheus } from '../scripts/orpheus.mjs'
 import { openingTide } from '../scripts/nereid.mjs'
-import { bloomScore, grow, readSeed } from '../web/physis.js'
-import { readScore } from '../web/score.js'
-import { rimColors } from '../web/amphion.js'
-import { innerBand, spoke, diamond, pigmentsOfTide, scanPrint } from '../web/tide.js'
+import { bloomScore, grow, readSeed } from '../web/engines/physis.js'
+import { readScore } from '../web/engines/score.js'
+import { rimColors } from '../web/engines/amphion.js'
+import { innerBand, spoke, diamond, pigmentsOfTide, scanPrint } from '../web/engines/tide.js'
 import {
   germinate,
   listenTo,
@@ -15,7 +15,7 @@ import {
   generations,
   confluence,
   lineage,
-} from '../web/orpheus.js'
+} from '../web/engines/orpheus.js'
 
 function follow(song, limit) {
   const it = generations(song, limit)

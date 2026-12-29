@@ -74,73 +74,139 @@ footer{flex-direction:column;gap:14px}
 <script>
 const $=s=>document.querySelector(s)
 const canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false})
-const {sin,cos,PI,exp,pow,sqrt,min,max}=Math,TAU=2*PI
-function random(seed){return ()=> (seed=seed*16807%2147483647)/2147483647}
-const modes=['White · 1/f⁰','Pink · 1/f','Brown · 1/f²']
-let mode=1
-// Synthesize the same random phases at each spectral slope, normalized to unit RMS.
-function spectrum(alpha, low, high){
-  const rand=random(2718)
-  const re=new Float32Array(high+1),im=new Float32Array(high+1)
-  let total=0
-  for(let k=low;k<=high;k++){
-    const a=k**(-alpha/2),p=TAU*rand()
-    re[k]=a*cos(p);im[k]=a*sin(p);total+=a*a/2
-  }
-  for(let k=low;k<=high;k++){re[k]/=sqrt(total);im[k]/=sqrt(total)}
-  return {re,im}
+const { sin, cos, PI, exp, pow, sqrt, min, max } = Math,
+  TAU = 2 * PI
+function random(seed) {
+  return () => (seed = (seed * 16807) % 2147483647) / 2147483647
 }
-function table(alpha){
-  const {re,im}=spectrum(alpha,1,128)
-  const samples=new Float32Array(2048)
-  for(let i=0;i<samples.length;i++){
-    for(let k=1;k<=128;k++){
-      const p=TAU*k*i/samples.length
-      samples[i]+=re[k]*cos(p)+im[k]*sin(p)
+// Synthesize the same random phases at each spectral slope, normalized to unit RMS.
+function spectrum(alpha, low, high) {
+  const rand = random(2718)
+  const re = new Float32Array(high + 1),
+    im = new Float32Array(high + 1)
+  let total = 0
+  for (let k = low; k <= high; k++) {
+    const a = k ** (-alpha / 2),
+      p = TAU * rand()
+    re[k] = a * cos(p)
+    im[k] = a * sin(p)
+    total += (a * a) / 2
+  }
+  for (let k = low; k <= high; k++) {
+    re[k] /= sqrt(total)
+    im[k] /= sqrt(total)
+  }
+  return { re, im }
+}
+function table(alpha) {
+  const { re, im } = spectrum(alpha, 1, 128)
+  const samples = new Float32Array(2048)
+  for (let i = 0; i < samples.length; i++) {
+    for (let k = 1; k <= 128; k++) {
+      const p = (TAU * k * i) / samples.length
+      samples[i] += re[k] * cos(p) + im[k] * sin(p)
     }
   }
   return samples
 }
-const signals=[0,1,2].map(table)
-function drive(time,band){
-  const i=(time*64+band*377)%2048, j=Math.floor(i),s=signals[mode]
-  return s[j]+(i-j)*(s[(j+1)%2048]-s[j])
+function chain(mode = 1) {
+  const signals = [0, 1, 2].map(table)
+  function drive(time, band) {
+    const i = (time * 64 + band * 377) % 2048,
+      j = Math.floor(i),
+      s = signals[mode]
+    return s[j] + (i - j) * (s[(j + 1) % 2048] - s[j])
+  }
+  // A closed chain with slowly plastic rest positions. Only excess motion is damped.
+  const N = 144,
+    angles = Array.from({ length: N }, (_, i) => (i * TAU) / N)
+  const vector = () => new Float64Array(N)
+  const x = vector(),
+    v = vector(),
+    memory = vector(),
+    forcing = vector()
+  let energy = 0,
+    clock = 0,
+    impulses = 0
+  function step(h) {
+    const a = drive(clock, 0),
+      b = drive(clock, 1),
+      d = drive(clock, 2)
+    const drag = 0.98 + min(3.3, energy * 1.85)
+    let sum = 0
+    for (let i = 0; i < N; i++) {
+      const p = angles[i]
+      const neighbor = x[(i + N - 1) % N] + x[(i + 1) % N] - 2 * x[i]
+      forcing[i] =
+        1.3 * (a * cos(3 * p) + b * sin(5 * p) + d * cos(7 * p)) +
+        310 * neighbor -
+        34 * (x[i] - memory[i]) -
+        drag * v[i]
+    }
+    for (let i = 0; i < N; i++) {
+      v[i] += h * forcing[i]
+      x[i] += h * v[i]
+      sum += v[i] ** 2 + 34 * (x[i] - memory[i]) ** 2
+    }
+    energy = sum / N
+    clock += h
+  }
+  function pluck(angle, strength = 1) {
+    impulses++
+    for (let i = 0; i < N; i++) {
+      const p = angles[i] - angle,
+        near = exp(4 * (cos(p) - 1))
+      const wave = cos(5 * p) + 0.5 * sin(9 * p + clock)
+      v[i] = max(-7, min(7, v[i] + strength * (4.8 * near + 1.9 * wave)))
+      memory[i] = max(
+        -0.18,
+        min(0.18, memory[i] * (1 - 0.09 * strength) + strength * (0.08 * near + 0.033 * wave)),
+      )
+    }
+  }
+  function reset() {
+    for (const arr of [x, v, memory]) arr.fill(0)
+    clock = energy = impulses = 0
+  }
+  return {
+    signals,
+    N,
+    angles,
+    x,
+    v,
+    memory,
+    step,
+    pluck,
+    reset,
+    get energy() {
+      return energy
+    },
+    get clock() {
+      return clock
+    },
+    get impulses() {
+      return impulses
+    },
+    get mode() {
+      return mode
+    },
+    set mode(next) {
+      if (!signals[next]) throw RangeError('Expected mode 0, 1 or 2')
+      mode = next
+    },
+  }
 }
-// A closed chain with slowly plastic rest positions. Only excess motion is damped.
-const N=144, angles=Array.from({length:N},(_,i)=>i*TAU/N)
+const modes=['White · 1/f⁰','Pink · 1/f','Brown · 1/f²']
 const vector=()=>new Float64Array(N)
-const x=vector(),v=vector(),memory=vector(),forcing=vector()
-let energy=0,clock=0,impulses=0,dtCarry=0
-function step(h){
-  const a=drive(clock,0),b=drive(clock,1),d=drive(clock,2)
-  const drag=.98+min(3.3,energy*1.85)
-  let sum=0
-  for(let i=0;i<N;i++){
-    const p=angles[i]
-    const neighbor=x[(i+N-1)%N]+x[(i+1)%N]-2*x[i]
-    forcing[i]=1.3*(a*cos(3*p)+b*sin(5*p)+d*cos(7*p))+310*neighbor-34*(x[i]-memory[i])-drag*v[i]
-  }
-  for(let i=0;i<N;i++){
-    v[i]+=h*forcing[i];x[i]+=h*v[i]
-    sum+=v[i]**2+34*(x[i]-memory[i])**2
-  }
-  energy=sum/N
-  clock+=h
-}
+const ring=chain(), {N,angles,x,v,memory,step}=ring
+let dtCarry=0
 function pluck(angle,strength=1){
-  impulses++
-  for(let i=0;i<N;i++){
-    const p=angles[i]-angle,near=exp(4*(cos(p)-1))
-    const wave=cos(5*p)+.5*sin(9*p+clock)
-    v[i]=max(-7,min(7,v[i]+strength*(4.8*near+1.9*wave)))
-    memory[i]=max(-.18,min(.18,memory[i]*(1-.09*strength)+strength*(.08*near+.033*wave)))
-  }
-  $('#caption').textContent='A new resting shape · '+impulses+(impulses===1?' impulse':' impulses')
+  ring.pluck(angle,strength)
+  $('#caption').textContent='A new resting shape · '+ring.impulses+(ring.impulses===1?' impulse':' impulses')
   chime(angle)
 }
 function reset(){
-  for(const arr of [x,v,memory])arr.fill(0)
-  clock=energy=impulses=dtCarry=0
+  ring.reset();dtCarry=0
   $('#caption').textContent='Drag through the light to leave a trace'
   draw()
 }
@@ -190,7 +256,7 @@ function resize(){
 }
 function draw(){
   if(!back)return
-  const t=clock
+  const t=ring.clock
   c.drawImage(back,0,0,width,height)
   c.save();c.translate(CX,CY)
   c.globalCompositeOperation='lighter'
@@ -256,14 +322,14 @@ function draw(){
   c.globalAlpha=1
   light(c,0,0,R*.19,'#ff9b37');light(c,0,0,R*.061,'#ffdd8e')
   c.restore()
-  const load=Math.round(100*energy/(energy+.55))
+  const load=Math.round(100*ring.energy/(ring.energy+.55))
   $('#power').textContent=load+'%'
   $('#bar').style.transform='scaleX('+load/100+')'
 }
 let ac,osc,amp
 function tune(){
   if(!ac)return
-  const {re,im}=spectrum(mode,67,4095)
+  const {re,im}=spectrum(ring.mode,67,4095)
   osc.setPeriodicWave(ac.createPeriodicWave(re,im,{disableNormalization:true}))
 }
 function chime(p,now){
@@ -287,11 +353,11 @@ $('#sound').onclick=async()=>{
   }else if(ac.state==='running')await ac.suspend()
   else await ac.resume()
   $('#sound').setAttribute('aria-pressed',ac.state==='running')
-  chime(clock)
+  chime(ring.clock)
 }
 const choices=[...document.querySelectorAll('section button')]
 choices.forEach((button,j)=>button.onclick=()=>{
-  mode=j;tune();$('#formula').textContent=modes[j]
+  ring.mode=j;tune();$('#formula').textContent=modes[j]
   choices.forEach((b,i)=>b.setAttribute('aria-pressed',i===j))
 })
 let paused=matchMedia('(prefers-reduced-motion:reduce)').matches
@@ -304,13 +370,13 @@ function setPause(value){
 setPause(paused)
 $('#pause').onclick=()=>setPause(!paused)
 $('#reset').onclick=reset
-$('#disturb').onclick=()=>{setPause(false);pluck((impulses+1)*2.39996)}
+$('#disturb').onclick=()=>{setPause(false);pluck((ring.impulses+1)*2.39996)}
 let lastStroke=-1
 function touch(e){
-  if(e.type==='pointermove'&&(!canvas.hasPointerCapture(e.pointerId)||clock-lastStroke<.12))return
+  if(e.type==='pointermove'&&(!canvas.hasPointerCapture(e.pointerId)||ring.clock-lastStroke<.12))return
   if(e.type==='pointerdown')canvas.setPointerCapture(e.pointerId)
-  setPause(false);lastStroke=clock
-  pluck((Math.atan2(e.clientY-CY,e.clientX-CX)-clock*.049)%TAU,e.type==='pointermove'?.44:1)
+  setPause(false);lastStroke=ring.clock
+  pluck((Math.atan2(e.clientY-CY,e.clientX-CX)-ring.clock*.049)%TAU,e.type==='pointermove'?.44:1)
 }
 canvas.onpointerdown=canvas.onpointermove=touch
 let last=0

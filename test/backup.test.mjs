@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { backup, readBackup, storeImport } from '../web/backup.js'
+import { backup, readBackup, storeImport } from '../web/engines/backup.js'
 
 const run = {
   mode: 'build',

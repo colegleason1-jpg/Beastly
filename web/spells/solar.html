@@ -21,15 +21,25 @@ output{font-size:20px}span{float:right}
 <output></output>
 <p>Each bar shows battery charge after one hour. Surplus above capacity is discarded. Illustrative only.</p>
 <script>
+function day(power, capacity, load) {
+  const levels = []
+  let charge = capacity / 2,
+    unmet = 0
+  for (let h = 0; h < 24; h++) {
+    const sun = Math.max(0, Math.sin((Math.PI * (h - 5.5)) / 12))
+    const net = charge + sun * power - load
+    unmet += Math.max(0, -net)
+    charge = Math.min(capacity, Math.max(0, net))
+    levels.push(charge)
+  }
+  return { charge, unmet, levels }
+}
 const inputs=[...document.querySelectorAll('input')]
 function model(){
   const [power,capacity,load]=inputs.map(i=>+i.value)
-  let charge=capacity/2,unmet=0,bars=''
-  for(let h=0;h<24;h++){
-    const sun=Math.max(0,Math.sin(Math.PI*(h-5.5)/12))
-    const net=charge+sun*power-load
-    unmet+=Math.max(0,-net)
-    charge=Math.min(capacity,Math.max(0,net))
+  const {charge,unmet,levels}=day(power,capacity,load)
+  let bars=''
+  for(const [h,charge] of levels.entries()){
     bars+='<b title="'+h+'h · '+charge.toFixed(2)+' kWh" style="height:'+100*charge/capacity+'%"></b>'
   }
   document.querySelector('section').innerHTML=bars

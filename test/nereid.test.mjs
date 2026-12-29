@@ -2,9 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { nereid, openingTide } from '../scripts/nereid.mjs'
-import { cast, pondCopy, scanPrint, keel, diamond, slot, readArtwork } from '../web/tide.js'
-import { rimColors, glassOf } from '../web/amphion.js'
-import { phrase, midi } from '../web/midi.js'
+import { cast, pondCopy, scanPrint, keel, diamond, slot, readArtwork } from '../web/engines/tide.js'
+import { rimColors, glassOf } from '../web/engines/amphion.js'
+import { phrase, midi } from '../web/engines/midi.js'
 
 const full = { start: 5, edges: Array.from({ length: 64 }, (_, i) => [i >> 3, i % 8, 1 + (i % 12), []]) }
 const empty = { start: 2, edges: [] }

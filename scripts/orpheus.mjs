@@ -7,20 +7,20 @@ const inline = (path) =>
     .replace(/^export /gm, '')
     .replace(/<\/script/gi, '<\\/script')
 import { openingTide } from './nereid.mjs'
-import { listenTo } from '../web/orpheus.js'
+import { listenTo } from '../web/engines/orpheus.js'
 export const firstOrchard = { season: 1, song: listenTo(openingTide) }
 export const orpheus = read('instruments/orpheus.html')
   .replace(/\s*SEED_JSON\s*/, () => JSON.stringify(firstOrchard))
   .replace('// ENGINE', () =>
     [
-      'web/score.js',
-      'web/amphion.js',
-      'web/tide.js',
-      'web/midi.js',
-      'web/physis.js',
-      'web/orpheus.js',
-      'web/orpheus-art.js',
-      'web/atlas.js',
+      'web/engines/score.js',
+      'web/engines/amphion.js',
+      'web/engines/tide.js',
+      'web/engines/midi.js',
+      'web/engines/physis.js',
+      'web/engines/orpheus.js',
+      'web/engines/orpheus-art.js',
+      'web/engines/atlas.js',
     ]
       .map(inline)
       .join('\n'),

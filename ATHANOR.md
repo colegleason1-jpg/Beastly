@@ -61,7 +61,7 @@ The last script requires loaded weights. It evaluates a real response and may fa
 
 ## Illustration
 
-The sky is procedurally drawn from a fixed seed. The mountain height fields, strata, trees and dust are rendered by `python scripts/valley.py` from the project root using NumPy, SciPy and Pillow. The WebP is included, so this step is optional. The instrument and the three miniature illustrations are generated from SVG paths in web/sky.js and web/plates.js.
+The sky is procedurally drawn from a fixed seed. The mountain height fields, strata, trees and dust are rendered by `python scripts/valley.py` from the project root using NumPy, SciPy and Pillow. The WebP is included, so this step is optional. The instrument and the three miniature illustrations are generated from SVG paths in web/engines/sky.js and web/engines/plates.js.
 
 ## The night garden
 
@@ -126,7 +126,7 @@ The waveform button plays three looping voices. **Pause** holds the generation s
 
 Choose **Keep** before leaving. In Athanor, **Save & play fork** stores a generation in History. **Open in Vesper** keeps the tree as the parent of a playable score. The SVG prints a still illustration. MIDI carries notes and timing into a music editor. In standalone Physis, **Keep → Living HTML** downloads a self-contained copy. It carries the normalized stroke, generation and growth balance. Audio starts muted and the undo stack starts empty. The print always uses a landscape view, so the exact framing and spacing of the flowers can differ on a phone. All growth and sound run in the browser without model calls.
 
-To edit Physis, change the template in `instruments/physis.html` or the generator in `web/physis.js`. Run `node scripts/physis.mjs` to refresh the starter. The portable build also does this and embeds the Vesper sequencer and synth. These optional commands reproduce the comparison print, short film and full stereo score from the project root. Use Python Playwright with Chromium and install ffmpeg for sound and video.
+To edit Physis, change the template in `instruments/physis.html` or the generator in `web/engines/physis.js`. Run `node scripts/physis.mjs` to refresh the starter. The portable build also does this and embeds the Vesper sequencer and synth. These optional commands reproduce the comparison print, short film and full stereo score from the project root. Use Python Playwright with Chromium and install ffmpeg for sound and video.
 
 ```sh
 npm run portable
@@ -160,7 +160,7 @@ for (let step = 0; step < 48; step++) {
 }
 ```
 
-Edit `instruments/amphion.html`, `instruments/amphion-art.js`, `instruments/amphion-player.js` and `web/amphion.js` to change the instrument. Rebuild with `node scripts/amphion.mjs`. The portable build also includes an edition grown from the very first Physis tree. To recreate the original print and film, use Python Playwright, Chromium and ffmpeg.
+Edit `instruments/amphion.html`, `web/engines/amphion-art.js`, `instruments/amphion-player.js` and `web/engines/amphion.js` to change the instrument. Rebuild with `node scripts/amphion.mjs`. The portable build also includes an edition grown from the very first Physis tree. To recreate the original print and film, use Python Playwright, Chromium and ffmpeg.
 
 ```sh
 npm run portable
@@ -179,7 +179,7 @@ Start **Nereid** in the Forge or open `dist/Nereid.html` directly. The instrumen
 
 The reader runs locally. It accepts an original Amphion SVG up to 1 MB, a PNG or JPEG up to 16 MB, or a browser-decodable MP4, MOV or WebM up to 64 MB. Keep the circle upright and in frame. Use a clear view of the print on the Scales or Rose screen. The free-swimming fish move outside their reading positions. Video sampling tries up to nine stills, starting at the midpoint. For a missed clip, save a still with a clear rim and try that. Tilted photos, altered colors and severe compression can prevent recovery. The picture remembers the starting bell, connections and timing. Save the HTML fork to preserve drawn curves as well.
 
-Change the geometry in `web/nereid-art.js`, the reader in `web/tide.js`, and the instrument in `instruments/nereid.html` and `instruments/nereid-player.js`. Rebuild both instruments with `npm run portable`. Reproduce the gallery pieces and test the film with Python Playwright, Chromium, ffmpeg and the running app.
+Change the geometry in `web/engines/nereid-art.js`, the reader in `web/engines/tide.js`, and the instrument in `instruments/nereid.html` and `instruments/nereid-player.js`. Rebuild both instruments with `npm run portable`. Reproduce the gallery pieces and test the film with Python Playwright, Chromium, ffmpeg and the running app.
 
 ```sh
 npm run portable

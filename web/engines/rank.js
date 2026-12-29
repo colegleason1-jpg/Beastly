@@ -38,3 +38,5 @@ export function forward(x, w) {
   const z = hidden.reduce((sum, v, i) => sum + v * w[272 + i], w[288])
   return { hidden, score: 1 / (1 + Math.exp(-z)) }
 }
+
+export { default as weights } from './weights.js'

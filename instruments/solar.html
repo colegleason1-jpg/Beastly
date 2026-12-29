@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solar planner</title>
+<style>
+body{font:15px system-ui;background:#17151c;color:#f9e7ca;padding:6%;max-width:660px;margin:auto}
+h1{font:36px Georgia;margin-bottom:8px}p{color:#bdadac;line-height:1.6}
+label{display:flex;gap:12px;margin:14px 0;align-items:center}input{accent-color:#f1c480;flex:1;min-width:40px}
+section{display:flex;align-items:end;height:26vh;border-bottom:1px solid #ffffff50;gap:4px}
+b{background:linear-gradient(#ffcf7a,#955135);flex:1;border-radius:4px 4px 0 0}
+output{font-size:20px}span{float:right}
+</style>
+<h1>Solar planner</h1>
+<p>A clear day · ideal storage, initially half full · constant load</p>
+<label>Panels (kW)<input type="range" min="0" max="10" step=".1" value="3"><strong></strong></label>
+<label>Battery (kWh)<input type="range" min="1" max="20" value="8"><strong></strong></label>
+<label>Load (kW)<input type="range" min="0" max="3" step=".1" value=".6"><strong></strong></label>
+<section aria-label="Hourly battery charge"></section>
+<p>00:00<span>24:00</span></p>
+<output></output>
+<p>Each bar shows battery charge after one hour. Surplus above capacity is discarded. Illustrative only.</p>
+<script>
+// ENGINE
+const inputs=[...document.querySelectorAll('input')]
+function model(){
+  const [power,capacity,load]=inputs.map(i=>+i.value)
+  const {charge,unmet,levels}=day(power,capacity,load)
+  let bars=''
+  for(const [h,charge] of levels.entries()){
+    bars+='<b title="'+h+'h · '+charge.toFixed(2)+' kWh" style="height:'+100*charge/capacity+'%"></b>'
+  }
+  document.querySelector('section').innerHTML=bars
+  document.querySelector('output').textContent=unmet.toFixed(1)+' kWh unmet · '+charge.toFixed(1)+' kWh remaining'
+  inputs.forEach(i=>i.nextElementSibling.textContent=i.value)
+}
+inputs.forEach(i=>i.oninput=model)
+model()
+</script>
+</html>

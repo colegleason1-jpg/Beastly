@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fractal garden</title>
+<style>
+body{font:15px system-ui;text-align:center;background:#081b19;color:#c1f2cf;margin:0;padding:20px}
+h1{font:32px Georgia;margin-bottom:8px}
+canvas{display:block;max-width:100%;width:min(62vh,640px);margin:auto}
+input{accent-color:#88ceac;vertical-align:middle;width:110px}
+label{display:inline-block;padding:6px}
+output{color:#9fc7aa}
+</style>
+<h1>Fractal garden</h1>
+<output></output>
+<canvas width="1000" height="820" aria-label="A fractal tree"></canvas>
+<label>Angle <input type="range" min="8" max="68" value="24"></label>
+<label>Scale <input type="range" min=".5" max=".81" step=".01" value=".74"></label>
+<label>Depth <input type="range" min="3" max="12" value="10"></label>
+<p>Save the drawing with your browser’s image menu.</p>
+<script>
+// ENGINE
+const ctx=document.querySelector('canvas').getContext('2d')
+const inputs=[...document.querySelectorAll('input')]
+function grow(){
+  const [degrees,k,depth]=inputs.map(i=>+i.value)
+  drawGarden(ctx,degrees,k,depth)
+  document.querySelector('output').textContent=(2**depth-1)+' branches · '+degrees+'° · '+k+' scale'
+}
+inputs.forEach(i=>i.oninput=grow)
+grow()
+</script>
+</html>
