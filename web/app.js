@@ -1,3 +1,4 @@
+import { mountPneuma } from './pneuma-ui.js'
 import { mountNoesis } from './noesis-ui.js'
 import { mountBinah } from './binah-ui.js'
 import { mountAnima } from './anima-ui.js'
@@ -174,6 +175,14 @@ function render() {
         go('binah')
       },
     )
+  else if (route === 'pneuma')
+    unmountLab = mountPneuma(main, {
+      plant: (song) => {
+        forestReplay = undefined
+        forestSong = song
+        go('binah')
+      },
+    })
   else if (route === 'noesis')
     unmountLab = mountNoesis(main, {
       world: rainWorld,
@@ -268,7 +277,7 @@ function forge() {
      </div>
    </div>
    <div class="tips"></div>
-   <a class="hermes-link" href="#hermes"><span aria-hidden="true">☿</span> Open Hermes <small>37 local engines</small> →</a> <a class="hermes-link" href="#anima">Anima</a> <a class="hermes-link" href="#binah">House of Binah</a> <a class="hermes-link" href="#noesis">Noesis</a>
+   <a class="hermes-link" href="#hermes"><span aria-hidden="true">☿</span> Open Hermes <small>37 local engines</small> →</a> <a class="hermes-link" href="#anima">Anima</a> <a class="hermes-link" href="#binah">House of Binah</a> <a class="hermes-link" href="#noesis">Noesis</a> <a class="hermes-link" href="#pneuma">Pneuma</a>
    <div class="section row"><h2><span>✧</span>Starter spells</h2><div class="shortcuts"><button class="link accent" aria-label="Play Orpheus" id="orpheus">${icon('play')}Orpheus</button><button class="link accent" aria-label="Play Nereid" id="nereid">${icon('play')}Nereid</button><button class="link accent" aria-label="Play Amphion" id="amphion">${icon('play')}Amphion</button><button class="link accent" aria-label="Play Physis" id="physis">${icon('play')}Physis</button><button class="link accent" aria-label="Play Vesper" id="vesper">${icon('play')}Vesper</button><button class="link accent" aria-label="Play Red Thread" id="thread-play">${icon('play')}Red Thread</button><button class="link accent" aria-label="Play Aurelia" id="aurelia">${icon('play')}Aurelia</button><button class="link accent" aria-label="Play Monsoon" id="play">${icon('play')}Monsoon</button><a href="#grimoire" aria-label="View grimoire" class="link"><span>View grimoire</span> ${icon('arrow-right')}</a></div></div>
    <div class="cards">${spells
      .slice(0, 3)
